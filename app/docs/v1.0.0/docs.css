@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 /* ===========================================================
-   LykosJS Docs — Technical Manual Theme
-   Flat surfaces · hairline rules · strict grid · numbered sections
+   LykosJS Docs — Blue theme
+   Floating navbar + floating sidebar, flat content area
    =========================================================== */
 
 .lykos-docs {
@@ -18,17 +18,25 @@
   --d-dim: #5e7895;
   --d-blue: #087cff;
   --d-cyan: #00d9f5;
-  --d-main: #22d3ee;
+  --d-main: #3b9bff;
+  --d-main-strong: #1f7bff;
   --d-green: #13d5b0;
   --d-amber: #f5a742;
   --d-red: #ff6b7a;
   --d-violet: #a78bfa;
-  --d-glow: none;
   --d-radius: 6px;
+  --c-string: #5eead4;
 
-  /* -------------------------------------------------------
-     Code theme: colors (same palette as SimpleApi.tsx)
-     ------------------------------------------------------- */
+  /* Floating surfaces (navbar + sidebar) */
+  --float-bg: linear-gradient(
+    160deg,
+    rgba(14, 40, 84, 0.55) 0%,
+    rgba(5, 13, 27, 0.92) 45%
+  );
+  --float-border: rgba(90, 160, 255, 0.2);
+  --float-radius: 24px;
+
+  /* Code theme: colors */
   --c-accent: var(--color-main-color, #22d3ee);
   --c-accent-soft: color-mix(in srgb, var(--c-accent) 80%, transparent);
   --c-bg: #020817;
@@ -45,9 +53,7 @@
   --c-hover: #7dd3fc;
   --c-on-accent: #04122b;
 
-  /* -------------------------------------------------------
-     Code theme: dimensions (change here, applies everywhere)
-     ------------------------------------------------------- */
+  /* Code theme: dimensions */
   --c-radius: 12px;
   --c-font-size: 13px;
   --c-line-h: 22px;
@@ -62,12 +68,22 @@
   --c-max-h: 520px;
   --c-margin: 22px 0 28px;
 
-  --topbar-h: 64px;
+  /* Shell dimensions */
+  --topbar-h: 72px;
+  --topbar-gap: 14px;
+  --topbar-offset: calc(var(--topbar-h) + var(--topbar-gap) * 2);
+  --sidebar-w: 320px;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 
   position: relative;
   min-height: 100vh;
-  background: var(--d-bg);
+  background:
+    radial-gradient(
+      900px 420px at 12% -5%,
+      rgba(8, 124, 255, 0.12),
+      transparent 70%
+    ),
+    var(--d-bg);
   color: var(--d-text);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
@@ -92,7 +108,22 @@
 .lykos-docs :focus-visible {
   outline: 2px solid var(--d-main);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 4px;
+}
+.docs-skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--d-main-strong);
+  color: #fff;
+  font-weight: 600;
+  transition: top 0.15s;
+}
+.docs-skip:focus {
+  top: 12px;
 }
 
 /* Scrollbars */
@@ -115,105 +146,181 @@
 }
 
 /* ===========================================================
-   Top bar
+   Navbar (floating, rounded)
    =========================================================== */
 
 .docs-topbar {
-  height: var(--topbar-h);
   position: sticky;
-  top: 0;
+  top: var(--topbar-gap);
   z-index: 50;
+  height: var(--topbar-h);
+  margin: var(--topbar-gap) 16px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
-  background: var(--d-bg);
-  border-bottom: 1px solid var(--d-line-strong);
+  gap: 24px;
+  padding: 0 28px 0 32px;
+  background: var(--float-bg);
+  border: 1px solid var(--float-border);
+  border-radius: var(--float-radius);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 40px -18px rgba(8, 124, 255, 0.35);
 }
 .docs-brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.1em;
   color: var(--d-text);
 }
 .docs-brand img {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
-.docs-brand span span {
-  color: var(--d-cyan);
+.docs-brand-text span {
+  color: var(--d-main);
 }
-.docs-brand small {
-  display: block;
-  font: 500 9px var(--mono);
-  letter-spacing: 0.24em;
-  color: var(--d-dim);
-  margin-top: 1px;
-}
-.docs-top-actions {
+
+.docs-top-center {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 28px;
+  justify-content: center;
+  gap: 30px;
+}
+.docs-nav-search {
+  width: 270px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 16px;
+  border: 1px solid var(--float-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--d-muted);
-  font-size: 12.5px;
-  font-weight: 500;
+  font: 500 15px "Poppins", sans-serif;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    color 0.15s;
 }
-.docs-top-actions a {
-  position: relative;
-  padding: 22px 0;
-  transition: color 0.15s;
-}
-.docs-top-actions a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--d-cyan);
-  transform: scaleX(0);
-  transition: transform 0.15s;
-}
-.docs-top-actions a:hover {
+.docs-nav-search:hover {
+  border-color: var(--d-main);
+  background: rgba(59, 155, 255, 0.08);
   color: var(--d-text);
 }
-.docs-top-actions a:hover::after {
-  transform: scaleX(1);
+.docs-nav-search-label {
+  flex: 1;
+  text-align: left;
+}
+.docs-keys {
+  display: flex;
+  gap: 4px;
+}
+.docs-keys kbd,
+.docs-modal-input kbd {
+  min-width: 26px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--d-text-soft);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.docs-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--d-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.docs-nav-link:hover {
+  color: var(--d-main);
+}
+.docs-tag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--d-main-strong);
+  color: #fff;
+  font: 700 11px "Poppins", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.docs-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3b9bff, #1f6bff);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px -8px rgba(31, 123, 255, 0.7);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.docs-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px rgba(31, 123, 255, 0.9);
+}
+
+.docs-top-icons {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+  color: var(--d-text);
+}
+.docs-top-icons a {
+  display: grid;
+  place-items: center;
+  transition: color 0.15s;
+}
+.docs-top-icons a:hover {
+  color: var(--d-main);
+}
+.docs-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--d-line-strong);
 }
 .docs-version {
-  padding: 5px 10px !important;
-  border: 1px solid var(--d-line-strong);
-  border-radius: 4px;
+  padding: 5px 10px;
+  border: 1px solid var(--float-border);
+  border-radius: 8px;
+  background: rgba(8, 124, 255, 0.1);
+  color: var(--d-main);
   font: 500 11px var(--mono);
   letter-spacing: 0.04em;
-  color: var(--d-text-soft);
-  background: var(--d-panel);
-}
-.docs-version::after {
-  display: none;
-}
-.docs-version i,
-.docs-eyebrow i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--d-green);
-  margin-left: 8px;
-  border-radius: 1px;
 }
 .docs-mobile-toggle {
   display: none;
-  background: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--float-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
   color: var(--d-text);
-  border: 1px solid var(--d-line-strong);
-  border-radius: 4px;
-  width: 36px;
-  height: 36px;
-  font-size: 18px;
   cursor: pointer;
 }
 
@@ -223,158 +330,202 @@
 
 .docs-layout {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 240px;
-  max-width: 1600px;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 240px;
+  max-width: 1700px;
   margin: 0 auto;
-  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100vh - var(--topbar-offset));
 }
 
 /* ===========================================================
-   Sidebar
+   Sidebar (floating, rounded, uppercase accordion)
    =========================================================== */
 
 .docs-sidebar {
-  height: calc(100vh - var(--topbar-h));
   position: sticky;
-  top: var(--topbar-h);
+  top: var(--topbar-offset);
+  align-self: start;
+  height: calc(100vh - var(--topbar-offset) - 16px);
+  margin: 16px 0 0 16px;
   display: flex;
   flex-direction: column;
-  padding: 24px 16px 16px 32px;
-  background: var(--d-bg-soft);
-  border-right: 1px solid var(--d-line);
-}
-.docs-search {
-  height: 38px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  margin: 0 0 28px;
-  border: 1px solid var(--d-line-strong);
-  border-radius: 4px;
-  background: var(--d-bg);
-  color: var(--d-dim);
-  transition: border-color 0.15s;
-}
-.docs-search:focus-within {
-  border-color: var(--d-main);
-}
-.docs-search > span {
-  font-size: 18px;
-}
-.docs-search input {
-  min-width: 0;
-  width: 100%;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: var(--d-text);
-  font: 400 12.5px "Poppins", sans-serif;
-}
-.docs-search input::placeholder {
-  color: var(--d-dim);
-}
-.docs-search kbd {
-  white-space: nowrap;
-  border: 1px solid var(--d-line-strong);
-  border-radius: 3px;
-  padding: 1px 5px;
-  font: 10px var(--mono);
-  color: var(--d-dim);
+  padding: 18px 8px 18px 0;
+  background: var(--float-bg);
+  border: 1px solid var(--float-border);
+  border-radius: var(--float-radius);
 }
 .docs-sidebar-scroll {
-  overflow: auto;
   flex: 1;
-  padding-right: 8px;
+  overflow-y: auto;
+  padding: 10px 14px 10px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(115, 174, 232, 0.28) transparent;
 }
 .docs-nav-section {
-  margin-bottom: 26px;
+  margin: 0;
 }
 .docs-section-toggle {
   width: 100%;
+  min-height: 38px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--d-line);
   background: none;
-  color: var(--d-dim);
-  font: 600 10px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  padding: 0 0 9px;
-  margin-bottom: 8px;
+  color: var(--d-text);
   cursor: pointer;
   transition: color 0.15s;
 }
-.docs-section-toggle:hover {
-  color: var(--d-text-soft);
+.docs-section-toggle:hover,
+.docs-section-toggle.has-active {
+  color: var(--d-main);
+}
+.docs-section-label {
+  flex: 1;
+  text-align: left;
+  font: 700 14.5px "Poppins", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 .docs-section-toggle b {
-  font: 400 16px "Poppins", sans-serif;
+  display: grid;
+  place-items: center;
+  color: var(--d-muted);
   transform: rotate(-90deg);
   transition: transform 0.15s;
 }
 .docs-section-toggle b.expanded {
   transform: rotate(0);
 }
+
+/* Items on a thin vertical guide line */
 .docs-nav-items {
   display: grid;
-  gap: 1px;
+  margin: 2px 0 12px;
+  border-left: 1px solid var(--d-line-strong);
 }
 .docs-nav-items a {
-  height: 34px;
-  padding: 0 12px;
+  min-height: 34px;
+  margin-left: -1px;
+  padding: 6px 12px 6px 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   border-left: 2px solid transparent;
   color: var(--d-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
+  line-height: 1.4;
   transition:
     color 0.15s,
-    background 0.15s,
+    background-color 0.15s,
     border-color 0.15s;
 }
 .docs-nav-items a:hover {
-  background: var(--d-panel);
   color: var(--d-text);
+  border-left-color: var(--d-dim);
 }
 .docs-nav-items a.active {
   color: var(--d-main);
   font-weight: 500;
-  background: var(--d-panel);
   border-left-color: var(--d-main);
+  background: linear-gradient(
+    90deg,
+    rgba(59, 155, 255, 0.14),
+    transparent 85%
+  );
 }
-.docs-nav-items a.active i {
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: var(--d-main);
+
+/* Backdrop for the mobile drawer */
+.docs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(2, 6, 16, 0.7);
 }
-.docs-no-results {
-  padding: 10px 12px;
-  color: var(--d-dim);
-  font-size: 12px;
+
+/* ===========================================================
+   Search modal
+   =========================================================== */
+
+.docs-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(4px);
 }
-.docs-sidebar-bottom {
-  border-top: 1px solid var(--d-line);
-  padding: 16px 0 0;
+.docs-modal {
+  width: min(620px, 100%);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--d-bg-soft);
+  border: 1px solid var(--float-border);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px -20px rgba(8, 124, 255, 0.4);
+}
+.docs-modal-input {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--d-dim);
-  font: 500 9px/1.8 var(--mono);
-  letter-spacing: 0.14em;
-}
-.docs-sidebar-bottom b {
+  padding: 0 18px;
+  height: 58px;
+  border-bottom: 1px solid var(--d-line-strong);
   color: var(--d-muted);
-  font-weight: 500;
 }
-.docs-wolf-mark {
-  font-size: 22px;
-  color: var(--d-blue);
+.docs-modal-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--d-text);
+  font: 400 15px "Poppins", sans-serif;
+}
+.docs-modal-input input::placeholder {
+  color: var(--d-dim);
+}
+.docs-modal-results {
+  overflow-y: auto;
+  padding: 8px;
+}
+.docs-modal-results button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--d-text-soft);
+  font: 500 14px "Poppins", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+.docs-modal-results button small {
+  color: var(--d-dim);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.docs-modal-results button.active {
+  background: rgba(59, 155, 255, 0.14);
+  color: var(--d-main);
+}
+.docs-no-results {
+  padding: 18px 12px;
+  margin: 0;
+  color: var(--d-dim);
+  font-size: 13px;
+  text-align: center;
 }
 
 /* ===========================================================
@@ -424,6 +575,14 @@
   width: 24px;
   height: 1px;
   background: var(--d-main);
+}
+.docs-eyebrow i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--d-green);
+  margin-left: 8px;
+  border-radius: 1px;
 }
 .docs-article h1 {
   font-size: clamp(34px, 4.2vw, 52px);
@@ -475,6 +634,7 @@
   margin: 60px 0 18px;
   padding-top: 20px;
   border-top: 1px solid var(--d-line-strong);
+  scroll-margin-top: calc(var(--topbar-offset) + 16px);
 }
 .docs-h2::before {
   content: counter(sec, decimal-leading-zero);
@@ -761,16 +921,20 @@
   opacity: 0.8;
 }
 
-/* Syntax tokens (same mapping as SimpleApi.tsx) */
+/* Syntax tokens: keywords blue, strings teal, everything else white */
 .tok-comment {
   color: var(--c-comment);
   font-style: italic;
 }
-.tok-string,
 .tok-keyword,
-.tok-number,
 .tok-type {
   color: var(--c-accent);
+}
+.tok-string {
+  color: var(--c-string);
+}
+.tok-number {
+  color: var(--c-text);
 }
 .tok-fn {
   color: var(--c-accent-soft);
@@ -826,7 +990,7 @@
 }
 .docs-note {
   position: relative;
-  padding: 16px 20px 16px 20px;
+  padding: 16px 20px;
   margin: 26px 0;
   border: 1px solid var(--d-line);
   border-left: 2px solid var(--d-main);
@@ -1014,48 +1178,45 @@
 }
 
 /* ===========================================================
-   Right rail
+   Right rail ("On this page")
    =========================================================== */
 
 .docs-right-rail {
-  padding: 50px 24px 20px 0;
+  padding: 56px 24px 20px 0;
 }
 .docs-on-this-page {
   position: sticky;
-  top: 96px;
-  padding: 0 0 20px 18px;
-  border-left: 1px solid var(--d-line-strong);
+  top: calc(var(--topbar-offset) + 28px);
 }
 .docs-on-this-page small {
   display: block;
-  color: var(--d-dim);
-  font: 600 10px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  margin-bottom: 12px;
-}
-.docs-on-this-page > b {
-  font-size: 12.5px;
-  font-weight: 500;
+  margin-bottom: 14px;
   color: var(--d-text-soft);
+  font: 600 12px "Poppins", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
 }
-.docs-on-this-page p {
-  font-size: 12px;
-  line-height: 1.7;
+.docs-toc {
+  display: grid;
+  border-left: 1px solid var(--d-line-strong);
+}
+.docs-toc a {
+  margin-left: -1px;
+  padding: 7px 0 7px 20px;
+  border-left: 2px solid transparent;
   color: var(--d-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
-.docs-rail-line {
-  height: 1px;
-  background: var(--d-line);
-  margin: 16px 0;
+.docs-toc a:hover {
+  color: var(--d-text);
 }
-.docs-on-this-page a {
-  font-size: 12px;
-  color: var(--d-muted);
-  transition: color 0.15s;
-}
-.docs-on-this-page a:hover {
+.docs-toc a.active {
   color: var(--d-main);
+  border-left-color: var(--d-main);
 }
 .docs-rail-card {
   margin-top: 36px;
@@ -1091,47 +1252,25 @@
 }
 
 /* ===========================================================
-   Nav search button
-   =========================================================== */
-
-.docs-nav-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--d-panel);
-  border: 1px solid var(--d-line-strong);
-  border-radius: 4px;
-  padding: 6px 10px;
-  color: var(--d-muted);
-  font: 400 12px "Poppins", sans-serif;
-  cursor: pointer;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
-}
-.docs-nav-search:hover {
-  border-color: var(--d-main);
-  color: var(--d-text);
-}
-.docs-nav-search > span {
-  font-size: 16px;
-}
-.docs-nav-search kbd {
-  margin-left: 8px;
-  padding: 1px 5px;
-  border: 1px solid var(--d-line-strong);
-  border-radius: 3px;
-  font: 10px var(--mono);
-  color: var(--d-dim);
-}
-
-/* ===========================================================
    Responsive
    =========================================================== */
 
+@media (max-width: 1280px) {
+  .docs-top-center {
+    gap: 20px;
+  }
+  .docs-nav-search {
+    width: 220px;
+  }
+  .docs-version,
+  .docs-divider {
+    display: none;
+  }
+}
+
 @media (max-width: 1180px) {
   .docs-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   }
   .docs-right-rail {
     display: none;
@@ -1142,9 +1281,20 @@
   }
 }
 
+@media (max-width: 960px) {
+  .docs-nav-link,
+  .docs-cta {
+    display: none;
+  }
+  .docs-top-center {
+    justify-content: flex-end;
+  }
+}
+
 @media (max-width: 760px) {
   .lykos-docs {
     --topbar-h: 60px;
+    --topbar-gap: 10px;
 
     /* Code dimensions on mobile */
     --c-font-size: 12px;
@@ -1154,40 +1304,48 @@
     --c-foot-pad: 14px 16px;
   }
   .docs-topbar {
-    padding: 0 16px;
+    margin-inline: 10px;
+    padding: 0 12px 0 16px;
+    border-radius: 18px;
   }
   .docs-brand {
     font-size: 14px;
   }
   .docs-brand img {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
-  .docs-top-actions {
-    gap: 14px;
+  .docs-nav-search {
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
   }
-  .docs-top-actions > a {
+  .docs-nav-search-label,
+  .docs-keys {
     display: none;
   }
+  .docs-top-icons {
+    gap: 14px;
+  }
   .docs-mobile-toggle {
-    display: block;
+    display: grid;
   }
   .docs-layout {
     display: block;
-    min-height: calc(100vh - var(--topbar-h));
+    min-height: calc(100vh - var(--topbar-offset));
   }
   .docs-sidebar {
     display: none;
     position: fixed;
-    top: var(--topbar-h);
-    left: 0;
-    bottom: 0;
-    width: min(320px, 88vw);
+    top: var(--topbar-offset);
+    left: 10px;
+    bottom: 10px;
+    width: min(340px, calc(100vw - 20px));
     height: auto;
+    margin: 0;
     z-index: 60;
-    padding-left: 20px;
     background: var(--d-bg-soft);
-    border-right: 1px solid var(--d-line-strong);
   }
   .docs-sidebar.is-open {
     display: flex;
@@ -1219,12 +1377,6 @@
     flex: 1;
   }
   .docs-code-lang {
-    display: none;
-  }
-  .docs-nav-search kbd {
-    display: none;
-  }
-  .docs-version {
     display: none;
   }
 }
