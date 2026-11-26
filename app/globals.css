@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+/* ============================================================
+   RiserBob — Global Styles
+   Theme: Cinematic Dark (Blue + Black + White)
+   ============================================================ */
+
+@theme inline {
+  /* Brand */
+  --color-main-color: #078bfa;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/* ============================================================
+   RISERBOB DARK THEME
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* Brand colors */
+  --d-accent: #078bfa;
+  --d-brand: #078bfa;
+  --d-brand-ink: #ffffff;
+
+  /* Backgrounds */
+  --d-bg: #020817;
+  --d-surface: #071426;
+  --d-raised: #0c1b30;
+
+  /* Text */
+  --d-ink: #ffffff;
+  --d-body: #c4d0df;
+  --d-muted: #8291a5;
+
+  /* Borders */
+  --d-line: rgba(255, 255, 255, 0.08);
+  --d-line-strong: rgba(7, 139, 250, 0.3);
+
+  /* Links and code */
+  --d-link: #078bfa;
+  --d-inline-code: #078bfa;
+
+  /* Information */
+  --d-info: #c4d0df;
+  --d-info-soft: rgba(255, 255, 255, 0.035);
+
+  /* Tips */
+  --d-tip: #078bfa;
+  --d-tip-soft: rgba(7, 139, 250, 0.07);
+
+  /* Warnings */
+  --d-warn: #fb923c;
+  --d-warn-soft: rgba(251, 146, 60, 0.07);
+
+  /* Accent */
+  --d-accent-soft: rgba(7, 139, 250, 0.1);
+
+  /* Scrollbar */
+  --rb-bg: #020817;
+  --rb-brand: #078bfa;
+  --rb-thumb: #1b3048;
+  --rb-thumb-hover: #078bfa;
+  --rb-thumb-active: #006ac4;
+
+  /* Body aliases */
+  --color-bg: var(--d-bg);
+  --color-ink: var(--d-ink);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+* {
+  scroll-behavior: smooth;
+}
+html {
+  /* Prevent light background from appearing during overscroll */
+  background: var(--rb-bg);
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  caret-color: var(--rb-brand);
+  accent-color: var(--rb-brand);
+}
+
+/* ============================================================
+   TEXT SELECTION
+   ============================================================ */
+
+::selection {
+  background: var(--rb-brand);
+  color: #ffffff;
+  text-shadow: none;
+}
+
+::-moz-selection {
+  background: var(--rb-brand);
+  color: #ffffff;
+  text-shadow: none;
+}
+
+/* ============================================================
+   FOCUS
+   ============================================================ */
+
+:focus-visible {
+  outline: 2px solid var(--rb-brand);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--rb-bg);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--rb-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rb-thumb);
+  border: 2px solid var(--rb-bg);
+  border-radius: 999px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rb-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--rb-thumb-active);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-thumb) var(--rb-bg);
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   HERO LOGO: FLOAT + TALK + SWAP ON HOVER
+   ============================================================ */
+
+.hero-logo {
+  cursor: pointer;
+  transform-origin: 50% 90%;
+  animation: logo-float 3.2s ease-in-out infinite;
+}
+
+/* Gentle floating and movement */
+@keyframes logo-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(3deg);
+  }
+}
+
+/* Hover and active: swap image and animate */
+.hero-logo:hover,
+.hero-logo:active {
+  content: url("/images/fun-logo.png");
+  animation: logo-talk 0.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   HERO LOGO: SPEECH BUBBLE
+   ============================================================ */
+
+/* Container adapts to logo dimensions */
+.hero-logo-wrap {
+  position: relative;
+  display: inline-block;
+  width: fit-content;
+  line-height: 0;
+}
+
+.hero-logo-wrap::after {
+  content: "Welcome to Bikini Bottom! 🍍";
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  z-index: 2;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--rb-brand);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 0 32px rgba(7, 139, 250, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(0.6);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Speech bubble tail */
+.hero-logo-wrap::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  background: var(--rb-brand);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 8px) rotate(45deg) scale(0.6);
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.hero-logo-wrap:hover::after,
+.hero-logo-wrap:active::after {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.hero-logo-wrap:hover::before,
+.hero-logo-wrap:active::before {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(45deg) scale(1);
+}
+
+/* ============================================================
+   HERO LOGO: TALK ANIMATION
+   ============================================================ */
+
+@keyframes logo-talk {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  30% {
+    transform: translateY(-12px) scale(0.95, 1.08);
+  }
+
+  60% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION: HERO LOGO
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo,
+  .hero-logo:hover,
+  .hero-logo:active {
+    animation: none;
+  }
+}
