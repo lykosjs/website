@@ -36,7 +36,7 @@ type NavLink = { label: string; href: string };
 
 const links: NavLink[] = [
   { label: "Docs", href: "/docs" },
-  { label: "Installation", href: "/docs/installation" },
+  { label: "Installation", href: "/docs/v1.0.0/installation" },
   { label: "Benchmarks", href: "/benchmarks" },
 ];
 
