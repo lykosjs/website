@@ -142,6 +142,55 @@ When adding a new documentation page:
 
 Avoid duplicating existing components or documentation content unnecessarily.
 
+## Localization (English & Arabic)
+
+LykosJS documentation is bilingual. **Every documentation change must be delivered in both English (EN) and Arabic (AR) in the same Pull Request.** A change that exists in only one language is considered incomplete and will not be merged.
+
+This applies to:
+
+- New pages.
+- New sections, headings, paragraphs, lists, tables, and notes.
+- Edits to existing content.
+- Sidebar and navigation titles.
+- Page titles, eyebrows, and descriptions.
+
+### Where the files live
+
+| Language | File |
+|----------|------|
+| English | `app/docs/v1.0.0/lib/docs-content.tsx` |
+| Arabic | `app/docs/v1.0.0/lib/docs-content-ar.tsx` |
+
+Both files use the same page slugs. The Arabic sidebar (`sectionsAr`) must stay in sync with the English `sections` list: same slugs, same order, translated titles.
+
+### Translation rules
+
+1. **Parity:** The Arabic page must match the English page one-to-one. Do not add, remove, merge, or reorder sections, notes, list items, or tables.
+2. **Code is never translated:** Code blocks must be identical to the English source, including comments, identifiers, strings, and error messages. Wrap them in `<div dir="ltr">`.
+3. **Keep technical terms in English** when they are API names or well-known terms, for example `Validator`, `middleware`, `ctx`, `reply`, `DIModule`, `Response`, `Bearer`.
+4. **Inline code stays untouched:** Everything inside `<code>` is copied exactly as is.
+5. **Keep structure and components:** Use the same `H`, `P`, `List`, `Note` components, the same `Note` types (`info`, `warning`, `tip`), and the same images with the same `src`. Translate only the `alt` text.
+6. **Use consistent terminology:** Choose one Arabic term per concept and use it across all pages. Do not mix different translations for the same word.
+7. **Links:** Internal links must point to the same slugs in both languages.
+8. **Do not use machine translation without review.** Read the Arabic text and confirm that it is accurate and natural before submitting.
+9. **Avoid typos:** Check spelling and punctuation in Arabic. Keep `letter-spacing` at `0` for Arabic text.
+
+### Fallback behavior
+
+If an Arabic page is missing, the site falls back to the English page. This is a safety net only, not a way to skip the translation.
+
+### Localization checklist
+
+Before opening a Pull Request, confirm:
+
+- [ ] The English page is updated.
+- [ ] The Arabic page is updated with the same structure.
+- [ ] Code blocks are identical in both languages.
+- [ ] The Arabic sidebar title and slug are updated if needed.
+- [ ] Page title, eyebrow, and description are translated.
+- [ ] The page renders correctly in RTL, and code blocks stay LTR.
+- [ ] Both `/docs/v1.0.0/...` in English and Arabic open without errors.
+
 ## Versioning
 
 LykosJS documentation is version-aware.
