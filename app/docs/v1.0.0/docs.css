@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Alexandria:wght@500;600;700&display=swap");
 
 /* ===========================================================
    LykosJS Docs — Blue theme
@@ -1388,4 +1389,93 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+.lykos-docs[dir="rtl"] pre,
+.lykos-docs[dir="rtl"] pre code,
+.lykos-docs[dir="rtl"] .docs-terminal { direction: ltr; text-align: left; }
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(12px);
+}
+
+.language-toggle:hover {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.language-toggle:active {
+  transform: scale(0.96);
+}
+
+/* ===========================================================
+   Arabic Typography — Readex Pro
+   =========================================================== */
+
+.lykos-docs[dir="rtl"] {
+  font-family: "Readex Pro", sans-serif;
+  letter-spacing: 0;
+}
+
+.lykos-docs[dir="rtl"] .docs-brand,
+.lykos-docs[dir="rtl"] .docs-nav-link,
+.lykos-docs[dir="rtl"] .docs-section-label,
+.lykos-docs[dir="rtl"] .docs-body,
+.lykos-docs[dir="rtl"] .docs-article h1,
+.lykos-docs[dir="rtl"] .docs-h2,
+.lykos-docs[dir="rtl"] .docs-h3,
+.lykos-docs[dir="rtl"] .docs-lead,
+.lykos-docs[dir="rtl"] .docs-p,
+.lykos-docs[dir="rtl"] .docs-note,
+.lykos-docs[dir="rtl"] .docs-feature-grid,
+.lykos-docs[dir="rtl"] .docs-page-nav,
+.lykos-docs[dir="rtl"] .docs-footer,
+.lykos-docs[dir="rtl"] .docs-modal-results button,
+.lykos-docs[dir="rtl"] .docs-modal-input input {
+  font-family: "Readex Pro", sans-serif;
+  letter-spacing: 0;
+}
+
+/* Preserve English typography for code */
+.lykos-docs[dir="rtl"] pre,
+.lykos-docs[dir="rtl"] pre code,
+.lykos-docs[dir="rtl"] .docs-code,
+.lykos-docs[dir="rtl"] .docs-terminal,
+.lykos-docs[dir="rtl"] .docs-code-head,
+.lykos-docs[dir="rtl"] .docs-code-copy {
+  font-family: "JetBrains Mono", monospace;
+  direction: ltr;
+  text-align: left;
+}
+
+/* Arabic heading spacing */
+.lykos-docs[dir="rtl"] .docs-article h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+}
+
+.lykos-docs[dir="rtl"] .docs-h2,
+.lykos-docs[dir="rtl"] .docs-h3 {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.lykos-docs[dir="rtl"] .docs-lead,
+.lykos-docs[dir="rtl"] .docs-p {
+  line-height: 2;
 }

@@ -2,14 +2,60 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { sections } from "../lib/docs-content";
+import { sectionsAr, LOCALE_COOKIE, type Locale } from "../lib/docs-content-ar";
+import { sections as sectionsEn } from "../lib/docs-content";
 import Footer from "./Footer";
 
-const BASE = "/docs/v1.0.0";
 const REPO = "https://github.com/lykosjs/lykos";
 const LOGO = "/favicon.ico";
 
 type Heading = { id: string; text: string };
+
+/* ---------- UI strings per locale ---------- */
+const UI = {
+  en: {
+    skip: "Skip to content",
+    search: "Search",
+    searchDocs: "Search documentation",
+    creator: "Creator",
+    developer: "Developer",
+    benchmarks: "Benchmarks",
+    home: "home",
+    getStarted: "Get started",
+    previous: "PREVIOUS",
+    next: "NEXT",
+    onThisPage: "ON THIS PAGE",
+    noResults: (q: string) => `No pages match “${q}”.`,
+    footerLeft: "© 2026 LykosJS · MIT License",
+    footerRight: "Bun · TypeScript",
+    toggleLabel: "Switch to Arabic",
+    toggleText: "AR",
+    nav: "Documentation navigation",
+    pagination: "Pagination",
+    toggleNav: "Toggle navigation",
+  },
+  ar: {
+    skip: "تخطَّ إلى المحتوى",
+    search: "بحث",
+    searchDocs: "ابحث في التوثيق",
+    creator: "المطوّر",
+    developer: "Developer",
+    benchmarks: "الأداء",
+    home: "الرئيسية",
+    getStarted: "ابدأ الآن",
+    previous: "السابق",
+    next: "التالي",
+    onThisPage: "في هذه الصفحة",
+    noResults: (q: string) => `لا توجد صفحات مطابقة لـ “${q}”.`,
+    footerLeft: "© 2026 LykosJS · رخصة MIT",
+    footerRight: "Bun · TypeScript",
+    toggleLabel: "Switch to English",
+    toggleText: "EN",
+    nav: "قائمة التوثيق",
+    pagination: "التنقل بين الصفحات",
+    toggleNav: "تبديل القائمة",
+  },
+} as const;
 
 /* ---------- Icons (inline SVG, inherit currentColor) ---------- */
 
@@ -57,6 +103,12 @@ const ArrowRightIcon = () => (
     <path d="M5 12h14m-6-6 6 6-6 6" />
   </svg>
 );
+const GlobeIcon = () => (
+  <svg {...svgProps} width={16} height={16}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </svg>
+);
 const XIcon = () => (
   <svg {...svgProps} width={20} height={20} fill="currentColor" stroke="none">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -74,9 +126,32 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-export default function DocsShell({ children }: { children: React.ReactNode }) {
+export default function DocsShell({
+  children,
+  initialLocale = "en",
+}: {
+  children: React.ReactNode;
+  initialLocale?: Locale;
+}) {
   const pathname = usePathname();
   const router = useRouter();
+
+  /* ---- Locale lives in a cookie. The URL never changes. ---- */
+  const [locale, setLocale] = useState<Locale>(initialLocale);
+  useEffect(() => setLocale(initialLocale), [initialLocale]);
+
+  const isAr = locale === "ar";
+  const t = isAr ? UI.ar : UI.en;
+  const sections = isAr ? sectionsAr : sectionsEn;
+  const BASE = "/docs/v1.0.0";
+
+  const toggleLocale = () => {
+    const nextLocale: Locale = isAr ? "en" : "ar";
+    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
+    setLocale(nextLocale);
+    router.refresh(); // re-render server content with the new cookie
+  };
+
   const activeSlug = pathname.split("/").pop() || "introduction";
   const activeSection = sections.find((s) =>
     s.items.some((i) => i.slug === activeSlug),
@@ -197,7 +272,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
           .map((i) => ({ ...i, section: s.title })),
       )
       .slice(0, 30);
-  }, [query]);
+  }, [query, sections]);
 
   const flat = sections.flatMap((s) => s.items);
   const index = flat.findIndex((i) => i.slug === activeSlug);
@@ -223,9 +298,13 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="lykos-docs">
+    <div
+      className="lykos-docs"
+      dir={isAr ? "rtl" : "ltr"}
+      lang={isAr ? "ar" : "en"}
+    >
       <a href="#docs-content" className="docs-skip">
-        Skip to content
+        {t.skip}
       </a>
 
       {/* ===================== Navbar ===================== */}
@@ -241,10 +320,10 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
           <button
             className="docs-nav-search"
             onClick={() => setSearchOpen(true)}
-            aria-label="Search documentation"
+            aria-label={t.searchDocs}
           >
             <SearchIcon />
-            <span className="docs-nav-search-label">Search</span>
+            <span className="docs-nav-search-label">{t.search}</span>
             <span className="docs-keys">
               <kbd>{mod}</kbd>
               <kbd>K</kbd>
@@ -257,16 +336,16 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
             rel="noopener noreferrer"
             className="docs-nav-link"
           >
-            <span className="docs-tag">Creator</span>
-            Developer
+            <span className="docs-tag">{t.creator}</span>
+            {t.developer}
           </a>
 
           <Link href="/benchmarks" className="docs-nav-link">
-            Benchmarks
+            {t.benchmarks}
           </Link>
 
           <Link href="/" className="docs-nav-link">
-            home
+            {t.home}
           </Link>
           {/*
           <a
@@ -281,11 +360,24 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
          */}
 
           <Link href={`${BASE}/introduction`} className="docs-cta">
-            Get started
+            {t.getStarted}
           </Link>
         </div>
 
         <div className="docs-top-icons">
+          {/* Language toggle */}
+          <button
+            type="button"
+            onClick={toggleLocale}
+            className="docs-lang"
+            aria-label={t.toggleLabel}
+            title={t.toggleLabel}
+          >
+            <button className="language-toggle">
+            <GlobeIcon />
+              <span>{t.toggleText}</span>
+            </button>
+          </button>
           <a
             href="https://x.com/lykosjs"
             target="_blank"
@@ -302,7 +394,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
           <button
             className="docs-mobile-toggle"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle navigation"
+            aria-label={t.toggleNav}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <CloseIcon /> : <MenuIcon />}
@@ -329,7 +421,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
             className="docs-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Search documentation"
+            aria-label={t.searchDocs}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="docs-modal-input">
@@ -342,8 +434,8 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
                   setCursor(0);
                 }}
                 onKeyDown={onSearchKey}
-                placeholder="Search documentation"
-                aria-label="Search documentation"
+                placeholder={t.searchDocs}
+                aria-label={t.searchDocs}
               />
               <kbd className="inline-flex items-center justify-center rounded-md border border-main-color/25 bg-[#07152b] px-2 py-1 font-mono text-[11px] font-semibold text-white/70 shadow-[0_2px_0_rgba(7,139,250,0.2)]">
                 ESC
@@ -362,7 +454,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
                 </button>
               ))}
               {results.length === 0 && (
-                <p className="docs-no-results">No pages match “{query}”.</p>
+                <p className="docs-no-results">{t.noResults(query)}</p>
               )}
             </div>
           </div>
@@ -373,7 +465,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
         {/* ===================== Sidebar ===================== */}
         <aside
           className={`docs-sidebar ${mobileOpen ? "is-open" : ""}`}
-          aria-label="Documentation navigation"
+          aria-label={t.nav}
         >
           <nav className="docs-sidebar-scroll">
             {sections.map((section) => {
@@ -426,11 +518,11 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
           <div className="docs-content-wrap">
             {children}
 
-            <nav className="docs-page-nav" aria-label="Pagination">
+            <nav className="docs-page-nav" aria-label={t.pagination}>
               {prev ? (
                 <Link href={`${BASE}/${prev.slug}`}>
                   <small>
-                    <ArrowLeftIcon /> PREVIOUS
+                    <ArrowLeftIcon /> {t.previous}
                   </small>
                   <b>{prev.title}</b>
                 </Link>
@@ -440,7 +532,7 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
               {next ? (
                 <Link href={`${BASE}/${next.slug}`} className="next">
                   <small>
-                    NEXT <ArrowRightIcon />
+                    {t.next} <ArrowRightIcon />
                   </small>
                   <b>{next.title}</b>
                 </Link>
@@ -450,18 +542,18 @@ export default function DocsShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             <footer className="docs-footer">
-              <span>© 2026 LykosJS · MIT License</span>
-              <span>Bun · TypeScript</span>
+              <span>{t.footerLeft}</span>
+              <span>{t.footerRight}</span>
             </footer>
           </div>
         </main>
 
         {/* ===================== On this page ===================== */}
-        <aside className="docs-right-rail" aria-label="On this page">
+        <aside className="docs-right-rail" aria-label={t.onThisPage}>
           <div className="docs-on-this-page">
             {headings.length > 0 && (
               <>
-                <small>ON THIS PAGE</small>
+                <small>{t.onThisPage}</small>
                 <nav className="docs-toc">
                   {headings.map((h) => (
                     <a

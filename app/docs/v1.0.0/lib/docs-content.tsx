@@ -68,7 +68,7 @@ export const sections: DocSection[] = [
 
 
 
-const Note = ({
+export const Note = ({
   type = "info",
   title,
   children,
@@ -82,13 +82,13 @@ const Note = ({
     <div>{children}</div>
   </aside>
 );
-const H = ({ children }: { children: React.ReactNode }) => (
+export const H = ({ children }: { children: React.ReactNode }) => (
   <h2 className="docs-h2">{children}</h2>
 );
-const P = ({ children }: { children: React.ReactNode }) => (
+export const P = ({ children }: { children: React.ReactNode }) => (
   <p className="docs-p">{children}</p>
 );
-const List = ({ children }: { children: React.ReactNode }) => (
+export const List = ({ children }: { children: React.ReactNode }) => (
   <ul className="docs-list">{children}</ul>
 );
 
@@ -152,7 +152,7 @@ export const docs: Record<
           </li>
         </List>
         <Note title="Runtime requirement" type="info">
-          The framework README specifies Bun 1.4 or newer. Use a compatible Bun
+          The framework <a href="https://github.com/lykosjs/lykos/blob/main/README.md">README</a> specifies Bun 1.4 or newer. Use a compatible Bun
           release before creating or running a project.
         </Note>
         <H>Choose your path</H>
@@ -251,7 +251,11 @@ bun create lykosjs my-app --graphql`}</Code>
           The CLI generates a modular application structure. The exact files
           depend on the selected template.
         </P>
-
+    <img
+          className="docs-inline-image"
+          src="/images/image-6.png"
+          alt="LykosJS REST GraphQL project structure"
+        />
         <H>REST project</H>
         <Code lang="text">{`my-app/
 ├── src/
@@ -624,14 +628,11 @@ export const UpdateUserRule = CreateUserRule`}</Code>
         </Note>
 
         <H>Data schema</H>
-        <P>
-          The <code>schemas/</code> directory is provided for feature-specific
-          schema definitions. The starter currently includes an empty{" "}
-          <code>UserRule</code>
-          class.
-        </P>
+       <P>
+  The <code>schemas/</code> directory is dedicated to defining database schemas for each feature, which are used with the ORM to organize the data structure and specify fields and their types. The template currently includes a <code>UserSchema</code> class for defining the user schema.
+</P>
         <Code lang="typescript">{`// schemas/user.schema.ts
-export class UserRule {}`}</Code>
+export class UserSchema {}`}</Code>
 
         <H>Tests</H>
         <P>
@@ -1496,7 +1497,7 @@ console.log(routes)`}</Code>
   ├── UsersRouter
   ├── UsersController
   ├── UsersService
-  ├── UserRule
+  ├── UserSchema
   └── rules/
       ├── create.ts
       └── update.ts`}</Code>
@@ -1518,7 +1519,7 @@ console.log(routes)`}</Code>
             <code>Service</code> — contains reusable business operations.
           </li>
           <li>
-            <code>Schema</code> — represents a feature's schema definition.
+            <code>Schema</code> — represents a database's schema definition.
           </li>
           <li>
             <code>Rules</code> — defines validation schemas for incoming data.
@@ -1898,7 +1899,7 @@ export const UpdateUserRule = CreateUserRule`}</Code>
           The starter also provides a dedicated schema file for feature-level
           data definitions. For example:
         </P>
-        <Code lang="ts">{`export class UserRule {}`}</Code>
+        <Code lang="ts">{`export class UserSchema {}`}</Code>
         <P>
           This generated class is currently empty. You can use the file as the
           starting point for your own user-related schema implementation. The
@@ -3054,7 +3055,7 @@ GET /users/abc`}</Code>
         <Code lang="ts">{`app.GET('/users/:userId/posts/:postId', async (ctx, reply) => {
     const { userId, postId } = ctx.params
 
-    return reply.OK({ userId postId })
+    return reply.OK({ userId , postId })
   },
 )`}</Code>
         <P>
@@ -3121,7 +3122,7 @@ Parameter:
   const page = Number(ctx.query.get('page') ?? 1)
   const limit = Number(ctx.query.get('limit') ?? 10)
 
-  return reply.OK({ page limit })
+  return reply.OK({ page, limit })
 })`}</Code>
         <P>For a request such as:</P>
         <Code lang="text">{`GET /users?page=2&limit=20`}</Code>
@@ -3781,14 +3782,14 @@ app.group('/api/users', (users) => {
   users.GET('/', async (ctx, reply) => {
     const page = Number(ctx.query.get('page') ?? 1)
 
-    return reply.OK({ page users: [] })
+    return reply.OK({ page, users: [] })
   })
 
   // GET /api/users/:id
   users.GET('/:id', async (ctx, reply) => {
     const { id } = ctx.params
 
-    return reply.OK({ id name: 'Zen' })
+    return reply.OK({ id, name: 'Zen' })
   })
 
   // POST /api/users
