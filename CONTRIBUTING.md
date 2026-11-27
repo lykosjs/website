@@ -102,7 +102,7 @@ const app = new Lykos()
 
 app.GET('/', (ctx, reply) => reply.json({ message: 'Hello from LykosJS!' }))
 
-app.listen(3000)
+app.listen(4000)
 ```
 
 Examples must be verified against the relevant framework version before submission.
