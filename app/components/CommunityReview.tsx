@@ -363,7 +363,7 @@ export default function CommunityReviews() {
             <Reveal delay={150}>
               <p className="mt-9 max-w-[560px] text-[clamp(16px,1.5vw,20px)] leading-[1.65] text-white/60">
                 Notes, posts and honest feedback from developers building with
-                RiserBob.
+                LykosJS.
               </p>
             </Reveal>
           </ScrollVar>
