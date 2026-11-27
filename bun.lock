@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "riserbob-website",
+      "name": "lykosjs-website",
       "dependencies": {
         "next": "16.4.2",
         "react": "19.3.0",
