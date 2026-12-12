@@ -11,8 +11,9 @@ import Footer from "../components/Footer";
 const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 /* ===========================================================
-   Benchmark page
-   Hero (background image, title, buttons) + results explorer.
+   Benchmark page — LykosJS
+   Cinematic black and blue, matching Welcome / Footer.
+   Hero in the dark with rising sparks, results explorer below.
    =========================================================== */
 
 type TestId =
@@ -291,7 +292,29 @@ function build(test: TestId) {
 }
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-main-color";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
+
+const cinematicCss = `
+  @keyframes bm-breathe {
+    0%, 100% { opacity: .55; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.08); }
+  }
+  @keyframes bm-flicker {
+    0%, 100% { opacity: 1; }
+    46% { opacity: 1; }
+    48% { opacity: .5; }
+    50% { opacity: 1; }
+    53% { opacity: .75; }
+    55% { opacity: 1; }
+  }
+  .bm-breathe { animation: bm-breathe 6s ease-in-out infinite; }
+  .bm-flicker { animation: bm-flicker 5s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .bm-breathe, .bm-flicker { animation: none; }
+  }
+`;
+
+/* ---------- Scroll reveal ---------- */
 
 function Reveal({
   children,
@@ -324,12 +347,133 @@ function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+      className={`transition-[opacity,transform,filter] duration-1000 ease-out motion-reduce:transition-none ${
+        visible
+          ? "translate-y-0 opacity-100 blur-none"
+          : "translate-y-8 opacity-0 blur-md"
       } ${className}`}
     >
       {children}
     </div>
+  );
+}
+
+/* ---------- Blue sparks and short electric arcs ---------- */
+
+function Sparks() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let running = false;
+    let arc: { points: [number, number][]; life: number } | null = null;
+
+    const spawn = (anywhere = false) => ({
+      x: width / 2 + (Math.random() - 0.5) * width * 0.9,
+      y: anywhere ? Math.random() * height : height + 10,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: -(0.5 + Math.random() * 2.2),
+      size: 0.4 + Math.random() * 1.6,
+      phase: Math.random() * Math.PI * 2,
+    });
+
+    let sparks: ReturnType<typeof spawn>[] = [];
+
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      sparks = Array.from({ length: width < 640 ? 50 : 120 }, () =>
+        spawn(true),
+      );
+    };
+
+    const makeArc = () => {
+      let x = Math.random() < 0.5 ? width * 0.14 : width * 0.86;
+      let y = height * (0.08 + Math.random() * 0.4);
+      const points: [number, number][] = [[x, y]];
+      for (let i = 0; i < 9; i++) {
+        x += (Math.random() - 0.5) * 56;
+        y += 10 + Math.random() * 24;
+        points.push([x, y]);
+      }
+      return { points, life: 1 };
+    };
+
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+
+      sparks.forEach((spark, i) => {
+        spark.x += spark.vx + Math.sin(time / 600 + spark.phase) * 0.35;
+        spark.y += spark.vy;
+        if (spark.y < -10) sparks[i] = spawn();
+
+        const alpha = Math.max(0, spark.y / height) * 0.9;
+        ctx.strokeStyle = `rgba(80, 170, 255, ${alpha})`;
+        ctx.lineWidth = spark.size;
+        ctx.beginPath();
+        ctx.moveTo(spark.x, spark.y);
+        ctx.lineTo(spark.x - spark.vx * 6, spark.y - spark.vy * 5);
+        ctx.stroke();
+      });
+
+      if (!arc && Math.random() < 0.008) arc = makeArc();
+
+      if (arc) {
+        ctx.shadowColor = "#1677ff";
+        ctx.shadowBlur = 24;
+        ctx.strokeStyle = `rgba(175, 220, 255, ${arc.life * Math.random()})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        arc.points.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        arc.life -= 0.06;
+        if (arc.life <= 0) arc = null;
+      }
+
+      frame = requestAnimationFrame(draw);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !running) {
+        running = true;
+        frame = requestAnimationFrame(draw);
+      } else if (!entry.isIntersecting) {
+        running = false;
+        cancelAnimationFrame(frame);
+      }
+    });
+
+    resize();
+    observer.observe(canvas);
+    window.addEventListener("resize", resize);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 size-full"
+    />
   );
 }
 
@@ -360,37 +504,44 @@ export default function BenchmarkPage() {
 
   return (
     <main
-      className={`${sora.className} min-h-screen overflow-x-clip bg-[#020817] text-white antialiased selection:bg-main-color/30 [&_a]:no-underline`}
+      className={`${sora.className} min-h-screen overflow-x-clip bg-black text-white antialiased selection:bg-[#1677ff]/40 [&_a]:no-underline`}
     >
+      <style>{cinematicCss}</style>
       <Navbar />
 
       {/* HERO */}
-      <section className="relative isolate flex min-h-[560px] items-center justify-center overflow-hidden px-6 py-28 sm:min-h-[640px]">
-        {/* Background Image */}
-        <div className="pointer-events-none absolute inset-0 -z-20">
+      <section className="relative isolate flex min-h-[600px] items-center justify-center overflow-hidden px-6 py-32 sm:min-h-[720px]">
+        <div className="pointer-events-none absolute inset-0 -z-30">
           <Image
             src="/images/image-3.png"
             alt=""
             fill
             priority
             unoptimized
-            className="object-cover opacity-30"
+            className="object-cover object-center opacity-45 brightness-75 contrast-125"
           />
         </div>
 
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[#020817]/65" />
+        {/* Vignette and blue underlight */}
+        <div className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_45%,rgba(0,0,0,.4)_0%,rgba(0,0,0,.25)_50%,rgba(0,0,0,.85)_100%)]" />
+        <div className="bm-breathe pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-3/5 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.4),transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-40 bg-gradient-to-t from-black to-transparent" />
 
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#020817]/30 via-transparent to-[#020817]" />
+        <Sparks />
 
         <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
           <Reveal>
-            <h1 className="text-balance text-[clamp(42px,7vw,88px)] leading-[1.08] font-semibold tracking-[-0.055em]">
-              Speed you can
-              <span className="mt-2 block text-main-color">measure.</span>
+            <h1 className="text-balance text-[clamp(44px,8vw,112px)] leading-[1.02] font-bold tracking-[-0.065em]">
+              <span className="block bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-transparent">
+                Speed you can
+              </span>
+              <span className="bm-flicker block bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#06266f] bg-clip-text pb-3 text-transparent drop-shadow-[0_0_40px_rgba(22,119,255,.55)]">
+                measure.
+              </span>
             </h1>
 
-            <div className="mx-auto mt-4 max-w-3xl">
-              <p className="text-sm leading-7 text-white/50 sm:text-base">
+            <div className="mx-auto mt-6 max-w-3xl">
+              <p className="text-base leading-8 text-white/60 sm:text-lg">
                 Compare five frameworks through one unified API across eleven
                 benchmark scenarios. Explore real-world performance metrics,
                 including throughput, latency, error rates, and memory usage.
@@ -402,7 +553,7 @@ export default function BenchmarkPage() {
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
               <a
                 href="#results"
-                className={`group inline-flex h-12 items-center gap-2 rounded-lg bg-main-color px-7 text-sm font-semibold text-[#04122b] transition-colors duration-300 hover:bg-sky-200 ${focusRing}`}
+                className={`group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-8 text-sm font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_48px_rgba(47,140,255,.85)] ${focusRing}`}
               >
                 View results
                 <FiArrowRight
@@ -416,7 +567,7 @@ export default function BenchmarkPage() {
                 href={REPO}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group inline-flex h-12 items-center gap-2 rounded-lg border border-main-color/25 bg-[#07152b]/80 px-7 text-sm font-semibold text-white transition-colors duration-300 hover:border-sky-300 hover:bg-[#0b1c34] ${focusRing}`}
+                className={`group inline-flex h-[52px] items-center gap-2 rounded-full bg-white/[0.07] px-8 text-sm font-semibold text-white backdrop-blur-xl transition-colors duration-300 hover:bg-white/[0.14] ${focusRing}`}
               >
                 <FiGithub size={16} aria-hidden="true" />
                 Explore the benchmarks
@@ -432,25 +583,28 @@ export default function BenchmarkPage() {
       </section>
 
       {/* EXPLORER */}
-      <section
-        id="results"
-        className="scroll-mt-20 border-t border-main-color/15 bg-[#03020c]"
-      >
-        <div className="mx-auto max-w-[1240px] px-6 py-16 sm:py-20">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section id="results" className="relative isolate scroll-mt-20 bg-black">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_20%,rgba(0,71,214,.22),transparent_55%)]" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff] to-transparent shadow-[0_0_18px_2px_#1677ff]"
+        />
+
+        <div className="mx-auto max-w-[1240px] px-6 py-24 sm:py-32">
+          <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
             {/* Test navigation */}
             <div>
               <Reveal>
-                <div className="mb-8">
-                  <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
+                <div className="mb-10">
+                  <span className="text-lg font-medium text-main-color">
                     Test scenario
                   </span>
 
-                  <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+                  <h2 className="mt-5 bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-4xl leading-[1.1] font-semibold tracking-[-0.05em] text-transparent sm:text-6xl">
                     Pick a test.
                   </h2>
 
-                  <p className="mt-3 text-sm leading-7 text-white/50">
+                  <p className="mt-5 text-base leading-8 text-white/55">
                     Five frameworks, one identical API, eleven benchmark
                     scenarios. Each scenario is ranked on its own. Overall uses
                     the official score across all of them.
@@ -463,7 +617,6 @@ export default function BenchmarkPage() {
                 aria-label="Benchmark scenarios"
                 aria-orientation="vertical"
                 onKeyDown={onKeyDown}
-                className="border-y border-main-color/15"
               >
                 {TESTS.map((item, index) => {
                   const selected = index === active;
@@ -481,38 +634,54 @@ export default function BenchmarkPage() {
                       aria-controls={`${uid}-panel`}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setActive(index)}
-                      className={`group relative flex w-full cursor-pointer items-start gap-4 border-b border-main-color/10 px-3 py-3.5 text-left transition-colors duration-300 last:border-b-0 hover:bg-white/[0.025] ${focusRing}`}
+                      className={`group relative flex w-full cursor-pointer items-start gap-4 px-4 py-4 text-left transition-colors duration-500 ${focusRing}`}
                     >
+                      {/* Hairline and light that follows the selected test */}
                       <span
-                        className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border font-mono text-[11px] transition-colors duration-300 ${
-                          selected
-                            ? "border-main-color bg-main-color text-[#04122b]"
-                            : "border-main-color/20 text-main-color group-hover:border-main-color group-hover:text-main-color"
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-px bg-white/10"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-y-0 left-0 w-px origin-top bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-transparent shadow-[0_0_14px_1px_#1677ff] transition-transform duration-500 ${
+                          selected ? "scale-y-100" : "scale-y-0"
+                        }`}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1677ff]/15 to-transparent transition-opacity duration-500 ${
+                          selected ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+
+                      <span
+                        className={`relative mt-0.5 w-6 shrink-0 font-mono text-[11px] transition-colors duration-500 ${
+                          selected ? "text-main-color" : "text-white/25"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
 
-                      <span className="min-w-0 flex-1">
+                      <span className="relative min-w-0 flex-1">
                         <span
-                          className={`block text-sm font-semibold transition-colors duration-300 ${
+                          className={`block text-base font-semibold tracking-[-0.02em] transition-[color,text-shadow] duration-500 ${
                             selected
-                              ? "text-white"
-                              : "text-white/65 group-hover:text-white"
+                              ? "text-white [text-shadow:0_0_22px_rgba(22,119,255,.8)]"
+                              : "text-white/40 group-hover:text-white/80"
                           }`}
                         >
                           {item.label}
                         </span>
 
                         <span
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ${
+                          className={`grid transition-[grid-template-rows,opacity] duration-500 ${
                             selected
                               ? "grid-rows-[1fr] opacity-100"
                               : "grid-rows-[0fr] opacity-0"
                           }`}
                         >
                           <span className="overflow-hidden">
-                            <span className="block pt-1.5 text-xs leading-5 text-white/50">
+                            <span className="block pt-2 text-xs leading-5 text-white/50">
                               {item.detail}
                             </span>
                           </span>
@@ -522,7 +691,7 @@ export default function BenchmarkPage() {
                       <FiArrowRight
                         size={16}
                         aria-hidden="true"
-                        className={`mt-2 shrink-0 transition-all duration-300 ${
+                        className={`relative mt-1.5 shrink-0 transition-all duration-500 ${
                           selected
                             ? "translate-x-0 text-main-color opacity-100"
                             : "-translate-x-1 text-white/25 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
@@ -531,6 +700,10 @@ export default function BenchmarkPage() {
                     </button>
                   );
                 })}
+                <span
+                  aria-hidden="true"
+                  className="block h-px bg-white/10"
+                />
               </div>
             </div>
 
@@ -541,24 +714,24 @@ export default function BenchmarkPage() {
                   role="tabpanel"
                   id={`${uid}-panel`}
                   aria-labelledby={`${uid}-tab-${current.id}`}
-                  className="m-0 flex min-w-0 flex-col overflow-hidden rounded-xl border border-main-color/20 bg-[#020817]"
+                  className="m-0 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-[#061434]/95 to-[#01040d]/95 shadow-[0_0_0_1px_rgba(47,140,255,.22),0_30px_120px_-20px_rgba(0,82,255,.55)]"
                 >
-                  <figcaption className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-main-color/15 bg-white/[0.025] px-4 py-2">
+                  <figcaption className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 pt-5">
                     <span className="flex min-w-0 items-center gap-2.5 text-sm">
                       <span className="hidden text-white/35 sm:inline">
                         benchmark /
                       </span>
-                      <span className="truncate font-mono font-medium text-white/85">
+                      <span className="truncate font-mono font-medium text-white/90">
                         {current.label}
                       </span>
                     </span>
 
-                    <span className="shrink-0 rounded-md bg-main-color/10 px-2.5 py-1 font-mono text-xs text-main-color">
+                    <span className="shrink-0 text-xs font-medium text-main-color">
                       Final median
                     </span>
                   </figcaption>
 
-                  <p className="m-0 border-b border-main-color/10 px-4 py-3 font-mono text-xs text-white/40 sm:px-5">
+                  <p className="m-0 px-5 pt-2 pb-5 font-mono text-xs text-white/40">
                     {current.detail}
                   </p>
 
@@ -569,12 +742,23 @@ export default function BenchmarkPage() {
                       return (
                         <li
                           key={item.fw.id}
-                          className={`border-b border-main-color/10 px-4 py-4 last:border-b-0 sm:px-5 ${
+                          className={`relative px-5 py-5 ${
                             lykos
-                              ? "bg-main-color/[0.045] shadow-[inset_2px_0_0_var(--color-main-color)]"
+                              ? "bg-gradient-to-r from-[#1677ff]/[0.14] via-[#1677ff]/[0.04] to-transparent"
                               : ""
                           }`}
                         >
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-5 top-0 h-px bg-white/[0.08]"
+                          />
+                          {lykos && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-[#2f8cff] to-transparent shadow-[0_0_14px_1px_#1677ff]"
+                            />
+                          )}
+
                           <div className="flex items-center justify-between gap-3">
                             <span className="flex min-w-0 items-center gap-3">
                               <span className="w-5 font-mono text-xs text-white/30">
@@ -588,13 +772,15 @@ export default function BenchmarkPage() {
                                   width={40}
                                   height={40}
                                   unoptimized
-                                  className="size-5 shrink-0 object-contain"
+                                  className="size-5 shrink-0 object-contain drop-shadow-[0_0_10px_#1677ff]"
                                 />
                               )}
 
                               <span
                                 className={`truncate text-sm font-semibold ${
-                                  lykos ? "text-main-color" : "text-white/85"
+                                  lykos
+                                    ? "text-main-color [text-shadow:0_0_18px_rgba(22,119,255,.7)]"
+                                    : "text-white/85"
                                 }`}
                               >
                                 {item.fw.name}
@@ -615,11 +801,13 @@ export default function BenchmarkPage() {
 
                           <div
                             aria-hidden="true"
-                            className="mt-3 h-[3px] overflow-hidden rounded-full bg-white/10"
+                            className="mt-3.5 h-[3px] overflow-hidden rounded-full bg-white/10"
                           >
                             <div
-                              className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${
-                                lykos ? "bg-main-color" : "bg-white/35"
+                              className={`h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${
+                                lykos
+                                  ? "bg-gradient-to-r from-[#1677ff] to-[#bfe3ff] shadow-[0_0_16px_2px_#1677ff]"
+                                  : "bg-white/30"
                               }`}
                               style={{
                                 width: `${Math.min(100, Math.max(item.bar, 1.5))}%`,
@@ -628,7 +816,7 @@ export default function BenchmarkPage() {
                           </div>
 
                           {item.meta.length > 0 && (
-                            <dl className="m-0 mt-3 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs">
+                            <dl className="m-0 mt-3.5 flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs">
                               {item.meta.map(([label, value, warn]) => (
                                 <div key={label} className="flex gap-2">
                                   <dt className="text-white/35">{label}</dt>
@@ -648,14 +836,19 @@ export default function BenchmarkPage() {
                     })}
                   </ol>
 
-                  <div className="flex flex-wrap items-start gap-3 border-t border-main-color/15 bg-white/[0.02] px-4 py-4 sm:px-5">
-                    <span className="shrink-0 rounded-md bg-main-color/10 px-2.5 py-1 font-mono text-xs text-main-color">
+                  <div className="relative flex flex-wrap items-start gap-3 px-5 py-5">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff]/70 to-transparent"
+                    />
+
+                    <span className="shrink-0 text-xs font-medium text-main-color">
                       Final median
                     </span>
 
                     <p
                       aria-live="polite"
-                      className="m-0 text-xs leading-6 text-white/50"
+                      className="m-0 text-xs leading-6 text-white/55"
                     >
                       {summary}
                     </p>
@@ -667,9 +860,14 @@ export default function BenchmarkPage() {
         </div>
 
         {/* Methodology */}
-        <div className="mx-auto max-w-[1240px] px-6 pb-16 sm:pb-20">
+        <div className="mx-auto max-w-[1240px] px-6 pb-24 sm:pb-32">
           <Reveal>
-            <details className="group rounded-xl border border-main-color/15 bg-white/[0.02] px-6 py-5">
+            <details className="group relative px-1 py-6">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff]/70 to-transparent shadow-[0_0_18px_2px_rgba(22,119,255,.5)]"
+              />
+
               <summary
                 className={`inline-flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-white/60 transition-colors hover:text-main-color [&::-webkit-details-marker]:hidden ${focusRing}`}
               >
@@ -683,7 +881,7 @@ export default function BenchmarkPage() {
                 </span>
               </summary>
 
-              <div className="mt-5 grid gap-6 text-xs leading-6 text-white/50 md:grid-cols-3">
+              <div className="mt-6 grid gap-8 text-sm leading-7 text-white/50 md:grid-cols-3">
                 <p>
                   <span className="font-semibold text-white/85">Setup. </span>
                   Autocannon, {DURATION}s per run after a 3s warmup, 4 client
@@ -711,6 +909,7 @@ export default function BenchmarkPage() {
           </Reveal>
         </div>
       </section>
+
       <Footer />
     </main>
   );
