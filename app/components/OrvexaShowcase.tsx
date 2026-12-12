@@ -1,9 +1,9 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { Sora } from "next/font/google";
 import type { IconType } from "react-icons";
 import {
   FiArrowUpRight,
@@ -18,15 +18,17 @@ import {
 
 /* ===========================================================
    RealWorldProof.tsx — LykosJS
-   Unified section: capabilities, architecture and case study.
+   Cinematic black and blue, matching Welcome.tsx.
    =========================================================== */
+
+const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 const LOGO = "/favicon.ico";
 const ORVEXA_REPO =
   "https://github.com/ZenZN99/Orvexa-Digital-Services-Marketplace";
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-main-color";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
 
 /* ---------- Data ---------- */
 
@@ -120,15 +122,20 @@ const stats = [
   { value: "28", label: "Test files" },
 ];
 
+const cinematicCss = `
+  @keyframes lykos-proof-flow {
+    from { transform: translateY(-100%); }
+    to   { transform: translateY(200%); }
+  }
+  .lykos-proof-flow { animation: lykos-proof-flow 1.2s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .lykos-proof-flow { display: none; }
+  }
+`;
+
 /* ---------- Helpers ---------- */
 
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+function useInView() {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -143,18 +150,32 @@ function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0.15 },
     );
 
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
+  return { ref, visible };
+}
+
+function Reveal({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const { ref, visible } = useInView();
+
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+      className={`transition-[opacity,transform,filter] duration-1000 ease-out motion-reduce:transition-none ${
+        visible
+          ? "translate-y-0 opacity-100 blur-none"
+          : "translate-y-8 opacity-0 blur-md"
       } ${className}`}
     >
       {children}
@@ -166,56 +187,89 @@ function SysNode({
   lit,
   title,
   sub,
-  className = "",
   children,
 }: {
   lit: boolean;
   title: string;
   sub: string;
-  className?: string;
   children?: ReactNode;
 }) {
   return (
     <div
-      className={`rounded-lg border px-4 py-3.5 transition-colors duration-300 ${
-        lit
-          ? "border-main-color bg-main-color/10"
-          : "border-main-color/15 bg-white/[0.015]"
-      } ${className}`}
+      className={`text-center transition-opacity duration-700 ${
+        lit ? "opacity-100" : "opacity-30"
+      }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center justify-center gap-3">
         {children}
-
-        <div className="min-w-0">
-          <p
-            className={`text-sm font-semibold transition-colors duration-300 ${
-              lit ? "text-white" : "text-white/55"
-            }`}
-          >
-            {title}
-          </p>
-
-          <p
-            className={`mt-0.5 text-xs leading-5 transition-colors duration-300 ${
-              lit ? "text-main-color" : "text-white/35"
-            }`}
-          >
-            {sub}
-          </p>
-        </div>
+        <p
+          className={`text-xl font-semibold tracking-tight sm:text-2xl ${
+            lit ? "[text-shadow:0_0_18px_#1677ff,0_0_44px_#0047d6]" : ""
+          }`}
+        >
+          {title}
+        </p>
       </div>
+      <p
+        className={`mx-auto mt-1.5 max-w-xs text-xs leading-5 ${
+          lit ? "text-[#9fd8ff]" : "text-white/70"
+        }`}
+      >
+        {sub}
+      </p>
     </div>
   );
 }
 
-function Join({ lit, className = "" }: { lit: boolean; className?: string }) {
+/* The current that runs between the layers. */
+function Join({ lit }: { lit: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`mx-auto block h-5 w-px transition-colors duration-300 ${
-        lit ? "bg-main-color" : "bg-main-color/20"
-      } ${className}`}
-    />
+      className={`relative mx-auto my-4 block h-12 w-px overflow-hidden ${
+        lit ? "bg-[#1677ff]/60" : "bg-white/10"
+      }`}
+    >
+      {lit && (
+        <span className="lykos-proof-flow absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-transparent via-white to-transparent" />
+      )}
+    </span>
+  );
+}
+
+function Journey() {
+  const { ref, visible } = useInView();
+
+  return (
+    <div ref={ref}>
+      <ol className="m-0 grid list-none gap-12 p-0 lg:grid-cols-5 lg:gap-0">
+        {journey.map((step, index) => (
+          <li
+            key={step.title}
+            className={`relative pl-8 transition-opacity duration-1000 motion-reduce:transition-none lg:pt-10 lg:pr-6 lg:pl-0 ${
+              visible ? "opacity-100" : "opacity-10"
+            }`}
+            style={{ transitionDelay: `${index * 350}ms` }}
+          >
+            {/* Vertical line on mobile, horizontal on desktop */}
+            <span
+              aria-hidden="true"
+              className="absolute top-0 left-0 h-full w-px bg-gradient-to-b from-[#4fb4ff] to-transparent lg:h-px lg:w-full lg:bg-gradient-to-r lg:from-[#4fb4ff] lg:to-[#1677ff]/25"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute top-0 -left-[3px] size-[7px] rounded-full bg-white shadow-[0_0_16px_5px_#1677ff] lg:-top-[3px] lg:left-0"
+            />
+
+            <span className="font-mono text-3xl font-light text-[#2f8cff]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <p className="mt-4 text-base font-semibold">{step.title}</p>
+            <p className="mt-2 text-sm leading-7 text-white/50">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -229,25 +283,26 @@ export default function RealWorldProof() {
   return (
     <section
       aria-labelledby="real-world-title"
-      className="relative overflow-x-clip bg-[#020817] font-sans text-white antialiased [&_a]:text-inherit [&_a]:no-underline"
+      className={`${sora.className} relative isolate overflow-x-clip bg-black text-white antialiased selection:bg-[#1677ff]/40`}
     >
-      <div className="mx-auto max-w-[1240px] px-6 py-20 sm:py-24 lg:py-28">
-        {/* Heading */}
+      <style>{cinematicCss}</style>
 
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,82,255,.3),transparent_28%),radial-gradient(ellipse_at_100%_40%,rgba(0,50,170,.24),transparent_35%)]" />
+
+      <div className="mx-auto max-w-[1240px] px-6 py-28 sm:py-40">
+        {/* Heading */}
         <Reveal>
-          <div className="max-w-2xl">
-            <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
+          <div className="mx-auto max-w-4xl text-center">
+            <span className="text-lg font-medium text-main-color">
               Built for real engineering
             </span>
-
             <h2
               id="real-world-title"
-              className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
+              className="mt-6 bg-gradient-to-b from-white to-[#6f86ad] bg-clip-text pb-2 text-balance text-[clamp(40px,7vw,88px)] leading-[1.08] font-bold tracking-[-0.06em] text-transparent"
             >
               Not just a framework for Hello World.
             </h2>
-
-            <p className="mt-3 text-sm leading-7 text-white/50">
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-white/55 sm:text-lg">
               LykosJS has been used to build a real-world application with
               complex business logic, several infrastructure integrations and
               a modular backend.
@@ -256,33 +311,21 @@ export default function RealWorldProof() {
         </Reveal>
 
         {/* Capabilities and system map */}
-
-        <div className="mt-16 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          {/* Capability list */}
-
+        <div className="mt-32 grid gap-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
           <div className="min-w-0">
             <Reveal>
-              <div className="mb-7">
-                <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
-                  Capabilities
-                </span>
-
-                <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  See what each part does.
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-white/50">
-                  Select a capability to highlight where it lives in the
-                  system.
-                </p>
-              </div>
+              <span className="text-lg font-medium text-main-color">
+                Capabilities
+              </span>
+              <h3 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
+                See what each part does.
+              </h3>
+              <p className="mt-5 text-base leading-8 text-white/55">
+                Select a capability to highlight where it lives in the system.
+              </p>
             </Reveal>
 
-            <div
-              role="group"
-              aria-label="Capabilities"
-              className="border-y border-white/10"
-            >
+            <div role="group" aria-label="Capabilities" className="mt-10">
               {capabilities.map((item, index) => {
                 const selected = index === active;
 
@@ -292,38 +335,44 @@ export default function RealWorldProof() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setActive(index)}
-                    className={`group relative flex w-full cursor-pointer items-start gap-4 border-b border-white/[0.07] px-3 py-4 text-left transition-colors duration-300 last:border-b-0 hover:bg-white/[0.025] ${focusRing}`}
+                    className={`relative flex w-full cursor-pointer items-start gap-5 py-5 text-left transition-opacity duration-500 ${
+                      selected ? "opacity-100" : "opacity-35 hover:opacity-75"
+                    } ${focusRing}`}
                   >
                     <span
-                      className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-lg border transition-colors duration-300 ${
-                        selected
-                          ? "border-main-color bg-main-color text-[#04122b]"
-                          : "border-white/10 text-main-color group-hover:border-sky-300 group-hover:text-sky-300"
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-px bg-white/10"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-0 left-0 h-px bg-gradient-to-r from-[#bfe3ff] via-[#1677ff] to-transparent shadow-[0_0_14px_#1677ff] transition-[width] duration-700 ${
+                        selected ? "w-full" : "w-0"
                       }`}
-                    >
-                      <item.icon size={18} aria-hidden="true" />
-                    </span>
+                    />
+
+                    <item.icon
+                      size={24}
+                      aria-hidden="true"
+                      className={`mt-0.5 shrink-0 ${
+                        selected
+                          ? "text-main-color drop-shadow-[0_0_12px_#1677ff]"
+                          : ""
+                      }`}
+                    />
 
                     <span className="min-w-0 flex-1">
-                      <span
-                        className={`block pt-2 text-base font-semibold transition-colors duration-300 ${
-                          selected
-                            ? "text-white"
-                            : "text-white/65 group-hover:text-white"
-                        }`}
-                      >
+                      <span className="block text-lg font-semibold tracking-tight sm:text-xl">
                         {item.title}
                       </span>
-
                       <span
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 ${
+                        className={`grid transition-[grid-template-rows,opacity] duration-500 ${
                           selected
                             ? "grid-rows-[1fr] opacity-100"
                             : "grid-rows-[0fr] opacity-0"
                         }`}
                       >
                         <span className="overflow-hidden">
-                          <span className="block pt-2 text-sm leading-6 text-white/50">
+                          <span className="block pt-3 text-sm leading-7 text-white/55">
                             {item.description}
                           </span>
                         </span>
@@ -336,167 +385,107 @@ export default function RealWorldProof() {
           </div>
 
           {/* System map */}
+          <figure
+            aria-label="Orvexa system architecture"
+            className="m-0 min-w-0 lg:sticky lg:top-24 lg:self-start"
+          >
+            <figcaption className="mb-10 text-center font-mono text-sm">
+              <span className="text-white/35">orvexa / </span>
+              <span className="text-white/85">architecture</span>
+            </figcaption>
 
-          <div className="min-w-0">
-            <Reveal>
-              <figure
-                aria-label="Orvexa system architecture"
-                className="m-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.015]"
-              >
-                <figcaption className="flex min-h-14 items-center gap-2.5 border-b border-white/10 px-4 text-sm">
-                  <span className="text-white/35">orvexa /</span>
-                  <span className="font-mono font-medium text-white/85">
-                    architecture
-                  </span>
-                </figcaption>
+            <SysNode lit={false} title="Clients" sub="HTTP and WebSocket" />
+            <Join lit={on("security")} />
+            <SysNode
+              lit={on("security")}
+              title="Security layer"
+              sub="JWT, secure cookies, role-based permissions, request validation"
+            />
+            <Join lit={on("security") || on("core")} />
+            <SysNode
+              lit={on("core")}
+              title="LykosJS"
+              sub="Bun and TypeScript, modular backend"
+            >
+              <Image
+                src={LOGO}
+                alt=""
+                width={56}
+                height={56}
+                unoptimized
+                className="size-10 shrink-0 object-contain drop-shadow-[0_0_14px_#1677ff]"
+              />
+            </SysNode>
+            <Join
+              lit={on("core") || on("db") || on("queue") || on("socket")}
+            />
 
-                <div className="p-5 sm:p-8">
-                  <SysNode
-                    lit={false}
-                    title="Clients"
-                    sub="HTTP and WebSocket"
-                  />
-
-                  <Join lit={on("security")} />
-
-                  <SysNode
-                    lit={on("security")}
-                    title="Security layer"
-                    sub="JWT, secure cookies, role-based permissions, request validation"
-                  />
-
-                  <Join lit={on("security") || on("core")} />
-
-                  <SysNode
-                    lit={on("core")}
-                    title="LykosJS"
-                    sub="Bun and TypeScript, modular backend"
-                  >
-                    <Image
-                      src={LOGO}
-                      alt=""
-                      width={56}
-                      height={56}
-                      unoptimized
-                      className="size-7 shrink-0 object-contain"
-                    />
-                  </SysNode>
-
-                  <Join
-                    lit={
-                      on("core") ||
-                      on("db") ||
-                      on("queue") ||
-                      on("socket")
-                    }
-                  />
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {stores.map(([id, title, sub]) => (
-                      <SysNode
-                        key={id}
-                        lit={on(id)}
-                        title={title}
-                        sub={sub}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </figure>
-            </Reveal>
-          </div>
+            <div className="grid gap-10 border-t border-[#1677ff]/30 pt-8 sm:grid-cols-2">
+              {stores.map(([id, title, sub]) => (
+                <SysNode key={id} lit={on(id)} title={title} sub={sub} />
+              ))}
+            </div>
+          </figure>
         </div>
 
         {/* Case study */}
+        <div className="mt-40 text-center">
+          <Reveal>
+            <span className="inline-flex items-center gap-2 text-lg font-medium text-main-color">
+              <FiCheckCircle size={18} aria-hidden="true" />
+              Real-world implementation
+            </span>
+            <h3 className="mt-4 bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#04123d] bg-clip-text pb-3 text-[clamp(72px,18vw,230px)] leading-none font-bold tracking-[-0.07em] text-transparent drop-shadow-[0_0_60px_rgba(22,119,255,.4)]">
+              Orvexa
+            </h3>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-white/60 sm:text-lg">
+              A digital freelance marketplace where clients buy services,
+              freelancers manage contracts, and payments are held in an
+              escrow-style balance until the work is accepted.
+            </p>
+            <a
+              href={ORVEXA_REPO}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`group mt-10 inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-8 text-sm font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_48px_rgba(47,140,255,.85)] ${focusRing}`}
+            >
+              Explore implementation
+              <FiArrowUpRight
+                size={16}
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+          </Reveal>
+        </div>
 
+        {/* Escrow journey */}
+        <div className="mt-28">
+          <Journey />
+
+          <p className="mx-auto mt-16 flex max-w-xl items-start justify-center gap-3 text-sm leading-7 text-white/55">
+            <FiClock
+              size={16}
+              className="mt-1.5 shrink-0 text-main-color"
+              aria-hidden="true"
+            />
+            If a contract expires, a delayed BullMQ job issues the refund
+            automatically.
+          </p>
+        </div>
+
+        {/* Statistics */}
         <Reveal>
-          <div className="mt-16 overflow-hidden rounded-xl border border-white/10 bg-white/[0.015]">
-            <div className="flex flex-col justify-between gap-8 p-7 sm:p-10 lg:flex-row lg:items-center">
-              <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
-                  <FiCheckCircle size={14} aria-hidden="true" />
-                  Real-world implementation
-                </span>
-
-                <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                  Orvexa
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-white/50">
-                  A digital freelance marketplace where clients buy services,
-                  freelancers manage contracts, and payments are held in an
-                  escrow-style balance until the work is accepted.
-                </p>
+          <dl className="m-0 mt-32 grid gap-16 text-center sm:grid-cols-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse">
+                <dt className="mt-3 text-sm text-white/45">{stat.label}</dt>
+                <dd className="m-0 bg-gradient-to-b from-white to-[#1d5fd6] bg-clip-text pb-2 text-7xl font-bold tracking-[-0.06em] text-transparent tabular-nums sm:text-8xl">
+                  {stat.value}
+                </dd>
               </div>
-
-              <a
-                href={ORVEXA_REPO}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-main-color px-5 text-sm font-semibold !text-[#04122b] transition-colors duration-300 hover:bg-sky-200 ${focusRing}`}
-              >
-                Explore implementation
-
-                <FiArrowUpRight
-                  size={16}
-                  aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </a>
-            </div>
-
-            {/* Escrow journey */}
-
-            <div className="border-t border-white/10 px-7 py-8 sm:px-10">
-              <ol className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-5">
-                {journey.map((step, index) => (
-                  <li key={step.title}>
-                    <span className="grid size-8 place-items-center rounded-lg border border-white/10 font-mono text-[11px] text-main-color">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <p className="mt-4 text-sm font-semibold text-white/90">
-                      {step.title}
-                    </p>
-
-                    <p className="mt-1.5 text-xs leading-6 text-white/50">
-                      {step.text}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-
-              <p className="mt-8 flex items-start gap-3 rounded-lg border border-white/10 bg-white/[0.015] px-4 py-3 text-xs leading-6 text-white/50">
-                <FiClock
-                  size={14}
-                  className="mt-1 shrink-0 text-main-color"
-                  aria-hidden="true"
-                />
-
-                If a contract expires, a delayed BullMQ job issues the refund
-                automatically.
-              </p>
-            </div>
-
-            {/* Statistics */}
-
-            <dl className="m-0 grid border-t border-white/10 sm:grid-cols-3">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="border-b border-white/10 px-7 py-6 last:border-b-0 sm:border-r sm:border-b-0 sm:px-10 sm:last:border-r-0"
-                >
-                  <dd className="m-0 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl">
-                    {stat.value}
-                  </dd>
-
-                  <dt className="mt-1.5 font-mono text-xs text-white/40">
-                    {stat.label}
-                  </dt>
-                </div>
-              ))}
-            </dl>
-          </div>
+            ))}
+          </dl>
         </Reveal>
       </div>
     </section>
