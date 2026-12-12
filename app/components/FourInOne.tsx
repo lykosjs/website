@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Sora } from "next/font/google";
+
+const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 type Framework = {
   name: string;
@@ -20,7 +23,7 @@ const frameworks: Framework[] = [
     description: "Expressive APIs and a productive developer experience.",
     logo: "https://cdn.simpleicons.org/laravel",
     url: "https://laravel.com",
-    position: "left-[2%] top-[5%] sm:left-[7%] sm:top-[5%]",
+    position: "lg:left-0 lg:top-0",
     delay: "0.9s",
   },
   {
@@ -29,7 +32,7 @@ const frameworks: Framework[] = [
     description: "Modular design, dependency injection and organization.",
     logo: "https://cdn.simpleicons.org/nestjs",
     url: "https://nestjs.com",
-    position: "right-[2%] top-[5%] sm:right-[7%] sm:top-[5%]",
+    position: "lg:right-0 lg:top-0",
     delay: "1.05s",
   },
   {
@@ -38,7 +41,7 @@ const frameworks: Framework[] = [
     description: "A lightweight foundation with freedom to build.",
     logo: "https://cdn.simpleicons.org/express/ffffff",
     url: "https://expressjs.com",
-    position: "left-[2%] bottom-[5%] sm:left-[7%] sm:bottom-[5%]",
+    position: "lg:bottom-0 lg:left-0",
     delay: "1.2s",
   },
   {
@@ -47,8 +50,8 @@ const frameworks: Framework[] = [
     description: "A modern TypeScript-first approach to backend development.",
     logo: "/elysia.png",
     url: "https://elysiajs.com",
-    position: "right-[2%] bottom-[5%] sm:right-[7%] sm:bottom-[5%]",
-    logoClass: "max-w-[90px] object-contain",
+    position: "lg:bottom-0 lg:right-0",
+    logoClass: "max-w-[90px]",
     delay: "1.35s",
   },
 ];
@@ -60,82 +63,49 @@ const principles = [
   "Performance",
 ];
 
-// Lines run from the center outwards (x, y inside a 900x560 viewBox)
-const connections = [
-  { d: "M 450 280 L 205 100", delay: "0.3s" },
-  { d: "M 450 280 L 695 100", delay: "0.45s" },
-  { d: "M 450 280 L 205 460", delay: "0.6s" },
-  { d: "M 450 280 L 695 460", delay: "0.75s" },
+// Jagged bolts from the center outwards (inside a 900x600 viewBox)
+const bolts = [
+  { d: "M450 300 L405 248 L418 232 L340 188 L352 170 L190 90", delay: "0.3s" },
+  { d: "M450 300 L495 248 L482 232 L560 188 L548 170 L710 90", delay: "0.45s" },
+  { d: "M450 300 L405 352 L418 368 L340 412 L352 430 L190 510", delay: "0.6s" },
+  { d: "M450 300 L495 352 L482 368 L560 412 L548 430 L710 510", delay: "0.75s" },
 ];
 
-function FrameworkCard({ framework }: { framework: Framework }) {
-  return (
-    <a
-      href={framework.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Visit ${framework.name} official website`}
-      style={{ ["--d" as string]: framework.delay }}
-      className={`fio-card absolute z-10 flex h-[112px] w-[145px] flex-col justify-center rounded-lg border border-white/10 bg-[#071326] p-3 hover:border-main-color/50 hover:bg-[#0a1b32] focus-visible:outline-2 focus-visible:outline-main-color sm:h-[125px] sm:w-[190px] sm:p-5 ${framework.position}`}
-    >
-      <div className="mb-2 flex h-7 items-center gap-2.5 sm:mb-3 sm:h-8">
-        <img
-          src={framework.logo}
-          alt={`${framework.name} logo`}
-          loading="lazy"
-          className={`h-6 w-6 shrink-0 object-contain sm:h-7 sm:w-7 ${framework.logoClass ?? ""}`}
-        />
-
-        <span className="truncate text-xs font-semibold text-white sm:text-sm">
-          {framework.name}
-        </span>
-      </div>
-
-      <p className="text-[9px] font-semibold tracking-wide text-main-color sm:text-[10px]">
-        {framework.subtitle}
-      </p>
-
-      <p className="mt-1 text-[9px] leading-4 text-white/50 sm:text-[11px] sm:leading-5">
-        {framework.description}
-      </p>
-    </a>
-  );
-}
-
-function ConnectionLines() {
-  return (
-    <svg
-      viewBox="0 0 900 560"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      fill="none"
-      aria-hidden="true"
-    >
-      {connections.map((line) => (
-        <g key={line.d} style={{ ["--d" as string]: line.delay }}>
-          {/* Base line, draws itself */}
-          <path
-            d={line.d}
-            pathLength={1}
-            className="fio-line"
-            stroke="var(--color-main-color)"
-            strokeOpacity=".35"
-            strokeWidth="1.25"
-          />
-          {/* Pulse travelling from the center to the framework */}
-          <path
-            d={line.d}
-            pathLength={1}
-            className="fio-pulse"
-            stroke="var(--color-main-color)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
+const cinematicCss = `
+  .fio-rise {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(12px);
+    transition: opacity 1s ease var(--d), transform 1s cubic-bezier(.16,1,.3,1) var(--d), filter 1s ease var(--d);
+  }
+  .fio-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset .9s cubic-bezier(.7,0,.2,1) var(--d);
+  }
+  .fio-pulse { stroke-dasharray: .1 2; stroke-dashoffset: .1; opacity: 0; }
+  .fio-in .fio-rise { opacity: 1; transform: none; filter: none; }
+  .fio-in .fio-line { stroke-dashoffset: 0; }
+  .fio-in .fio-pulse {
+    opacity: 1;
+    animation: fio-travel 3s cubic-bezier(.4,0,.2,1) calc(var(--d) + 1.4s) infinite;
+  }
+  .fio-aura { animation: fio-breathe 4s ease-in-out infinite; }
+  @keyframes fio-travel {
+    0% { stroke-dashoffset: .1; }
+    40%, 100% { stroke-dashoffset: -1; }
+  }
+  @keyframes fio-breathe {
+    0%, 100% { opacity: .5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fio-rise { opacity: 1; transform: none; filter: none; transition: none; }
+    .fio-line { stroke-dashoffset: 0; transition: none; }
+    .fio-pulse { display: none; }
+    .fio-aura { animation: none; }
+  }
+`;
 
 export default function FourInOne({
   logoSrc = "/logo.png",
@@ -156,7 +126,7 @@ export default function FourInOne({
           observer.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.2 },
     );
 
     observer.observe(node);
@@ -167,158 +137,139 @@ export default function FourInOne({
     <section
       id="four-in-one"
       aria-labelledby="four-in-one-title"
-      className="overflow-hidden bg-[#03020c] px-6 py-20 font-sans text-white sm:py-24 lg:py-28"
+      className={`${sora.className} relative isolate overflow-hidden bg-black px-6 py-28 text-white antialiased selection:bg-[#1677ff]/40 sm:py-40`}
     >
-      <style>{`
-        .fio-card {
-          opacity: 0;
-          transform: translateY(14px);
-          transition:
-            opacity .7s ease,
-            transform .7s cubic-bezier(.22, 1, .36, 1),
-            border-color .25s ease,
-            background-color .25s ease;
-        }
-        .fio-center {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(.94);
-          transition:
-            opacity .7s ease,
-            transform .7s cubic-bezier(.22, 1, .36, 1);
-        }
-        .fio-ring {
-          opacity: 0;
-          transition: opacity 1s ease .2s;
-        }
-        .fio-line {
-          stroke-dasharray: 1;
-          stroke-dashoffset: 1;
-          transition: stroke-dashoffset 1.1s cubic-bezier(.4, 0, .2, 1) var(--d);
-        }
-        .fio-pulse {
-          stroke-dasharray: .08 2;
-          stroke-dashoffset: .08;
-          opacity: 0;
-        }
+      <style>{cinematicCss}</style>
 
-        .fio-in .fio-card {
-          opacity: 1;
-          transform: none;
-          transition-delay: var(--d), var(--d), 0s, 0s;
-        }
-        .fio-in .fio-card:hover {
-          transform: translateY(-3px);
-          transition-delay: 0s;
-        }
-        .fio-in .fio-center {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1);
-        }
-        .fio-in .fio-ring { opacity: 1; }
-        .fio-in .fio-line { stroke-dashoffset: 0; }
-        .fio-in .fio-pulse {
-          opacity: 1;
-          animation: fio-travel 4s cubic-bezier(.4, 0, .2, 1) infinite;
-          animation-delay: calc(var(--d) + 1.6s);
-        }
-
-        @keyframes fio-travel {
-          0%   { stroke-dashoffset: .08; }
-          45%  { stroke-dashoffset: -1; }
-          100% { stroke-dashoffset: -1; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .fio-card,
-          .fio-ring { opacity: 1 !important; transform: none !important; transition: none !important; }
-          .fio-center { opacity: 1 !important; transform: translate(-50%, -50%) !important; transition: none !important; }
-          .fio-line { stroke-dashoffset: 0 !important; transition: none !important; }
-          .fio-pulse { display: none; }
-        }
-      `}</style>
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_50%,rgba(0,82,255,.26),transparent_42%)]" />
 
       <div className="mx-auto max-w-[1240px]">
         {/* Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="font-mono text-xs font-medium tracking-[0.18em] text-main-color uppercase">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="text-lg font-medium text-main-color">
             One Framework. Four Strengths.
           </span>
 
           <h2
             id="four-in-one-title"
-            className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl"
+            className="mt-6 text-[clamp(38px,7vw,92px)] leading-[1.08] font-bold tracking-[-0.06em]"
           >
-            Four philosophies.
-            <span className="block text-main-color">
+            <span className="block bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-transparent">
+              Four philosophies.
+            </span>{" "}
+            <span className="block bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#06266f] bg-clip-text pb-3 text-transparent drop-shadow-[0_0_40px_rgba(22,119,255,.45)]">
               One unified framework.
             </span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-white/55 sm:text-lg">
             LykosJS brings together the strengths of four influential backend
             ecosystems into one cohesive development experience.
           </p>
         </div>
 
-        {/* Framework visualization */}
+        {/* The pack: one core, four strengths */}
         <div
           ref={stageRef}
-          className={`relative mx-auto mt-12 h-[470px] max-w-[900px] sm:mt-16 sm:h-[560px] ${
+          className={`relative mx-auto mt-20 grid max-w-[1040px] grid-cols-2 gap-x-6 gap-y-14 lg:block lg:h-[620px] ${
             visible ? "fio-in" : ""
           }`}
         >
-          {/* Concentric rings */}
-          <div
+          <svg
+            viewBox="0 0 900 600"
+            preserveAspectRatio="none"
+            fill="none"
             aria-hidden="true"
-            className="fio-ring pointer-events-none absolute top-1/2 left-1/2 size-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07] sm:size-[360px]"
-          />
-          <div
-            aria-hidden="true"
-            className="fio-ring pointer-events-none absolute top-1/2 left-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.04] sm:size-[500px]"
-          />
+            className="pointer-events-none absolute inset-0 hidden size-full drop-shadow-[0_0_8px_#1677ff] lg:block"
+          >
+            {bolts.map((bolt) => (
+              <g key={bolt.d} style={{ ["--d" as string]: bolt.delay }}>
+                <path
+                  d={bolt.d}
+                  pathLength={1}
+                  className="fio-line"
+                  stroke="#1677ff"
+                  strokeOpacity=".55"
+                  strokeWidth="1.25"
+                />
+                <path
+                  d={bolt.d}
+                  pathLength={1}
+                  className="fio-pulse"
+                  stroke="#e8f6ff"
+                  strokeWidth="2.5"
+                />
+              </g>
+            ))}
+          </svg>
 
-          <ConnectionLines />
+          {/* Center */}
+          <div className="relative col-span-2 flex flex-col items-center text-center lg:absolute lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
+            <div className="relative grid size-44 place-items-center sm:size-56">
+              <span
+                aria-hidden="true"
+                className="fio-aura absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(22,119,255,.65),transparent_68%)]"
+              />
+              <img
+                src={logoSrc}
+                alt="LykosJS logo"
+                className="relative size-28 object-contain drop-shadow-[0_0_26px_#1677ff] sm:size-36"
+              />
+            </div>
 
-          {frameworks.map((framework) => (
-            <FrameworkCard key={framework.name} framework={framework} />
-          ))}
-
-          {/* Center logo */}
-          <div className="fio-center absolute top-1/2 left-1/2 z-20 flex size-[175px] flex-col items-center justify-center rounded-2xl border border-main-color/40 bg-[#07152a] sm:size-[220px]">
-            <img
-              src={logoSrc}
-              alt="LykosJS logo"
-              className="mb-3 size-16 object-contain sm:size-20"
-            />
-
-            <span className="text-xl font-bold tracking-tight sm:text-2xl">
+            <span className="text-3xl font-bold tracking-[-0.04em] sm:text-4xl">
               Lykos<span className="text-main-color">JS</span>
             </span>
-
-            <span className="mt-2 rounded border border-main-color/25 px-2.5 py-1 font-mono text-[9px] font-medium tracking-[0.12em] text-main-color uppercase sm:text-[10px]">
-              Four in one
-            </span>
+            <span className="mt-2 text-sm text-white/55">Four in one</span>
           </div>
+
+          {frameworks.map((framework) => (
+            <a
+              key={framework.name}
+              href={framework.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${framework.name} official website`}
+              style={{ ["--d" as string]: framework.delay }}
+              className={`fio-rise group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color lg:absolute lg:w-[260px] ${framework.position}`}
+            >
+              <img
+                src={framework.logo}
+                alt={`${framework.name} logo`}
+                loading="lazy"
+                className={`h-12 w-12 object-contain opacity-70 transition-[opacity,filter] duration-500 group-hover:opacity-100 group-hover:drop-shadow-[0_0_20px_#1677ff] ${framework.logoClass ?? ""}`}
+              />
+              <span className="mt-4 text-xl font-semibold tracking-tight transition-[text-shadow] duration-500 group-hover:[text-shadow:0_0_20px_#1677ff] sm:text-2xl">
+                {framework.name}
+              </span>
+              <span className="mt-1.5 text-xs font-semibold text-main-color sm:text-sm">
+                {framework.subtitle}
+              </span>
+              <span className="mt-2 text-xs leading-6 text-white/50 sm:text-sm">
+                {framework.description}
+              </span>
+            </a>
+          ))}
         </div>
 
         {/* Explanation */}
-        <div className="mx-auto mt-10 max-w-3xl text-center sm:mt-14">
-          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
+        <div className="mx-auto mt-32 max-w-4xl text-center">
+          <h3 className="text-balance text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
             The best of four worlds. Built as one.
           </h3>
 
-          <p className="mt-4 text-sm leading-7 text-white/55 sm:text-base">
+          <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-white/55 sm:text-lg">
             From Laravel-inspired productivity and NestJS-style architecture to
             Express-like flexibility and Elysia-inspired performance, LykosJS
             brings these ideas together without forcing you to work across four
             different frameworks.
           </p>
 
-          <ul className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <ul className="m-0 mt-14 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-4 p-0">
             {principles.map((item) => (
               <li
                 key={item}
-                className="rounded-md border border-white/10 px-4 py-2 font-mono text-xs text-white/65"
+                className="text-lg font-semibold text-white/30 transition-[color,text-shadow] duration-500 hover:text-white hover:[text-shadow:0_0_20px_#1677ff] sm:text-2xl"
               >
                 {item}
               </li>
