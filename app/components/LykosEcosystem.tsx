@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { Sora } from "next/font/google";
 import type { IconType } from "react-icons";
 import { FaCookieBite } from "react-icons/fa6";
 import {
@@ -16,10 +17,10 @@ import { SiTypescript } from "react-icons/si";
 
 /* ===========================================================
    Ecosystem.tsx
-   Same visual language as SimpleApiSection: packages on the
-   left, a code window on the right. Pick a feature to light up
-   its lines. No scroll tracking or complex animations.
+   Cinematic black and blue, matching Welcome.tsx.
    =========================================================== */
+
+const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 type Range = [number, number];
 type Highlight = { text: string; focus: Range[] };
@@ -201,11 +202,11 @@ const TOKEN =
 const TOKEN_CLASS = [
   "",
   "text-slate-500 italic",
-  "text-main-color",
-  "text-main-color",
-  "text-main-color",
-  "text-main-color/80",
-  "text-main-color",
+  "text-[#9fe0ff]",
+  "text-[#3d94ff]",
+  "text-white",
+  "text-white",
+  "text-[#8fa8ff]",
 ];
 
 function highlight(line: string): ReactNode[] {
@@ -223,7 +224,6 @@ function highlight(line: string): ReactNode[] {
         {match[0]}
       </span>,
     );
-
     last = index + match[0].length;
   }
 
@@ -239,15 +239,22 @@ const rangeLabel = (ranges: Range[]) =>
 /* ---------- Helpers ---------- */
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-main-color";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
 
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+const cinematicCss = `
+  @keyframes lykos-eco-strike {
+    0%, 86%, 92%, 100% { opacity: .12; }
+    88% { opacity: 1; }
+    90% { opacity: .25; }
+    94% { opacity: .8; }
+  }
+  .lykos-eco-strike { animation: lykos-eco-strike 5s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .lykos-eco-strike { animation: none; opacity: .2; }
+  }
+`;
+
+function Reveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -272,9 +279,11 @@ function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-      } ${className}`}
+      className={`transition-[opacity,transform,filter] duration-1000 ease-out motion-reduce:transition-none ${
+        visible
+          ? "translate-y-0 opacity-100 blur-none"
+          : "translate-y-8 opacity-0 blur-md"
+      }`}
     >
       {children}
     </div>
@@ -297,23 +306,16 @@ export default function LykosEcosystem() {
 
   const rendered = useMemo(() => lib.code.split("\n").map(highlight), [lib]);
 
-  const focusSet = useMemo(() => {
-    const lines = new Set<number>();
-    current.focus.forEach(([start, end]) => {
-      for (let line = start; line <= end; line++) lines.add(line);
-    });
-    return lines;
-  }, [current]);
+  const isFocused = (line: number) =>
+    current.focus.some(([start, end]) => line >= start && line <= end);
 
   /* Scroll the code to the highlighted lines */
   useEffect(() => {
-    const pre = preRef.current;
-    if (!pre) return;
-
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    pre.scrollTo({
+
+    preRef.current?.scrollTo({
       top: Math.max(0, (current.focus[0][0] - 3) * LINE_HEIGHT),
       behavior: reduce ? "auto" : "smooth",
     });
@@ -328,8 +330,8 @@ export default function LykosEcosystem() {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"];
     if (!keys.includes(event.key)) return;
-
     event.preventDefault();
+
     const direction =
       event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
     const next = (active + direction + libraries.length) % libraries.length;
@@ -352,342 +354,283 @@ export default function LykosEcosystem() {
     <section
       id="ecosystem"
       aria-labelledby={`${uid}-title`}
-      className="overflow-x-clip bg-[#03020c] font-sans text-white antialiased [&_a]:text-inherit [&_a]:no-underline"
+      className={`${sora.className} relative isolate overflow-x-clip bg-black text-white antialiased selection:bg-[#1677ff]/40`}
     >
-      {/* Heading */}
-      <div className="mx-auto max-w-[1240px] px-6 pt-20 pb-10 sm:pt-24 sm:pb-12">
+      <style>{cinematicCss}</style>
+
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(0,82,255,.32),transparent_30%),radial-gradient(ellipse_at_0%_55%,rgba(0,50,170,.24),transparent_40%)]" />
+
+      <div className="mx-auto max-w-[1240px] px-6 py-28 sm:py-40">
+        {/* Heading */}
         <Reveal>
-          <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
-                The LykosJS ecosystem
-              </span>
-
-              <h2
-                id={`${uid}-title`}
-                className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl"
-              >
-                More than a framework. An ecosystem.
-              </h2>
-
-              <p className="mt-3 text-sm leading-7 text-white/50">
-                Independent packages. Powerful integrations. Everything you need
-                to extend your LykosJS applications.
-              </p>
-            </div>
-
-            <ul className="m-0 w-full list-none border-y border-main-color/15 p-0 lg:max-w-[400px]">
-              {perks.map((perk) => (
-                <li
-                  key={perk.title}
-                  className="flex items-center gap-4 border-b border-main-color/10 py-4 last:border-b-0"
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-main-color/20 text-main-color">
-                    <perk.icon size={18} aria-hidden="true" />
-                  </span>
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white/90">
-                      {perk.title}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-5 text-white/50">
-                      {perk.text}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div className="mx-auto max-w-4xl text-center">
+            <span className="text-lg font-medium text-main-color">
+              The LykosJS ecosystem
+            </span>
+            <h2
+              id={`${uid}-title`}
+              className="mt-6 bg-gradient-to-b from-white to-[#6f86ad] bg-clip-text pb-2 text-balance text-[clamp(40px,7vw,88px)] leading-[1.08] font-bold tracking-[-0.06em] text-transparent"
+            >
+              More than a framework. An ecosystem.
+            </h2>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-white/55 sm:text-lg">
+              Independent packages. Powerful integrations. Everything you need
+              to extend your LykosJS applications.
+            </p>
           </div>
+
+          <ul className="mx-auto mt-20 grid max-w-3xl list-none gap-12 p-0 text-center sm:grid-cols-2">
+            {perks.map((perk) => (
+              <li key={perk.title}>
+                <perk.icon
+                  size={36}
+                  aria-hidden="true"
+                  className="mx-auto text-main-color drop-shadow-[0_0_16px_#1677ff]"
+                />
+                <p className="mt-5 text-xl font-semibold tracking-tight">
+                  {perk.title}
+                </p>
+                <p className="mt-2 text-sm leading-7 text-white/50">
+                  {perk.text}
+                </p>
+              </li>
+            ))}
+          </ul>
         </Reveal>
-      </div>
 
-      {/* Explorer */}
-      <div>
-        <div className="mx-auto max-w-[1240px] px-6 py-12 sm:py-16">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-            {/* Package navigation */}
-            <div>
-              <Reveal>
-                <div className="mb-8">
-                  <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
-                    Packages
-                  </span>
+        {/* Package picker */}
+        <div className="mt-36 text-center">
+          <Reveal>
+            <span className="text-lg font-medium text-main-color">
+              Packages
+            </span>
+            <h3 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
+              Pick a package.
+            </h3>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-8 text-white/55">
+              Select a package, then a feature, to see exactly where it lives in
+              the code.
+            </p>
+          </Reveal>
 
-                  <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                    Pick a package.
-                  </h3>
+          <div
+            role="tablist"
+            aria-label="LykosJS packages"
+            onKeyDown={onKeyDown}
+            className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-4 sm:gap-x-20"
+          >
+            {libraries.map((item, index) => {
+              const selected = index === active;
 
-                  <p className="mt-3 text-sm leading-7 text-white/50">
-                    Select a package, then a feature, to see exactly where it
-                    lives in the code.
-                  </p>
-                </div>
-              </Reveal>
+              return (
+                <button
+                  key={item.id}
+                  ref={(element) => {
+                    tabRefs.current[index] = element;
+                  }}
+                  id={`${uid}-tab-${item.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  aria-controls={`${uid}-panel`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => select(index)}
+                  className={`relative flex cursor-pointer items-center gap-3 pb-4 text-2xl font-semibold tracking-tight transition-[color,text-shadow] duration-500 sm:text-4xl ${
+                    selected
+                      ? "text-white [text-shadow:0_0_20px_#1677ff,0_0_48px_#0047d6]"
+                      : "text-white/25 hover:text-white/70"
+                  } ${focusRing}`}
+                >
+                  <item.icon size={26} aria-hidden="true" />
+                  {item.name}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#bfe3ff] to-transparent shadow-[0_0_18px_3px_#1677ff] transition-transform duration-700 ${
+                      selected ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-              <div
-                role="tablist"
-                aria-label="LykosJS packages"
-                aria-orientation="vertical"
-                onKeyDown={onKeyDown}
-                className="border-y border-main-color/15"
-              >
-                {libraries.map((item, index) => {
-                  const selected = index === active;
+        <div
+          role="tabpanel"
+          id={`${uid}-panel`}
+          aria-labelledby={`${uid}-tab-${lib.id}`}
+          className="mt-16 grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20"
+        >
+          {/* Package details and features */}
+          <div className="min-w-0">
+            <p className="font-mono text-sm text-main-color">
+              {lib.packageName}
+            </p>
+            <p className="mt-4 text-lg leading-8 text-white/70">
+              {lib.description}
+            </p>
 
-                  return (
+            <ul className="m-0 mt-10 list-none p-0">
+              {lib.highlights.map((item, index) => {
+                const selected = index === hl;
+
+                return (
+                  <li key={item.text}>
                     <button
-                      key={item.id}
-                      ref={(element) => {
-                        tabRefs.current[index] = element;
-                      }}
-                      id={`${uid}-tab-${item.id}`}
-                      role="tab"
                       type="button"
-                      aria-selected={selected}
-                      aria-controls={`${uid}-panel`}
-                      tabIndex={selected ? 0 : -1}
-                      onClick={() => select(index)}
-                      className={`group relative flex w-full cursor-pointer items-start gap-4 border-b border-main-color/10 px-3 py-5 text-left transition-colors duration-300 last:border-b-0 hover:bg-white/[0.025] ${focusRing}`}
+                      aria-pressed={selected}
+                      onClick={() => setHl(index)}
+                      className={`relative block w-full cursor-pointer py-5 text-left transition-opacity duration-500 ${
+                        selected ? "opacity-100" : "opacity-35 hover:opacity-75"
+                      } ${focusRing}`}
                     >
                       <span
-                        className={`mt-0.5 grid size-11 shrink-0 place-items-center rounded-lg border transition-colors duration-300 ${
-                          selected
-                            ? "border-main-color bg-main-color text-[#04122b]"
-                            : "border-main-color/20 text-main-color group-hover:border-sky-300 group-hover:text-sky-300"
-                        }`}
-                      >
-                        <item.icon size={20} aria-hidden="true" />
-                      </span>
-
-                      <span className="min-w-0 flex-1">
-                        <span
-                          className={`block text-base font-semibold transition-colors duration-300 ${
-                            selected
-                              ? "text-white"
-                              : "text-white/65 group-hover:text-white"
-                          }`}
-                        >
-                          {item.name}
-                        </span>
-
-                        <span
-                          className={`mt-1 block truncate font-mono text-xs ${
-                            selected ? "text-main-color" : "text-white/35"
-                          }`}
-                        >
-                          {item.packageName}
-                        </span>
-
-                        <span
-                          className={`grid transition-[grid-template-rows,opacity] duration-300 ${
-                            selected
-                              ? "grid-rows-[1fr] opacity-100"
-                              : "grid-rows-[0fr] opacity-0"
-                          }`}
-                        >
-                          <span className="overflow-hidden">
-                            <span className="block pt-3 text-sm leading-6 text-white/50">
-                              {item.description}
-                            </span>
-                          </span>
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <Reveal>
-                <div className="mt-8">
-                  <a
-                    href={`https://www.npmjs.com/package/${lib.packageName}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group inline-flex h-11 items-center gap-2 rounded-lg border border-main-color/25 px-5 text-sm font-semibold text-white transition-colors duration-300 hover:border-sky-300 hover:text-sky-300 ${focusRing}`}
-                  >
-                    Explore {lib.name} package
-                    <FiArrowUpRight
-                      size={15}
-                      aria-hidden="true"
-                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                </div>
-              </Reveal>
-            </div>
-
-            {/* Code window */}
-            <div className="min-w-0">
-              <Reveal>
-                <figure
-                  role="tabpanel"
-                  id={`${uid}-panel`}
-                  aria-labelledby={`${uid}-tab-${lib.id}`}
-                  className="m-0 flex min-w-0 flex-col overflow-hidden rounded-xl border border-main-color/20 bg-[#020817]"
-                >
-                  <figcaption className="flex min-h-14 items-center justify-between gap-3 border-b border-main-color/15 bg-white/[0.025] px-4">
-                    <span className="flex min-w-0 items-center gap-2.5 text-sm">
-                      <SiTypescript
-                        size={14}
-                        className="shrink-0 text-main-color"
                         aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-px bg-white/10"
                       />
-
-                      <span className="truncate font-mono font-medium text-white/85">
-                        {lib.codeFile}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-0 left-0 h-px bg-gradient-to-r from-[#bfe3ff] via-[#1677ff] to-transparent shadow-[0_0_14px_#1677ff] transition-[width] duration-700 ${
+                          selected ? "w-full" : "w-0"
+                        }`}
+                      />
+                      <span className="block text-base font-semibold">
+                        {item.text}
                       </span>
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => copy(lib.code, "code")}
-                      aria-label={copied === "code" ? "Copied" : "Copy code"}
-                      className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs font-semibold transition-colors duration-200 ${
-                        copied === "code"
-                          ? "border-main-color bg-main-color text-[#04122b]"
-                          : "border-main-color/20 text-white/65 hover:border-sky-300 hover:bg-sky-300 hover:text-[#04122b]"
-                      } ${focusRing}`}
-                    >
-                      {copied === "code" ? (
-                        <FiCheck size={14} />
-                      ) : (
-                        <FiCopy size={13} />
-                      )}
-                      {copied === "code" ? "Copied" : "Copy"}
-                    </button>
-                  </figcaption>
-
-                  <pre
-                    ref={preRef}
-                    tabIndex={0}
-                    className={`m-0 h-[380px] overflow-auto py-4 font-mono text-[12px] leading-[22px] sm:text-[13px] ${focusRing}`}
-                  >
-                    <code key={lib.id} className="block min-w-max">
-                      {rendered.map((nodes, index) => (
-                        <span
-                          key={index}
-                          className={`flex min-h-[22px] items-center pr-6 transition-[opacity,background-color] duration-300 motion-reduce:transition-none ${
-                            focusSet.has(index + 1)
-                              ? "bg-main-color/[0.09] shadow-[inset_2px_0_0_var(--color-main-color)]"
-                              : "opacity-45"
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="w-12 shrink-0 pr-4 text-right text-white/25 select-none"
-                          >
-                            {index + 1}
-                          </span>
-
-                          <span className="whitespace-pre text-white/80">
-                            {nodes.length ? nodes : " "}
-                          </span>
-                        </span>
-                      ))}
-                    </code>
-                  </pre>
-
-                  {/* Feature picker */}
-                  <ul className="m-0 list-none border-t border-main-color/15 bg-white/[0.02] p-0">
-                    {lib.highlights.map((item, index) => {
-                      const selected = index === hl;
-
-                      return (
-                        <li
-                          key={item.text}
-                          className="border-b border-main-color/10 last:border-b-0"
-                        >
-                          <button
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() => setHl(index)}
-                            className={`group flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition-colors duration-300 hover:bg-white/[0.025] sm:px-5 ${focusRing}`}
-                          >
-                            <span
-                              className={`shrink-0 rounded-md px-2.5 py-1 font-mono text-xs transition-colors duration-300 ${
-                                selected
-                                  ? "bg-main-color text-[#04122b]"
-                                  : "bg-main-color/10 text-main-color"
-                              }`}
-                            >
-                              {rangeLabel(item.focus)}
-                            </span>
-
-                            <span
-                              className={`text-xs leading-6 transition-colors duration-300 ${
-                                selected
-                                  ? "text-white"
-                                  : "text-white/50 group-hover:text-white/80"
-                              }`}
-                            >
-                              {item.text}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {/* Install line */}
-                  <div className="flex items-center justify-between gap-4 border-t border-main-color/15 px-4 py-3 sm:px-5">
-                    <code className="min-w-0 truncate font-mono text-xs text-white/80">
-                      <span className="mr-2 text-main-color" aria-hidden="true">
-                        $
+                      <span className="mt-1.5 block font-mono text-xs text-main-color">
+                        {rangeLabel(item.focus)}
                       </span>
-                      {lib.installCommand}
-                    </code>
-
-                    <button
-                      type="button"
-                      onClick={() => copy(lib.installCommand, "install")}
-                      aria-label={
-                        copied === "install" ? "Copied" : "Copy install command"
-                      }
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-semibold transition-colors ${
-                        copied === "install"
-                          ? "text-main-color"
-                          : "text-white/45 hover:text-sky-300"
-                      } ${focusRing}`}
-                    >
-                      {copied === "install" ? (
-                        <FiCheck size={13} />
-                      ) : (
-                        <FiCopy size={13} />
-                      )}
-                      {copied === "install" ? "Copied" : "Install"}
                     </button>
-                  </div>
-                </figure>
-              </Reveal>
-            </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <a
+              href={`https://www.npmjs.com/package/${lib.packageName}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`mt-8 inline-flex items-center gap-2 text-sm font-semibold text-main-color hover:text-white ${focusRing}`}
+            >
+              Explore {lib.name} package
+              <FiArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
+
+          {/* Code window */}
+          <figure className="m-0 min-w-0 self-start overflow-hidden rounded-2xl bg-gradient-to-b from-[#061434] to-[#01040d] shadow-[0_0_0_1px_rgba(47,140,255,.22),0_30px_120px_-20px_rgba(0,82,255,.55)]">
+            <figcaption className="flex min-h-16 items-center justify-between gap-3 px-5">
+              <span className="flex min-w-0 items-center gap-2.5 text-sm">
+                <SiTypescript
+                  size={14}
+                  className="shrink-0 text-main-color"
+                  aria-hidden="true"
+                />
+                <span className="truncate font-mono font-medium text-white/85">
+                  {lib.codeFile}
+                </span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() => copy(lib.code, "code")}
+                aria-label={copied === "code" ? "Copied" : "Copy code"}
+                className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors duration-300 ${
+                  copied === "code"
+                    ? "bg-white text-black"
+                    : "bg-white/[0.07] text-white/70 hover:bg-white/[0.15]"
+                } ${focusRing}`}
+              >
+                {copied === "code" ? <FiCheck size={14} /> : <FiCopy size={13} />}
+                {copied === "code" ? "Copied" : "Copy"}
+              </button>
+            </figcaption>
+
+            <pre
+              ref={preRef}
+              tabIndex={0}
+              className={`m-0 h-[440px] overflow-auto py-4 font-mono text-[12px] leading-[22px] sm:text-[13px] ${focusRing}`}
+            >
+              <code key={lib.id} className="block min-w-max">
+                {rendered.map((nodes, index) => (
+                  <span
+                    key={index}
+                    className={`flex min-h-[22px] items-center pr-6 transition-opacity duration-500 ${
+                      isFocused(index + 1)
+                        ? "bg-gradient-to-r from-[#1677ff]/25 to-transparent shadow-[inset_2px_0_0_#4fb4ff]"
+                        : "opacity-30"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-12 shrink-0 pr-4 text-right text-white/30 select-none"
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="whitespace-pre text-white/80">
+                      {nodes.length ? nodes : " "}
+                    </span>
+                  </span>
+                ))}
+              </code>
+            </pre>
+
+            <div className="flex items-center justify-between gap-4 border-t border-white/10 px-5 py-4">
+              <code className="min-w-0 truncate font-mono text-xs text-white/80">
+                <span className="mr-2 text-main-color" aria-hidden="true">
+                  $
+                </span>
+                {lib.installCommand}
+              </code>
+              <button
+                type="button"
+                onClick={() => copy(lib.installCommand, "install")}
+                aria-label={
+                  copied === "install" ? "Copied" : "Copy install command"
+                }
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-xs font-semibold text-white/60 hover:text-white ${focusRing}`}
+              >
+                {copied === "install" ? (
+                  <FiCheck size={13} />
+                ) : (
+                  <FiCopy size={13} />
+                )}
+                {copied === "install" ? "Copied" : "Install"}
+              </button>
+            </div>
+          </figure>
         </div>
       </div>
 
       {/* Closing note */}
-      <div className="mx-auto max-w-[1240px] px-6 pt-10 pb-20 sm:pt-12 sm:pb-24">
+      <div className="relative isolate overflow-hidden px-6 py-40 text-center">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.45),transparent_65%)]" />
+        <svg
+          viewBox="0 0 800 400"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          className="lykos-eco-strike pointer-events-none absolute inset-0 -z-10 size-full fill-none stroke-[#8fcaff] drop-shadow-[0_0_10px_#1677ff]"
+        >
+          <path d="M120 0 L150 70 L118 96 L170 170 L140 196 L188 300 M150 120 L96 176 L108 214 M680 0 L648 84 L690 108 L636 196 L668 222 L610 340 M652 140 L712 188 L700 236" />
+        </svg>
+
         <Reveal>
-          <div className="flex flex-col justify-between gap-8 rounded-xl border border-main-color/15 bg-white/[0.02] p-7 sm:p-10 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <span className="text-xs font-semibold tracking-[0.18em] text-main-color uppercase">
-                More on the way
-              </span>
-
-              <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                The ecosystem is growing.
-              </h3>
-
-              <p className="mt-3 text-sm leading-7 text-white/50">
-                More packages and integrations are on their way. Built to make
-                backend development with LykosJS even better.
-              </p>
-            </div>
-
+          <div className="mx-auto max-w-4xl">
+            <span className="text-lg font-medium text-main-color">
+              More on the way
+            </span>
+            <h3 className="mt-5 text-balance text-[clamp(38px,6vw,76px)] leading-[1.1] font-bold tracking-[-0.055em]">
+              The ecosystem is growing.
+            </h3>
+            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/60 sm:text-lg">
+              More packages and integrations are on their way. Built to make
+              backend development with LykosJS even better.
+            </p>
             <a
               href={GITHUB}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-main-color/25 px-5 text-sm font-semibold text-white transition-colors duration-300 hover:border-sky-300 hover:text-sky-300 ${focusRing}`}
+              className={`group mt-10 inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-8 text-sm font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_48px_rgba(47,140,255,.85)] ${focusRing}`}
             >
               Explore on GitHub
               <FiArrowUpRight
