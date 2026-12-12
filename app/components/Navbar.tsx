@@ -14,6 +14,7 @@ import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
    عند التمرير للأعلى، مع مؤشر hover ينزلق بين الروابط.
    الموبايل: الشريط يتحول إلى زر قائمة، وتنزل لوحة تحته.
 
+   أسود سينمائي بحافة زرقاء متوهجة، مثل Welcome و Footer.
    Tailwind فقط: لا <style> ولا keyframes ولا CSS عام.
    بدون backdrop-blur (مكلف على عنصر ثابت أثناء التمرير).
    يصدّر images كما كان: import Navbar, { images } from "../Navbar"
@@ -46,8 +47,12 @@ const socials = [
 ] as const;
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-sky-300";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2f8cff]";
 const EASE = "ease-[cubic-bezier(.22,1,.36,1)]";
+
+/* حلقة زرقاء رفيعة وتوهج من تحت، بدون blur على الخلفية */
+const RIM =
+  "shadow-[0_0_0_1px_rgba(47,140,255,.22),0_12px_50px_-12px_rgba(0,82,255,.6)]";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -132,7 +137,7 @@ export default function Navbar() {
       <div
         onClick={close}
         aria-hidden="true"
-        className={`fixed inset-0 z-[65] bg-[#020817]/70 transition-[opacity,visibility] duration-500 md:hidden ${
+        className={`fixed inset-0 z-[65] bg-black/80 transition-[opacity,visibility] duration-500 md:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       />
@@ -148,7 +153,7 @@ export default function Navbar() {
           >
             <nav
               aria-label="Main"
-              className="relative flex items-center gap-1 rounded-full border border-sky-200/15 bg-[#020817]/95 py-1.5 pr-1.5 pl-2 md:gap-5 md:pl-2.5"
+              className={`relative flex items-center gap-1 rounded-full bg-black/95 py-1.5 pr-1.5 pl-2 md:gap-5 md:pl-2.5 ${RIM}`}
             >
               {/* Logo */}
               <Link
@@ -163,9 +168,9 @@ export default function Navbar() {
                   width={64}
                   height={64}
                   unoptimized
-                  className="size-9 object-contain transition-transform duration-500 group-hover:scale-110"
+                  className="size-9 object-contain drop-shadow-[0_0_12px_#1677ff] transition-transform duration-500 group-hover:scale-110"
                 />
-                <span className="text-[16px] font-semibold tracking-[-0.03em] text-sky-50">
+                <span className="text-[16px] font-semibold tracking-[-0.03em] text-white">
                   Lykos<span className="text-main-color">JS</span>
                 </span>
               </Link>
@@ -178,7 +183,7 @@ export default function Navbar() {
               >
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-0 my-auto h-9 rounded-full border border-sky-200/10 bg-sky-200/[0.08] transition-[transform,width,opacity] duration-500 ${EASE} motion-reduce:transition-none`}
+                  className={`pointer-events-none absolute inset-y-0 my-auto h-9 rounded-full bg-gradient-to-b from-[#1677ff]/25 to-[#1677ff]/5 shadow-[0_0_24px_-4px_rgba(22,119,255,.8)] transition-[transform,width,opacity] duration-500 ${EASE} motion-reduce:transition-none`}
                   style={{
                     width: ind?.w ?? 0,
                     transform: `translateX(${ind?.x ?? 0}px)`,
@@ -194,19 +199,19 @@ export default function Navbar() {
                         onMouseEnter={(e) => moveTo(e.currentTarget)}
                         onFocus={(e) => moveTo(e.currentTarget)}
                         onBlur={() => setInd(null)}
-                        className={`inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors duration-300 ${focusRing} ${
+                        className={`relative inline-flex h-9 items-center rounded-full px-4 text-[14px] font-medium transition-[color,text-shadow] duration-300 ${focusRing} ${
                           active
-                            ? "text-sky-50"
-                            : "text-sky-100/60 hover:text-sky-50"
+                            ? "text-white [text-shadow:0_0_18px_#1677ff]"
+                            : "text-white/55 hover:text-white"
                         }`}
                       >
+                        {l.label}
                         {active && (
                           <span
                             aria-hidden="true"
-                            className="size-1.5 rounded-full bg-sky-300"
+                            className="absolute inset-x-4 bottom-0.5 h-px bg-gradient-to-r from-transparent via-[#2f8cff] to-transparent shadow-[0_0_10px_1px_#1677ff]"
                           />
                         )}
-                        {l.label}
                       </Link>
                     </li>
                   );
@@ -222,12 +227,12 @@ export default function Navbar() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className={`group relative grid size-10 place-items-center rounded-full border border-sky-200/15 text-sky-100/70 transition-colors duration-300 hover:border-sky-300 hover:text-sky-300 ${focusRing}`}
+                    className={`group relative grid size-10 place-items-center rounded-full bg-white/[0.07] text-white/70 transition-[color,background-color,box-shadow] duration-300 hover:bg-white/[0.12] hover:text-white hover:shadow-[0_0_24px_-2px_rgba(22,119,255,.85)] ${focusRing}`}
                   >
                     <s.icon size={16} />
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute top-[calc(100%+12px)] left-1/2 -translate-x-1/2 translate-y-1 rounded-full border border-sky-200/15 bg-[#020817] px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-sky-50 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute top-[calc(100%+12px)] left-1/2 -translate-x-1/2 translate-y-1 rounded-full bg-black px-2.5 py-1 text-[11px] font-medium whitespace-nowrap text-white opacity-0 shadow-[0_0_0_1px_rgba(47,140,255,.3)] transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
                     >
                       {s.label}
                     </span>
@@ -236,7 +241,7 @@ export default function Navbar() {
 
                 <Link
                   href="/docs/v1.0.0/installation"
-                  className={`group ml-1 inline-flex h-10 items-center gap-2 rounded-full bg-main-color pr-4 pl-5 text-[14px] font-semibold !text-[#04122b] transition-colors duration-300 hover:bg-sky-200 ${focusRing}`}
+                  className={`group ml-1 inline-flex h-10 items-center gap-2 rounded-full bg-white pr-4 pl-5 text-[14px] font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_40px_rgba(47,140,255,.85)] ${focusRing}`}
                 >
                   <span>Get Started</span>
                   <FiArrowRight
@@ -254,17 +259,17 @@ export default function Navbar() {
                 aria-expanded={open}
                 aria-controls="mobile-menu"
                 onClick={() => setOpen((o) => !o)}
-                className={`relative ml-auto grid size-10 place-items-center rounded-full border border-sky-200/15 md:hidden ${focusRing}`}
+                className={`relative ml-auto grid size-10 place-items-center rounded-full bg-white/[0.07] md:hidden ${focusRing}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute h-px w-4 bg-sky-50 transition-transform duration-500 ${EASE} motion-reduce:transition-none ${
+                  className={`absolute h-px w-4 bg-white transition-transform duration-500 ${EASE} motion-reduce:transition-none ${
                     open ? "translate-y-0 rotate-45" : "-translate-y-[3px]"
                   }`}
                 />
                 <span
                   aria-hidden="true"
-                  className={`absolute h-px w-4 bg-sky-50 transition-transform duration-500 ${EASE} motion-reduce:transition-none ${
+                  className={`absolute h-px w-4 bg-white transition-transform duration-500 ${EASE} motion-reduce:transition-none ${
                     open ? "translate-y-0 -rotate-45" : "translate-y-[3px]"
                   }`}
                 />
@@ -274,7 +279,7 @@ export default function Navbar() {
             {/* Mobile panel */}
             <div
               id="mobile-menu"
-              className={`absolute inset-x-0 top-[calc(100%+10px)] origin-top rounded-[28px] border border-sky-200/15 bg-[#020817] p-3 transition duration-500 ${EASE} motion-reduce:transition-none md:hidden ${
+              className={`absolute inset-x-0 top-[calc(100%+10px)] origin-top rounded-[28px] bg-gradient-to-b from-[#061434] to-black p-3 transition duration-500 ${EASE} motion-reduce:transition-none md:hidden ${RIM} ${
                 open
                   ? "visible translate-y-0 scale-100 opacity-100"
                   : "invisible -translate-y-3 scale-95 opacity-0"
@@ -297,14 +302,16 @@ export default function Navbar() {
                       href={l.href}
                       onClick={close}
                       tabIndex={open ? 0 : -1}
-                      className={`group flex items-center justify-between rounded-2xl px-4 py-3.5 text-[26px] leading-none font-semibold tracking-[-0.04em] transition-colors hover:bg-sky-200/[0.05] ${focusRing} ${
-                        isActive(l.href) ? "text-sky-300" : "text-sky-50"
+                      className={`group flex items-center justify-between rounded-2xl px-4 py-3.5 text-[26px] leading-none font-semibold tracking-[-0.04em] transition-[color,background-color,text-shadow] hover:bg-[#1677ff]/10 ${focusRing} ${
+                        isActive(l.href)
+                          ? "text-main-color [text-shadow:0_0_22px_#1677ff]"
+                          : "text-white"
                       }`}
                     >
                       {l.label}
                       <FiArrowRight
                         size={22}
-                        className="text-sky-300 transition-transform duration-300 group-hover:translate-x-1"
+                        className="text-main-color transition-transform duration-300 group-hover:translate-x-1"
                       />
                     </Link>
                   </li>
@@ -312,13 +319,18 @@ export default function Navbar() {
               </ul>
 
               <div
-                className={`mt-3 grid gap-2.5 border-t border-sky-200/10 pt-3 transition duration-700 ${EASE} motion-reduce:transition-none ${
+                className={`relative mt-3 grid gap-2.5 pt-3 transition duration-700 ${EASE} motion-reduce:transition-none ${
                   open
                     ? "translate-y-0 opacity-100"
                     : "translate-y-3 opacity-0"
                 }`}
                 style={{ transitionDelay: open ? "340ms" : "0ms" }}
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff] to-transparent"
+                />
+
                 <div className="grid grid-cols-2 gap-2.5">
                   {socials.map((s) => (
                     <a
@@ -328,7 +340,7 @@ export default function Navbar() {
                       rel="noopener noreferrer"
                       onClick={close}
                       tabIndex={open ? 0 : -1}
-                      className={`group inline-flex h-12 items-center justify-center gap-2 rounded-full border border-sky-200/15 text-[14px] font-semibold text-sky-50 transition-colors hover:border-sky-300 hover:text-sky-300 ${focusRing}`}
+                      className={`group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/[0.07] text-[14px] font-semibold text-white transition-colors hover:bg-white/[0.14] ${focusRing}`}
                     >
                       <s.icon size={16} />
                       {s.label}
@@ -344,7 +356,7 @@ export default function Navbar() {
                   href="/docs/installation"
                   onClick={close}
                   tabIndex={open ? 0 : -1}
-                  className={`inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-sky-300 text-[15px] font-semibold !text-[#04122b] ${focusRing}`}
+                  className={`inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-white text-[15px] font-semibold !text-black shadow-[0_0_40px_-8px_rgba(47,140,255,.9)] ${focusRing}`}
                 >
                   Get Started
                   <FiArrowRight size={17} strokeWidth={2.8} />
