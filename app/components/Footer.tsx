@@ -1,10 +1,10 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { Sora } from "next/font/google";
 import {
   FiArrowUp,
   FiArrowUpRight,
@@ -16,20 +16,18 @@ import { Reveal } from "./welcome/Reveal";
 
 /* ===========================================================
    Footer.tsx — LykosJS
-   - Background image with dark overlay
-   - CTA with copyable installation command
-   - Navigation links
-   - Animated LykosJS wordmark
-   - Back to top
+   Cinematic black and blue, matching Welcome.tsx.
+   The wolf's eyes open as the wordmark rises.
    =========================================================== */
+
+const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 const LOGO = "/favicon.ico";
 const REPO = "https://github.com/lykosjs/lykos";
-const INSTALL = "bun create lykosjs my-app";
 
 const letters = [
-  ..."Lykos".split("").map((char) => ({ char, color: "text-white" })),
-  ..."JS".split("").map((char) => ({ char, color: "text-main-color" })),
+  ..."Lykos".split("").map((char) => ({ char, js: false })),
+  ..."JS".split("").map((char) => ({ char, js: true })),
 ];
 
 type FooterLinkItem = {
@@ -56,11 +54,7 @@ const columns: { title: string; links: FooterLinkItem[] }[] = [
         href: `${REPO}/blob/main/CONTRIBUTING.md`,
         external: true,
       },
-      {
-        label: "License",
-        href: `${REPO}/blob/main/LICENSE`,
-        external: true,
-      },
+      { label: "License", href: `${REPO}/blob/main/LICENSE`, external: true },
       {
         label: "Orvexa marketplace",
         href: "https://github.com/ZenZN99/Orvexa-Digital-Services-Marketplace",
@@ -82,11 +76,9 @@ const columns: { title: string; links: FooterLinkItem[] }[] = [
 ];
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-main-color";
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
 
-const EASE = "ease-[cubic-bezier(.22,1,.36,1)]";
-
-/* ---------- Wordmark scroll animation ---------- */
+/* ---------- Scroll stage: exposes --p from 0 to 1 ---------- */
 
 function EnterStage({
   className = "",
@@ -102,71 +94,36 @@ function EnterStage({
     if (!el) return;
 
     let raf = 0;
-    let listening = false;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     const update = () => {
       raf = 0;
-
       const vh = window.innerHeight;
-      const top = el.getBoundingClientRect().top;
-      const raw = (vh - top) / Math.min(vh * 0.4, 300);
-
-      el.style.setProperty(
-        "--p",
-        Math.min(1, Math.max(0, raw)).toFixed(3),
-      );
+      const raw =
+        (vh - el.getBoundingClientRect().top) / Math.min(vh * 0.55, 420);
+      const p = reduce ? 1 : Math.min(1, Math.max(0, raw));
+      el.style.setProperty("--p", p.toFixed(3));
     };
 
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
-    const listen = () => {
-      if (listening) return;
-
-      listening = true;
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-    };
-
-    const unlisten = () => {
-      if (!listening) return;
-
-      listening = false;
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          listen();
-        } else {
-          unlisten();
-        }
-
-        update();
-      },
-      { rootMargin: "10% 0px" },
-    );
-
-    observer.observe(el);
     update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
-      observer.disconnect();
-      unlisten();
-
-      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
     };
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{ "--p": 0 } as CSSProperties}
-    >
+    <div ref={ref} className={className} style={{ "--p": 0 } as CSSProperties}>
       {children}
     </div>
   );
@@ -178,7 +135,7 @@ function Wordmark() {
   return (
     <p
       aria-label="LykosJS"
-      className="m-0 text-center text-[clamp(56px,19vw,320px)] leading-[0.92] font-semibold tracking-[-0.05em] whitespace-nowrap select-none"
+      className="m-0 text-center text-[clamp(56px,19vw,300px)] leading-none font-bold tracking-[-0.065em] whitespace-nowrap select-none"
     >
       {letters.map((letter, index) => {
         const progress = `clamp(0, (var(--p) - ${(index * 0.09).toFixed(2)}) * 3, 1)`;
@@ -187,9 +144,13 @@ function Wordmark() {
           <span
             key={index}
             aria-hidden="true"
-            className={`inline-block will-change-transform ${letter.color}`}
+            className={`inline-block bg-gradient-to-b bg-clip-text pr-[0.04em] pb-[0.1em] text-transparent ${
+              letter.js
+                ? "from-[#bfe3ff] via-[#2f8cff] to-[#04123d]"
+                : "from-white via-[#8a9bb8] to-[#0a1024]"
+            }`}
             style={{
-              opacity: `calc(0.08 + ${progress} * 0.92)`,
+              opacity: `calc(0.06 + ${progress} * 0.94)`,
               transform: `translateY(calc((1 - ${progress}) * 40%))`,
             }}
           >
@@ -204,28 +165,7 @@ function Wordmark() {
 /* ---------- Footer navigation link ---------- */
 
 function FooterLink({ item }: { item: FooterLinkItem }) {
-  const className = `group/link relative inline-flex items-center gap-1.5 py-1.5 text-sm text-white/55 transition-colors duration-300 hover:text-main-color ${focusRing}`;
-
-  const content = (
-    <>
-      <span className="relative">
-        {item.label}
-
-        <span
-          aria-hidden="true"
-          className={`absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-main-color transition-transform duration-500 ${EASE} group-hover/link:scale-x-100 motion-reduce:transition-none`}
-        />
-      </span>
-
-      {item.external && (
-        <FiArrowUpRight
-          size={14}
-          aria-hidden="true"
-          className="opacity-40 transition duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-100"
-        />
-      )}
-    </>
-  );
+  const className = `inline-flex items-center gap-1.5 py-1.5 text-sm text-white/55 transition-[color,text-shadow] duration-500 hover:text-white hover:[text-shadow:0_0_16px_#1677ff] ${focusRing}`;
 
   if (item.external) {
     return (
@@ -235,27 +175,20 @@ function FooterLink({ item }: { item: FooterLinkItem }) {
         rel="noopener noreferrer"
         className={className}
       >
-        {content}
+        {item.label}
+        <FiArrowUpRight size={14} aria-hidden="true" className="opacity-40" />
       </a>
     );
   }
 
-  if (item.href.startsWith("/")) {
-    return (
-      <Link href={item.href} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
   return (
-    <a href={item.href} className={className}>
-      {content}
-    </a>
+    <Link href={item.href} className={className}>
+      {item.label}
+    </Link>
   );
 }
 
-/* ---------- Installation command card ---------- */
+/* ---------- Installation command ---------- */
 
 const INSTALL_COMMANDS = {
   Bun: "bun create lykosjs my-app",
@@ -266,7 +199,6 @@ const INSTALL_COMMANDS = {
 } as const;
 
 type PackageManager = keyof typeof INSTALL_COMMANDS;
-
 
 function InstallCard() {
   const [manager, setManager] = useState<PackageManager>("Bun");
@@ -285,9 +217,9 @@ function InstallCard() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-main-color/15 bg-[#020817]/85 backdrop-blur-md">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-main-color/10 bg-white/[0.025] px-4 py-3">
-        <span className="flex items-center gap-2.5 text-[13px] font-medium text-white/80">
+    <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#061434]/95 to-[#01040d]/95 shadow-[0_0_0_1px_rgba(47,140,255,.22),0_30px_120px_-20px_rgba(0,82,255,.6)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
+        <span className="flex items-center gap-2.5 text-sm font-medium text-white/80">
           <FiTerminal
             size={15}
             aria-hidden="true"
@@ -296,7 +228,7 @@ function InstallCard() {
           Terminal
         </span>
 
-        <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.025] p-1">
+        <div className="flex items-center gap-1 rounded-full bg-white/[0.07] p-1">
           {(Object.keys(INSTALL_COMMANDS) as PackageManager[]).map((item) => (
             <button
               key={item}
@@ -306,10 +238,10 @@ function InstallCard() {
                 setCopied(false);
               }}
               aria-pressed={manager === item}
-              className={`rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+              className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${focusRing} ${
                 manager === item
-                  ? "bg-main-color text-[#04122b]"
-                  : "text-white/45 hover:text-white"
+                  ? "bg-white text-black"
+                  : "text-white/55 hover:text-white"
               }`}
             >
               {item}
@@ -318,8 +250,8 @@ function InstallCard() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-4 py-7 sm:gap-4 sm:px-7 sm:py-9">
-        <code className="min-w-0 overflow-x-auto font-mono text-[clamp(12px,1.5vw,17px)] whitespace-nowrap text-white/85">
+      <div className="flex items-center justify-between gap-3 px-5 py-10">
+        <code className="min-w-0 overflow-x-auto font-mono text-[clamp(12px,1.5vw,17px)] whitespace-nowrap">
           <span
             aria-hidden="true"
             className="mr-3 font-bold text-main-color select-none"
@@ -333,10 +265,10 @@ function InstallCard() {
           type="button"
           onClick={copy}
           aria-label={copied ? "Copied" : "Copy install command"}
-          className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors duration-200 ${
+          className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors duration-300 ${
             copied
-              ? "border-main-color bg-main-color text-[#04122b]"
-              : "border-main-color/20 text-white/70 hover:border-main-color hover:bg-main-color hover:text-[#04122b]"
+              ? "bg-white text-black"
+              : "bg-white/[0.07] text-white/75 hover:bg-white/[0.15]"
           } ${focusRing}`}
         >
           {copied ? <FiCheck size={14} /> : <FiCopy size={13} />}
@@ -355,63 +287,57 @@ export default function Footer() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    window.scrollTo({
-      top: 0,
-      behavior: reduce ? "auto" : "smooth",
-    });
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
     <footer
       aria-labelledby="footer-title"
-      className="relative isolate w-full overflow-hidden border-t border-main-color/15 bg-[#020817] font-sans text-white antialiased [&_a]:no-underline"
+      className={`${sora.className} relative isolate w-full overflow-hidden bg-black text-white antialiased selection:bg-[#1677ff]/40`}
     >
-      {/* Background image */}
+      {/* Background image, darkened and fading into black */}
       <div className="pointer-events-none absolute inset-0 -z-20">
         <Image
           src="/images/image-6.png"
           alt=""
           fill
-          priority={false}
           unoptimized
           sizes="100vw"
-          className="object-cover object-center opacity-35"
+          className="object-cover object-center opacity-45 brightness-75 contrast-125"
         />
       </div>
-
-      {/* Dark overlay */}
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[#020817]/75"
         aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black via-black/55 to-black"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.4),transparent_45%)]"
       />
 
-      {/* Gradient overlay */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#020817]/40 via-[#020817]/65 to-[#020817]"
-        aria-hidden="true"
-      />
-
-      <div className="relative mx-auto max-w-[1240px] px-6 pt-24 sm:pt-28 lg:pt-32">
-        {/* ---------------- CTA ---------------- */}
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
+      <div className="mx-auto max-w-[1240px] px-6 pt-28 sm:pt-40">
+        {/* CTA */}
+        <div className="grid gap-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
           <div className="min-w-0">
             <Reveal>
               <h2
                 id="footer-title"
-                className="text-[clamp(40px,6.4vw,100px)] leading-[0.98] font-semibold tracking-[-0.05em]"
+                className="text-[clamp(44px,7vw,104px)] leading-[1.02] font-bold tracking-[-0.065em]"
               >
-                Ship faster
-                <span className="block text-main-color">
+                <span className="block bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-transparent">
+                  Ship faster
+                </span>{" "}
+                <span className="block bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#06266f] bg-clip-text pb-3 text-transparent drop-shadow-[0_0_40px_rgba(22,119,255,.45)]">
                   with LykosJS.
                 </span>
               </h2>
             </Reveal>
 
             <Reveal delay={100}>
-              <p className="mt-8 max-w-[520px] text-[clamp(16px,1.5vw,19px)] leading-[1.65] text-white/55">
-                A lightweight, modular backend framework built for speed and
-                DX. Create a project in seconds and structure your first
-                feature in minutes.
+              <p className="mt-6 max-w-[520px] text-base leading-8 text-white/55 sm:text-lg">
+                A lightweight, modular backend framework built for speed and DX.
+                Create a project in seconds and structure your first feature in
+                minutes.
               </p>
             </Reveal>
 
@@ -419,20 +345,18 @@ export default function Footer() {
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <Link
                   href="/docs"
-                  className={`group inline-flex h-12 items-center gap-2.5 rounded-lg bg-main-color px-7 text-sm font-semibold text-[#04122b] transition-colors duration-300 hover:bg-sky-200 ${focusRing}`}
+                  className={`group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-8 text-sm font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_48px_rgba(47,140,255,.85)] ${focusRing}`}
                 >
                   Read the docs
-
                   <FiArrowUpRight
                     size={17}
-                    strokeWidth={2.6}
                     className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   />
                 </Link>
 
                 <a
                   href="#benchmarks"
-                  className={`inline-flex h-12 items-center rounded-lg border border-main-color/20 px-7 text-sm font-semibold text-white/80 transition-colors duration-300 hover:border-main-color hover:text-main-color ${focusRing}`}
+                  className={`inline-flex h-[52px] items-center rounded-full bg-white/[0.07] px-8 text-sm font-semibold transition-colors duration-300 hover:bg-white/[0.14] ${focusRing}`}
                 >
                   View benchmarks
                 </a>
@@ -442,15 +366,14 @@ export default function Footer() {
 
           <Reveal delay={120} className="min-w-0">
             <InstallCard />
-
-            <p className="mt-4 text-[13px] text-white/40">
+            <p className="mt-5 text-center text-[13px] text-white/40">
               Works with Bun and TypeScript out of the box.
             </p>
           </Reveal>
         </div>
 
-        {/* ---------------- Navigation Links ---------------- */}
-        <div className="mt-28 grid gap-12 border-t border-main-color/15 pt-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        {/* Navigation links */}
+        <div className="mt-32 grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-3.5">
               <Image
@@ -459,16 +382,14 @@ export default function Footer() {
                 width={80}
                 height={80}
                 unoptimized
-                className="size-10 object-contain"
+                className="size-10 object-contain drop-shadow-[0_0_14px_#1677ff]"
               />
-
               <span className="text-xl font-semibold tracking-[-0.03em]">
-                Lykos
-                <span className="text-main-color">JS</span>
+                Lykos<span className="text-main-color">JS</span>
               </span>
             </div>
 
-            <p className="mt-5 max-w-[300px] text-sm leading-[1.7] text-white/45">
+            <p className="mt-5 max-w-[300px] text-sm leading-7 text-white/45">
               Modular architecture, honest benchmarks and a simple API for
               real-world backends.
             </p>
@@ -476,11 +397,10 @@ export default function Footer() {
 
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-xs font-semibold tracking-[0.16em] text-white/40 uppercase">
+              <h3 className="text-sm font-semibold text-white">
                 {column.title}
               </h3>
-
-              <ul className="m-0 mt-5 grid list-none gap-1 p-0">
+              <ul className="m-0 mt-4 grid list-none gap-1 p-0">
                 {column.links.map((item) => (
                   <li key={item.label}>
                     <FooterLink item={item} />
@@ -492,14 +412,19 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ---------------- Large Wordmark ---------------- */}
-      <EnterStage className="mx-auto mt-24 max-w-[1500px] overflow-hidden px-6">
+      {/* Eyes and wordmark */}
+      <EnterStage className="mx-auto mt-28 max-w-[1500px] overflow-hidden px-6 pt-6">
         <Wordmark />
       </EnterStage>
 
-      {/* ---------------- Bottom Bar ---------------- */}
-      <div className="relative mx-auto max-w-[1240px] px-6 pb-8">
-        <div className="flex flex-col gap-5 border-t border-main-color/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
+      {/* Bottom bar */}
+      <div className="mx-auto max-w-[1240px] px-6 pb-8">
+        <div
+          aria-hidden="true"
+          className="h-px bg-gradient-to-r from-transparent via-[#1677ff] to-transparent shadow-[0_0_18px_2px_#1677ff]"
+        />
+
+        <div className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="m-0 text-[13px] text-white/40">
             © 2026 Zen Allaham, LykosJS. MIT License.
           </p>
@@ -513,7 +438,7 @@ export default function Footer() {
               type="button"
               onClick={toTop}
               aria-label="Back to top"
-              className={`group grid size-11 cursor-pointer place-items-center rounded-lg border border-main-color/20 text-main-color transition-colors duration-300 hover:border-main-color hover:bg-main-color hover:text-[#04122b] ${focusRing}`}
+              className={`group grid size-11 cursor-pointer place-items-center rounded-full bg-white/[0.07] transition-colors duration-300 hover:bg-white hover:text-black ${focusRing}`}
             >
               <FiArrowUp
                 size={18}
