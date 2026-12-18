@@ -433,6 +433,23 @@ const posts: Record<string, Post> = {
         ],
       },
       {
+        heading: "Application configuration",
+        blocks: [
+          {
+            type: "p",
+            text: "LykosJS 2 will introduce additional application-level options to give developers more control over how their applications handle security, networking and routing.",
+          },
+          {
+            type: "list",
+            items: [
+              'csrf: Enable CSRF protection with csrf: true or configure it with a custom secret using csrf: { secret: "..." }.',
+              "trustProxy: Configure trusted proxies to handle forwarded request headers correctly.",
+              "prefix: Define a global route prefix, such as /api, to automatically apply it to registered routes.",
+            ],
+          },
+        ],
+      },
+      {
         heading: "Direction",
         blocks: [
           {
@@ -641,7 +658,10 @@ export default function ReleasePageContent() {
       <nav aria-label="Other releases" className="px-6 pb-32">
         <div className="mx-auto grid max-w-6xl border-t border-neutral-200 sm:grid-cols-2 dark:border-neutral-800">
           {older ? (
-            <Link href={`/releases/${older.version}`} className="group py-8 pr-6">
+            <Link
+              href={`/releases/${older.version}`}
+              className="group py-8 pr-6"
+            >
               <span className="text-xs text-neutral-500">Older</span>
               <span className="mt-2 block text-lg font-semibold tracking-[-0.01em] transition-colors group-hover:text-neutral-500">
                 {older.title}
