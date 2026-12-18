@@ -1,10 +1,10 @@
 "use client";
 
-import { useBlogsTheme } from "./BlogsThemeProvider";
 import { LuMoon, LuSun } from "react-icons/lu";
+import { useReleaseTheme } from "./ReleaseThemeProvider";
 
 export default function ButtonTheme() {
-  const { theme, toggleTheme } = useBlogsTheme();
+  const { theme, toggleTheme } = useReleaseTheme();
 
   return (
     <button
