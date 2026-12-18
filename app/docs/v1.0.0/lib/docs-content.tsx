@@ -47,7 +47,7 @@ export const sections: DocSection[] = [
     ],
   },
   {
-    title: "REAL-TIME COMMUNICATION",
+    title: "WEBSOCKETS",
     items: [{ title: "WebSockets", slug: "websockets" }],
   },
   {
