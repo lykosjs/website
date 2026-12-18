@@ -30,48 +30,80 @@ export const sectionsAr: DocSection[] = [
     items: [
       { title: "مقدمة", slug: "introduction" },
       { title: "التثبيت", slug: "installation" },
-      { title: "هيكل المشروع", slug: "project-structure" },
-      { title: "بداية سريعة", slug: "quick-start" },
+      { title: "بنية المشروع", slug: "project-structure" },
+      { title: "البداية السريعة", slug: "quick-start" },
     ],
   },
   {
     title: "المفاهيم الأساسية",
     items: [
       { title: "التطبيق والخادم", slug: "application" },
+      { title: "التوجيه والمجموعات", slug: "routing" },
+      { title: "سياق الطلب والاستجابات", slug: "context-replies" },
       { title: "REST API", slug: "rest" },
       { title: "GraphQL", slug: "graphql" },
-      { title: "التوجيه والمجموعات", slug: "routing" },
-      { title: "سياق الطلب والردود", slug: "context-replies" },
-      { title: "التحقق من المدخلات", slug: "validation" },
+      { title: "التحقق من صحة البيانات", slug: "validation" },
       { title: "معالجة الأخطاء", slug: "errors" },
     ],
   },
   {
-    title: "الطبقات الوسيطة",
+    title: "الوسائط البرمجية",
     items: [
       { title: "نظرة عامة", slug: "middleware" },
+      { title: "خط أنابيب الوسائط البرمجية", slug: "middleware-pipeline" },
       { title: "CORS", slug: "cors" },
-      { title: "المسجِّل (Logger)", slug: "logger" },
+      { title: "المسجّل", slug: "logger" },
       { title: "المصادقة", slug: "auth-middleware" },
-      { title: "خط معالجة Middleware", slug: "middleware-pipeline" },
     ],
   },
   {
     title: "البنية المعمارية",
     items: [
       { title: "البنية المعيارية", slug: "modular" },
-      { title: "حقن الاعتمادية", slug: "di" },
+      { title: "حقن الاعتماديات", slug: "di" },
       { title: "مولّدات CLI", slug: "cli" },
-      { title: "WebSockets", slug: "websockets" },
     ],
   },
   {
-    title: "الأمان والتكاملات",
+    title: "الاتصالات الآنية",
+    items: [{ title: "WebSockets", slug: "websockets" }],
+  },
+  {
+    title: "قواعد البيانات والتخزين المؤقت",
+    items: [
+      { title: "Sequelize", slug: "sequelize" },
+      { title: "Drizzle", slug: "drizzle" },
+      { title: "Mongoose", slug: "mongoose" },
+      { title: "التخزين المؤقت", slug: "caching" },
+    ],
+  },
+  {
+    title: "الأمان",
     items: [
       { title: "JWT", slug: "jwt" },
-      { title: "الكوكيز (Cookies)", slug: "cookies" },
+      { title: "ملفات تعريف الارتباط", slug: "cookies" },
+    ],
+  },
+  {
+    title: "التكاملات",
+    items: [
       { title: "Cloudinary", slug: "cloudinary" },
-      { title: "OpenAPI و Swagger", slug: "openapi" },
+      { title: "OpenAPI وSwagger", slug: "openapi" },
+    ],
+  },
+  {
+    title: "بيئة الإنتاج",
+    items: [
+      { title: "الاختبارات", slug: "testing" },
+      { title: "الإعدادات ومتغيرات البيئة", slug: "configuration" },
+      { title: "النشر", slug: "deployment" },
+    ],
+  },
+  {
+    title: "أدوات التطوير",
+    items: [
+      { title: "نظرة عامة", slug: "devtools" },
+      { title: "GitHub Actions وCI/CD", slug: "github-actions" },
     ],
   },
   {
@@ -80,7 +112,8 @@ export const sectionsAr: DocSection[] = [
       { title: "رخصة MIT", slug: "mit-license" },
       { title: "مدونة السلوك", slug: "code-of-conduct" },
       { title: "المساهمة", slug: "contributing" },
-      { title: "سياسة الأمان", slug: "security" },
+      { title: "الأمان", slug: "security" },
+      { title: "المطور", slug: "developer" },
     ],
   },
 ];
@@ -6253,15 +6286,12 @@ const CreateUserRule = defineSchema({
 })
 
 app.POST('/users', async (ctx, reply) => {
-  const body = await ctx.json<unknown>()
+  const body = await ctx.json<{
+  name: string,
+  email: string,
+  age: number
+  }>()
 
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    Array.isArray(body)
-  ) {
-    return reply.BadRequest({ message: 'Request body must be an object' })
-  }
 
   const result = Validator.validate(body, CreateUserRule)
 
@@ -6564,26 +6594,6 @@ if (result.valid) {
 }`}</Code>
           </div>
 
-          <H>تمرير بيانات unknown دون تضييق النوع</H>
-          <div dir="ltr">
-            <Code>{`// Incorrect: unknown is not a Record<string, unknown>
-const body = await ctx.json<unknown>()
-const result = Validator.validate(body, CreateUserRule)
-
-// Correct
-const body = await ctx.json<unknown>()
-
-if (
-  typeof body !== 'object' ||
-  body === null ||
-  Array.isArray(body)
-) {
-  return reply.BadRequest()
-}
-
-const result = Validator.validate(body, CreateUserRule)`}</Code>
-          </div>
-
           <H>استخدام جسم الطلب الأصلي بعد التحقق</H>
           <div dir="ltr">
             <Code>{`// Incorrect: this may contain unnormalized values
@@ -6657,17 +6667,10 @@ const CreateCustomerRule = defineSchema({
 type CreateCustomerInput = InferSchema<typeof CreateCustomerRule>
 
 app.POST('/customers', async (ctx, reply) => {
-  const body = await ctx.json<unknown>()
+  const body = await ctx.json<CreateCustomerInput>()
 
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    Array.isArray(body)
-  ) {
-    return reply.BadRequest({ message: 'Request body must be an object' })
-  }
 
-  const result = Validator.validate(body,CreateCustomerRule)
+  const result = Validator.validate({...body},CreateCustomerRule)
 
   if (!result.valid) {
     return reply.UnprocessableContent({
@@ -9236,8 +9239,8 @@ app.listen(4000)`}</Code>
 │       ├── database.module.ts
 │       └── database.service.ts
 │
-├── app.ts
-└── main.ts`}</Code>
+├── modules.ts
+└── launch.ts`}</Code>
           </div>
 
           <Note title="اجعل تبعيات الوحدات صريحة" type="tip">
@@ -9462,6 +9465,12 @@ export class PersistenceModule extends DIModule {
           <Note title="مهم" type="info">
             تقبل <code>value()</code> رمز صنف. ولا تقبل زوجاً عشوائياً مكوّناً
             من رمز وقيمة.
+          </Note>
+
+          <Note title="الأصناف فقط" type="warning">
+            تقبل كل من <code>value()</code> و<code>bind()</code> مُنشئات الأصناف
+            (Class constructors) كرموز للحقن فقط. ولا تدعمان الدوال العادية، أو
+            الدوال السهمية، أو الثوابت، أو القيم البدائية كرموز.
           </Note>
 
           <H>استيراد الوحدات وتصديرها</H>
@@ -10123,6 +10132,3014 @@ export class NotificationsService {
           </P>
         </>
       </div>
+    ),
+  },
+
+  sequelize: {
+    title: "Sequelize",
+    eyebrow: "البيانات",
+    description:
+      "اربط LykosJS بقواعد بيانات SQL باستخدام Sequelize: النماذج بوصفها مخططات للجداول، والخدمات المحقونة عبر DI، والتحقق من البيانات، وتقسيم الصفحات، والمعاملات، والعلاقات، وعمليات الترحيل.",
+    body: (
+      <>
+        <H>نظرة عامة</H>
+        <P>
+          لا يتضمن LykosJS أي ORM مدمج. تتم إضافة الوصول إلى قاعدة البيانات من
+          خلال نظام حقن الاعتماديات الخاص به، مما يسمح لك باستخدام Sequelize أو
+          أي مكتبة أخرى دون أن يحتاج الإطار إلى معرفة تفاصيلها. Sequelize هو ORM
+          يعتمد على الوعود (Promises)، ويدعم PostgreSQL وMySQL وMariaDB وSQLite
+          وMicrosoft SQL Server.
+        </P>
+        <P>
+          يحتوي REST Starter مسبقًا على مجلد <code>schemas/</code> داخل كل وحدة
+          من وحدات الميزات لتنظيم مخططات قاعدة البيانات. يستخدم هذا الدليل ذلك
+          المجلد لوضع نماذج Sequelize وربطها بالخدمات باستخدام
+          <code>value()</code> و<code>bind()</code>.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── db/
+│       ├── sequelize.ts        # نسخة Sequelize
+│       └── associations.ts     # العلاقات بين النماذج
+├── launch.ts
+└── modules/
+    └── users/
+        ├── schemas/
+        │   └── user.schema.ts  # النموذج
+        ├── users.service.ts
+        ├── users.controller.ts
+        └── users.module.ts`}</Code>
+        <P>يتكون هذا التكامل من أربعة أجزاء:</P>
+        <List>
+          <li>
+            <b>الاتصال:</b> نسخة واحدة مشتركة من <code>Sequelize</code>
+            تُستخدم في جميع أنحاء التطبيق.
+          </li>
+          <li>
+            <b>النموذج:</b> صنف يصف جدولًا وأعمدته.
+          </li>
+          <li>
+            <b>الوحدة:</b> تسجل النموذج باستخدام <code>value()</code> وتحقنه
+            داخل الخدمة باستخدام <code>bind()</code>.
+          </li>
+          <li>
+            <b>الخدمة:</b> تحتوي على الاستعلامات وترمي استثناءات HTTP عندما يكون
+            السجل غير موجود أو عند حدوث تعارض.
+          </li>
+        </List>
+
+        <H>التثبيت</H>
+        <P>
+          ثبّت Sequelize مع Driver قاعدة البيانات الذي يتوافق مع قاعدة البيانات
+          التي تستخدمها.
+        </P>
+        <Code lang="bash">{`# PostgreSQL
+bun add sequelize pg pg-hstore
+
+# MySQL / MariaDB
+bun add sequelize mysql2
+
+# SQLite
+bun add sequelize sqlite3
+
+# Microsoft SQL Server
+bun add sequelize tedious`}</Code>
+        <P>
+          يمكنك اختياريًا تثبيت CLI الخاص بعمليات الترحيل كاعتمادية للتطوير:
+        </P>
+        <Code lang="bash">{`bun add -d sequelize-cli`}</Code>
+        <Note title="يجب أن يتوافق نوع قاعدة البيانات مع Driver" type="info">
+          يحدد الخيار <code>dialect</code> الذي تمرره إلى Sequelize الـ Driver
+          الذي سيتم تحميله. تثبيت <code>pg</code> مع إعداد
+          <code>mysql</code> سيؤدي إلى فشل عند تنفيذ أول استعلام.
+        </Note>
+
+        <H>إنشاء الاتصال</H>
+        <P>
+          أنشئ نسخة Sequelize مرة واحدة ثم صدّرها. تستورد جميع النماذج النسخة
+          نفسها.
+        </P>
+        <Code lang="ts">{`// src/config/db/sequelize.ts
+import { Sequelize } from 'sequelize'
+
+export const sequelize = new Sequelize(process.env.DATABASE_URL!, {
+  dialect: 'postgres',
+  logging: process.env.NODE_ENV === 'development' ? console.log : false,
+  pool: {
+    max: 10,
+    min: 0,
+    acquire: 30000,
+    idle: 10000,
+  },
+})`}</Code>
+        <Code lang="env">{`DATABASE_URL=postgres://user:password@localhost:5432/my_app`}</Code>
+        <P>
+          تتحكم خيارات <code>pool</code> بعدد الاتصالات التي يحتفظ بها التطبيق
+          مفتوحة. اجعل قيمة <code>max</code> أقل من الحد الأقصى للاتصالات
+          المسموح به في خادم قاعدة البيانات، خصوصًا عند تشغيل عدة نسخ من
+          التطبيق.
+        </P>
+
+        <H>تعريف النموذج</H>
+        <P>
+          النموذج هو صنف يرث من <code>Model</code> ويتم تهيئته باستخدام
+          <code>init()</code>. تحديد أنواع الخصائص يمنحك استعلامات ونتائج ذات
+          أنواع محددة في TypeScript.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from 'sequelize'
+import { sequelize } from '../../../config/db/sequelize'
+
+export class UserSchema extends Model<
+  InferAttributes<UserSchema>,
+  InferCreationAttributes<UserSchema>
+> {
+  declare id: CreationOptional<string>
+  declare email: string
+  declare firstName: string | null
+  declare lastName: string | null
+  declare createdAt: CreationOptional<Date>
+  declare updatedAt: CreationOptional<Date>
+}
+
+UserSchema.init(
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+      unique: true,
+    },
+    firstName: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    lastName: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  {
+    sequelize,
+    tableName: 'users',
+  },
+)`}</Code>
+        <Note title="استخدم declare مع خصائص النموذج" type="warning">
+          يجب تعريف حقول الخصائص باستخدام <code>declare</code>. بدونه، ستُصدر
+          TypeScript حقولًا فعلية داخل الصنف تتعارض مع Getters وSetters التي
+          ينشئها Sequelize، مما يجعل قراءة الخاصية تُرجع دائمًا
+          <code>undefined</code>.
+        </Note>
+
+        <H>الحذف المنطقي والطوابع الزمنية</H>
+        <P>
+          يضيف Sequelize حقلي <code>createdAt</code> و<code>updatedAt</code>
+          تلقائيًا. إذا كنت تريد الاحتفاظ بالسجلات المحذوفة داخل الجدول، فعّل
+          الخيار <code>paranoid</code> ضمن إعدادات النموذج.
+        </P>
+        <Code lang="ts">{`{
+  sequelize,
+  tableName: 'users',
+  paranoid: true, // تجعل destroy() يضبط deletedAt بدلًا من حذف السجل
+}`}</Code>
+        <P>
+          عند تفعيل <code>paranoid</code>، تتجاهل الاستعلامات العادية السجلات
+          التي تحتوي على قيمة في <code>deletedAt</code>. تذكّر ذلك عند قراءة
+          البيانات المرتبطة: العلاقة التي تشير إلى سجل محذوف منطقيًا ستُرجع
+          <code>null</code>، لذلك يجب على الكود الذي يقرأ سجلًا مرتبطًا التعامل
+          مع احتمال عدم وجوده.
+        </P>
+
+        <H>تسجيل النموذج داخل الوحدة</H>
+        <P>
+          سجّل صنف النموذج باستخدام <code>value()</code>. يصبح الصنف نفسه مفتاح
+          الحقن (Injection Token)، ويقوم Container بحقن الصنف وليس نسخة منه. بعد
+          ذلك، حدّد اعتماديات مُنشئ الخدمة باستخدام
+          <code>bind()</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+import { UsersController } from './users.controller'
+
+export class UsersModule extends DIModule {
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema),
+  ]
+
+  override controllers = [bind(UsersController, UsersService)]
+}`}</Code>
+        <P>
+          تستقبل الخدمة النموذج من خلال Constructor. استخدم
+          <code>typeof UserSchema</code> كنوع، لأنك تحقن الصنف وتستدعي الدوال
+          الثابتة (Static Methods) الخاصة به مثل
+          <code>findByPk()</code>.
+        </P>
+        <Note title="value() تستقبل صنفًا" type="info">
+          تقبل <code>value()</code> مفتاح حقن من نوع Class. لا تدعم تمرير كائن
+          عادي أو نسخة من كائن. وبما أن النماذج عبارة عن Classes، فهي مناسبة
+          لهذا الاستخدام.
+        </Note>
+
+        <H>كتابة الخدمة</H>
+        <P>
+          تتولى الخدمة مسؤولية جميع الاستعلامات. وتحول السجلات غير الموجودة
+          وانتهاكات القيود إلى استثناءات HTTP الموضحة في صفحة{" "}
+          <a href="/docs/v1.0.0/errors">معالجة الأخطاء</a>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { ConflictException, NotFoundException } from 'lykosjs'
+import { UniqueConstraintError } from 'sequelize'
+import type { UserSchema } from './schemas/user.schema'
+
+export interface CreateUserInput {
+  email: string
+  firstName?: string | null
+  lastName?: string | null
+}
+
+export type UpdateUserInput = Partial<CreateUserInput>
+
+export class UsersService {
+  constructor(private readonly userSchema: typeof UserSchema) {}
+
+  async create(input: CreateUserInput) {
+    try {
+      return await this.userSchema.create(input)
+    } catch (error) {
+      if (error instanceof UniqueConstraintError) {
+        throw new ConflictException('A user with this email already exists')
+      }
+
+      throw error
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const { count: total, rows: users } =
+      await this.userSchema.findAndCountAll({
+        order: [['createdAt', 'DESC']],
+        limit,
+        offset: (page - 1) * limit,
+      })
+
+    return {
+      users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    const user = await this.userSchema.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: UpdateUserInput) {
+    const user = await this.findOne(id)
+
+    return user.update(input)
+  }
+
+  async delete(id: string) {
+    const user = await this.findOne(id)
+
+    await user.destroy()
+  }
+}`}</Code>
+
+        <H>استخدام الخدمة داخل Controller</H>
+        <P>
+          تحقّق من صحة المدخلات غير الموثوقة باستخدام Validator قبل وصولها إلى
+          الخدمة. تقتصر مسؤولية Controller على قراءة الطلب واستدعاء الخدمة
+          وإنشاء الاستجابة.
+        </P>
+        <Code lang="ts">{`import { defineSchema, Validator, type ContextHandler } from 'lykosjs'
+import type { UsersService } from './users.service'
+
+export const CreateUserRule = defineSchema({
+  email: Validator.text().trim().lowercase().email().required(),
+  firstName: Validator.string(1, 50).nullable(),
+  lastName: Validator.string(1, 50).nullable(),
+})
+
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  readonly create: ContextHandler = async (ctx, reply) => {
+    const body = await ctx.json<{
+    email: string,
+    firstName: string,
+    lastName: string
+    }>()
+
+    const result = Validator.validate(body, CreateUserRule)
+
+    if (!result.valid) {
+      return reply.UnprocessableContent({
+        message: 'Validation failed',
+        errors: result.errors,
+      })
+    }
+
+    const user = await this.usersService.create(result.data)
+
+    return reply.Created({ data: user })
+  }
+
+  readonly findAll: ContextHandler = async (ctx, reply) => {
+    const page = Math.max(Number(ctx.query.get('page') ?? 1), 1)
+    const limit = Math.min(Number(ctx.query.get('limit') ?? 10), 100)
+
+    return reply.OK(await this.usersService.findAll(page, limit))
+  }
+
+  readonly findOne: ContextHandler = async (ctx, reply) => {
+    return reply.OK({ data: await this.usersService.findOne(ctx.params.id) })
+  }
+}`}</Code>
+        <Note title="ضع حدًا أقصى لحجم الصفحة" type="tip">
+          يقيّد المثال قيمة <code>limit</code> لتكون 100 كحد أقصى. لا تمرر قيمة
+          limit من Query String إلى قاعدة البيانات دون تحديد حد أعلى لها.
+        </Note>
+
+        <H>الاتصال بقاعدة البيانات قبل تشغيل الخادم</H>
+        <P>
+          افتح اتصال قاعدة البيانات قبل أن يبدأ الخادم باستقبال الطلبات، حتى
+          يؤدي إدخال كلمة مرور خاطئة أو تعذّر الوصول إلى المضيف إلى فشل التشغيل
+          مباشرة بدلًا من ظهور المشكلة عند وصول أول طلب.
+        </P>
+        <Code lang="ts">{`// src/launch.ts
+import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
+import { sequelize } from './config/db/sequelize'
+import { setupAssociations } from './config/db/associations'
+
+async function launch() {
+  await sequelize.authenticate()
+  setupAssociations()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  app.listen(4000, () => console.log('LykosJS is running at http://localhost:4000'))
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+        <P>
+          لإغلاق مجموعة الاتصالات (Connection Pool) عند توقف العملية، استدعِ{" "}
+          <code>sequelize.close()</code> داخل معالج إيقاف التشغيل.
+        </P>
+        <Code lang="ts">{`process.on('SIGTERM', async () => {
+  await sequelize.close()
+  process.exit(0)
+})`}</Code>
+
+        <H>العلاقات (Associations)</H>
+        <P>
+          عرّف العلاقات بعد تهيئة جميع النماذج. يساعد وضعها في ملف منفصل على
+          إبقاء النماذج خالية من الاستيرادات الدائرية.
+        </P>
+        <Code lang="ts">{`// src/config/db/associations.ts
+import { UserSchema } from '../../modules/users/schemas/user.schema'
+import { PostSchema } from '../../modules/posts/schemas/post.schema'
+
+export function setupAssociations() {
+  UserSchema.hasMany(PostSchema, { foreignKey: 'authorId', as: 'posts' })
+  PostSchema.belongsTo(UserSchema, { foreignKey: 'authorId', as: 'author' })
+}`}</Code>
+        <P>
+          يمكنك تحميل البيانات المرتبطة باستخدام <code>include</code>. يجب أن
+          تتطابق قيمة <code>as</code> مع الاسم المستعار الذي استخدمته عند تعريف
+          العلاقة، كما يحتاج <code>include</code> إلى صنف النموذج كقيمة فعلية،
+          وليس كنوع فقط.
+        </P>
+        <Code lang="ts">{`import { UserSchema } from '../users/schemas/user.schema'
+
+const posts = await this.postSchema.findAll({
+  include: [
+    {
+      model: UserSchema,
+      as: 'author',
+      attributes: ['id', 'firstName', 'lastName'],
+    },
+  ],
+})`}</Code>
+        <Note title="قد تكون السجلات المرتبطة غير موجودة" type="warning">
+          علاقة <code>belongsTo</code> تستخدم LEFT JOIN. إذا حُذف السجل المرتبط
+          أو حُذف منطقيًا باستخدام <code>paranoid</code>، فستكون قيمة{" "}
+          <code>post.author</code> هي <code>null</code>. تحقّق من وجودها قبل
+          قراءة خصائصها.
+        </Note>
+
+        <H>تقسيم الصفحات مع العلاقات</H>
+        <P>
+          تُرجع <code>findAndCountAll()</code> السجلات والعدد الإجمالي في
+          استدعاء واحد. عند تضمين علاقة <code>hasMany</code> داخل الاستعلام، قد
+          تتكرر السجلات بسبب JOIN، ويصبح العدد غير دقيق. أضف
+          <code>distinct: true</code> لاحتساب المفاتيح الأساسية الفريدة.
+        </P>
+        <Code lang="ts">{`const { count, rows } = await this.userSchema.findAndCountAll({
+  include: [{ model: PostSchema, as: 'posts' }],
+  distinct: true,
+  limit,
+  offset,
+})`}</Code>
+
+        <H>المعاملات (Transactions)</H>
+        <P>
+          استخدم معاملة مُدارة (Managed Transaction) عندما تحتاج إلى تنفيذ عدة
+          عمليات كتابة يجب أن تنجح جميعها أو تفشل جميعها. ينفّذ Sequelize عملية
+          Commit عندما تنتهي الدالة بنجاح، وينفّذ Rollback عندما ترمي الدالة
+          خطأ.
+        </P>
+        <Code lang="ts">{`import { sequelize } from '../../config/db/sequelize'
+
+async createWithProfile(input: CreateUserInput, bio: string) {
+  return sequelize.transaction(async (transaction) => {
+    const user = await this.userSchema.create(input, { transaction })
+
+    await this.profileSchema.create(
+      { userId: user.id, bio },
+      { transaction },
+    )
+
+    return user
+  })
+}`}</Code>
+        <Note title="مرّر المعاملة إلى كل استعلام" type="warning">
+          أي استعلام لا يستقبل <code>{`{ transaction }`}</code> سيتم تنفيذه خارج
+          المعاملة. لن يتم التراجع عنه، وقد لا يتمكن من قراءة السجلات التي لم
+          يتم اعتمادها بعد.
+        </Note>
+
+        <H>عمليات الترحيل (Migrations)</H>
+        <P>
+          استخدم عمليات الترحيل لتغيير مخطط قاعدة البيانات بطريقة منظمة وقابلة
+          للتكرار. قم بتهيئة CLI مرة واحدة، واتركه ينشئ ملفات الترحيل وينفذها.
+        </P>
+        <Code lang="bash">{`bunx sequelize-cli init
+bunx sequelize-cli migration:generate --name create-users
+bunx sequelize-cli db:migrate
+bunx sequelize-cli db:migrate:undo`}</Code>
+        <P>
+          تقوم <code>sequelize.sync()</code> بإنشاء الجداول غير الموجودة
+          اعتمادًا على النماذج. وهي مناسبة في المراحل الأولى من التطوير وأثناء
+          الاختبارات.
+        </P>
+        <Note
+          title="لا تستخدم sync() مع force أو alter في بيئة الإنتاج"
+          type="warning"
+        >
+          تقوم <code>{`sync({ force: true })`}</code> بحذف جميع الجداول قبل
+          إعادة إنشائها، بينما تقوم <code>{`sync({ alter: true })`}</code>
+          بتعديل الأعمدة لتتوافق مع النماذج. يمكن أن تؤدي العمليتان إلى فقدان
+          البيانات. استخدم عمليات الترحيل عند إجراء أي تغيير على مخطط قاعدة
+          البيانات في بيئة الإنتاج.
+        </Note>
+
+        <H>معالجة أخطاء قاعدة البيانات</H>
+        <P>
+          يرمي Sequelize أنواعًا خاصة به من الأخطاء. حوّل الأخطاء التي تشير إلى
+          مشكلة في طلب العميل إلى استثناءات HTTP، واترك بقية الأخطاء تنتشر كما
+          هي حتى لا يتم إخفاء المشكلات غير المتوقعة.
+        </P>
+        <Code lang="ts">{`import {
+  ConflictException,
+  UnprocessableEntityException,
+} from 'lykosjs'
+import {
+  UniqueConstraintError,
+  ValidationError,
+  ForeignKeyConstraintError,
+} from 'sequelize'
+
+export function toHttpException(error: unknown): unknown {
+  if (error instanceof UniqueConstraintError) {
+    return new ConflictException('Resource already exists')
+  }
+
+  if (error instanceof ForeignKeyConstraintError) {
+    return new UnprocessableEntityException('Related resource does not exist')
+  }
+
+  if (error instanceof ValidationError) {
+    return new UnprocessableEntityException({
+      message: 'Validation failed',
+      errors: error.errors.map((item) => ({
+        field: item.path,
+        message: item.message,
+      })),
+    })
+  }
+
+  return error
+}
+
+// Usage inside a service
+try {
+  return await this.userSchema.create(input)
+} catch (error) {
+  throw toHttpException(error)
+}`}</Code>
+        <P>
+          يرث <code>UniqueConstraintError</code> من
+          <code>ValidationError</code>، لذلك يجب التحقق منه أولًا. لا ترسل خطأ
+          Sequelize الخام إلى العميل، فقد يحتوي على جملة SQL وتفاصيل الجداول
+          الداخلية.
+        </P>
+
+        <H>اختبار الخدمات</H>
+        <P>
+          بما أن النموذج يتم حقنه، يمكنك في اختبار الوحدة تمرير كائن وهمي صغير
+          (Fake) بدلًا من الاتصال بقاعدة بيانات حقيقية.
+        </P>
+        <Code lang="ts">{`import { describe, expect, it, mock } from 'bun:test'
+import { NotFoundException } from 'lykosjs'
+import { UsersService } from '../users.service'
+
+describe('UsersService', () => {
+  it('throws NotFoundException when the user does not exist', async () => {
+    const userSchema = {
+      findByPk: mock(async () => null),
+    }
+
+    const service = new UsersService(userSchema as never)
+
+    await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+    expect(userSchema.findByPk).toHaveBeenCalledWith('missing')
+  })
+})`}</Code>
+        <P>
+          بالنسبة للاستعلامات والقيود والمعاملات، نفّذ اختبارات التكامل باستخدام
+          قاعدة بيانات اختبار حقيقية. لا يمكن للكائن الوهمي (Mock) التأكد من صحة
+          الاستعلام.
+        </P>
+
+        <H>الأخطاء الشائعة</H>
+        <Code lang="ts">{`// Incorrect: a class field shadows the Sequelize accessor
+class UserSchema extends Model {
+  id!: string
+}
+
+// Correct
+class UserSchema extends Model {
+  declare id: string
+}
+
+// Incorrect: registering an instance
+override providers = [value(new UserSchema())]
+
+// Correct: register the class
+override providers = [value(UserSchema)]
+
+// Incorrect: the model is used before init() runs
+// (the file that calls UserSchema.init() was never imported)
+
+// Correct: import the model file so init() executes before the first query
+
+// Incorrect: query outside the transaction
+await sequelize.transaction(async (transaction) => {
+  await this.userSchema.create(input) // not part of the transaction
+})
+
+// Correct
+await sequelize.transaction(async (transaction) => {
+  await this.userSchema.create(input, { transaction })
+})
+
+// Incorrect: reading a relation that may be null
+return post.author.firstName
+
+// Correct
+return post.author?.firstName ?? null`}</Code>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>أنشئ نسخة واحدة من Sequelize وشاركها بين أجزاء التطبيق.</li>
+          <li>
+            احتفظ بالاستعلامات داخل الخدمات. يجب ألا تتعامل Controllers مباشرة
+            مع النماذج.
+          </li>
+          <li>تحقّق من صحة المدخلات قبل وصولها إلى النموذج.</li>
+          <li>
+            ضع حدًا أقصى لحجم الصفحة واستخدم <code>distinct: true</code>
+            عند تضمين علاقات <code>hasMany</code>.
+          </li>
+          <li>مرّر المعاملة إلى كل استعلام داخل المعاملة نفسها.</li>
+          <li>
+            استخدم عمليات الترحيل في بيئة الإنتاج، وليس <code>sync()</code>.
+          </li>
+          <li>
+            تعامل مع قيمة <code>null</code> في كل علاقة اختيارية.
+          </li>
+          <li>لا تكشف أخطاء قاعدة البيانات الخام لعملاء API.</li>
+        </List>
+
+        <Note title="نماذج عند الإدخال، وبيانات عادية عند الإخراج" type="tip">
+          يحتوي كائن Sequelize Instance على دوال وحالة داخلية. عند إرجاع
+          البيانات إلى العملاء أو تخزينها في Cache، حوّلها باستخدام
+          <code>user.toJSON()</code> حتى لا تخرج من الخدمة إلا البيانات العادية
+          (Plain Data).
+        </Note>
+      </>
+    ),
+  },
+
+  drizzle: {
+    title: "Drizzle",
+    eyebrow: "البيانات",
+    description:
+      "استخدم Drizzle ORM مع LykosJS: مخططات بيانات محددة الأنواع باستخدام TypeScript، واتصال بقاعدة البيانات مشترك عبر نظام حقن الاعتماديات، واستعلامات علائقية، ومعاملات، وعمليات ترحيل.",
+    body: (
+      <>
+        <H>نظرة عامة</H>
+        <P>
+          Drizzle هو ORM مبني باستخدام TypeScript ويحافظ على قربك من SQL. تقوم
+          بوصف الجداول على شكل كائنات TypeScript، وتكون جميع الاستعلامات وعمليات
+          الإدخال والنتائج محددة الأنواع اعتمادًا على ذلك الوصف. لا توجد
+          Decorators ولا Classes للنماذج.
+        </P>
+        <P>
+          لا يتضمن LykosJS طبقة خاصة بقواعد البيانات، لذلك يتم ربط Drizzle من
+          خلال نظام حقن الاعتماديات. النمط بسيط: عرّف الجداول داخل ملفات Schema
+          الموجودة في وحدات الميزات الخاصة بها، وضع اتصال Drizzle داخل صنف{" "}
+          <code>Database</code>، ثم سجّل هذا الصنف كمزوّد (Provider) واحقنه داخل
+          الخدمات التي تحتاج إليه.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── db/
+│       ├── connect-db.ts       # التحقق من الاتصال
+│       ├── drizzle.ts          # Pool + Database class
+│       └── migration.ts        # مشغل عمليات الترحيل
+├── modules/
+│   ├── users/
+│   │   ├── schemas/
+│   │   │   └── user.schema.ts # جدول المستخدمين + الأنواع المستنتجة
+│   │   ├── users.module.ts
+│   │   ├── users.service.ts
+│   │   └── users.controller.ts
+│   └── posts/
+│       ├── schemas/
+│       │   └── post.schema.ts # جدول المنشورات + الأنواع المستنتجة
+│       ├── posts.module.ts
+│       ├── posts.service.ts
+│       └── posts.controller.ts
+├── launch.ts
+└── drizzle/                    # ملفات SQL الناتجة عن عمليات الترحيل
+drizzle.config.ts               # إعدادات drizzle-kit`}</Code>
+
+        <H>التثبيت</H>
+        <P>
+          يستخدم هذا الدليل PostgreSQL من خلال Driver المسمى <code>pg</code>.
+          يدعم Drizzle أنواعًا أخرى من قواعد البيانات باستخدام Drivers خاصة بها.
+        </P>
+        <Code lang="bash">{`bun add drizzle-orm pg
+bun add -d drizzle-kit @types/pg`}</Code>
+        <Note title="قواعد بيانات أخرى" type="info">
+          لاستخدام MySQL، استخدم <code>drizzle-orm/mysql2</code> مع
+          <code> mysql2</code>، أما SQLite فيمكن استخدام
+          <code>drizzle-orm/bun-sqlite</code> مع SQLite المدمجة في Bun. تأتي
+          أدوات إنشاء المخططات من الوحدة الخاصة بنوع قاعدة البيانات، مثل{" "}
+          <code>drizzle-orm/mysql-core</code>.
+        </Note>
+
+        <H>تعريف المخطط (Schema)</H>
+        <P>
+          الجداول عبارة عن كائنات TypeScript عادية يتم إنشاؤها باستخدام أداة
+          تعريف الجداول الخاصة بنوع قاعدة البيانات. احتفظ بكل Schema داخل وحدة
+          الميزة الخاصة بها بدلًا من إنشاء ملف مركزي واحد لجميع المخططات. يقوم
+          Drizzle باستنتاج أنواع الصفوف مباشرة من تعريف كل جدول.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  boolean,
+  pgEnum,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
+
+import { UserRole } from './enums/user-role'
+
+export const userRoleEnum = pgEnum(
+  'user_role',
+  Object.values(UserRole) as [string, ...string[]],
+)
+
+export const UserSchema = pgTable(
+  'users',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+
+    firstName: varchar('firstName', { length: 50 }).notNull(),
+
+    lastName: varchar('lastName', { length: 50 }).notNull(),
+
+    username: varchar('username', { length: 255 }).notNull(),
+
+    email: varchar('email', { length: 255 }).notNull(),
+
+    password: text('password').notNull(),
+
+    role: userRoleEnum().default(UserRole.USER).notNull(),
+
+    isActive: boolean('isActive').default(true).notNull(),
+
+    lastLoginAt: timestamp('lastLoginAt', {
+      mode: 'date',
+    }),
+
+    refreshToken: text('refreshToken'),
+
+    createdAt: timestamp('createdAt', {
+      mode: 'date',
+    })
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp('updatedAt', {
+      mode: 'date',
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('users_username_unique').on(table.username),
+    uniqueIndex('users_email_unique').on(table.email),
+  ],
+)
+
+export type User = typeof UserSchema.$inferSelect
+export type NewUser = typeof UserSchema.$inferInsert`}</Code>
+        <P>
+          يمثّل <code>$inferSelect</code> نوع الصف الذي تقرأه من قاعدة البيانات،
+          بينما يمثّل <code>$inferInsert</code> نوع البيانات التي تمررها عند
+          الإدخال، حيث تكون الأعمدة التي تمتلك قيمًا افتراضية اختيارية.
+        </P>
+        <List>
+          <li>
+            <code>pgTable()</code> تُعرّف جدول PostgreSQL.
+          </li>
+          <li>
+            <code>pgEnum()</code> تنشئ Enum خاصًا بـ PostgreSQL اعتمادًا على قيم{" "}
+            <code>UserRole</code>.
+          </li>
+          <li>
+            <code>uniqueIndex()</code> تنشئ فهارس فريدة لأعمدة اسم المستخدم
+            والبريد الإلكتروني.
+          </li>
+          <li>
+            <code>User</code> يمثّل صفًا تمت قراءته من قاعدة البيانات.
+          </li>
+          <li>
+            <code>NewUser</code> يمثّل بيانات الإدخال، مع جعل الأعمدة التي تمتلك
+            قيمًا افتراضية اختيارية.
+          </li>
+        </List>
+        <Note title="ملفات Schema لا تحتاج إلى حقن الاعتماديات" type="info">
+          <code>UserSchema</code> هو كائن جدول تابع لـ Drizzle، وليس Constructor
+          لصنف. احتفظ به كمتغير <code>const</code> عادي ومصدّر، واستورده مباشرة
+          في أي مكان تحتاج إليه. حاوية DI تحتاج فقط إلى تسجيل صنف{" "}
+          <code>Database</code>.
+        </Note>
+
+        <H>إنشاء اتصال قاعدة البيانات</H>
+        <P>
+          أنشئ PostgreSQL Pool واحدًا واتصال Drizzle واحدًا. يقوم صنف
+          <code>Database</code> بتغليف الاتصال حتى يتمكن LykosJS من حقنه داخل
+          الخدمات. يتم تجميع كائن Schema الذي يتم تمريره إلى Drizzle من ملفات
+          Schema الموجودة داخل وحدات الميزات الخاصة بها. ولا يتطلب ذلك نقل هذه
+          الملفات إلى مجلد مركزي.
+        </P>
+        <Code lang="ts">{`// src/config/db/drizzle.ts
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { Pool } from 'pg'
+
+import { UserSchema } from '../../modules/users/schemas/users.schema'
+import { PostSchema } from '../../modules/posts/schemas/posts.schema'
+
+// Import other feature schemas here as your application grows.
+const schema = {
+  users: UserSchema,
+  posts: PostSchema,
+}
+
+export const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 5432),
+  database: process.env.DB_NAME!,
+  user: process.env.DB_USERNAME!,
+  password: process.env.DB_PASSWORD!,
+  ssl:
+    process.env.DB_SSL === 'true'
+      ? {
+          rejectUnauthorized: false,
+        }
+      : undefined,
+})
+
+const connection = drizzle(pool, { schema })
+
+export class Database {
+  readonly connection = connection
+
+  async close() {
+    await pool.end()
+  }
+}
+
+export const database = connection`}</Code>
+        <P>
+          لا يحتوي صنف <code>Database</code> على أي اعتماديات داخل Constructor،
+          لذلك يستطيع LykosJS تسجيله مباشرة. كل خدمة تحقن
+          <code>Database</code> تصل إلى اتصال Drizzle نفسه من خلال
+          <code>this.db.connection</code>.
+        </P>
+        <Note
+          title="تمرير Schema يتيح استخدام الاستعلامات العلائقية"
+          type="info"
+        >
+          يتيح الخيار <code>{`{ schema }`}</code> استخدام
+          <code>db.query</code>، وهي واجهة الاستعلامات العلائقية في Drizzle. في
+          هذا المثال، تم تسجيل الجداول باسم <code>users</code> و
+          <code>posts</code>، لذلك يمكنك الوصول إليها من خلال
+          <code>database.query.users</code> و<code>database.query.posts</code>.
+          دون تمرير خيار Schema، ستظل أدوات بناء الاستعلامات العادية (
+          <code>select</code> و<code>insert</code> و<code>update</code> و
+          <code>delete</code>) متاحة.
+        </Note>
+
+        <H>الاتصال بـ PostgreSQL</H>
+        <P>
+          تحقّق من اتصال قاعدة البيانات قبل تشغيل التطبيق. يكفي تنفيذ استعلام
+          بسيط للتأكد من إمكانية الوصول إلى PostgreSQL.
+        </P>
+        <Code lang="ts">{`// src/config/db/connect-db.ts
+import { pool } from './drizzle'
+
+export async function connectDB(): Promise<void> {
+  try {
+    await pool.query('SELECT 1')
+
+    console.log('Database connected successfully.')
+  } catch (error) {
+    console.error('Failed to connect to database:', error)
+    throw error
+  }
+}`}</Code>
+
+        <H>تنفيذ عمليات الترحيل (Migrations)</H>
+        <P>
+          استخدم Drizzle Kit لإنشاء ملفات SQL الخاصة بعمليات الترحيل من ملفات
+          Schema وتطبيقها على قاعدة البيانات. وبما أن المخططات موزعة عبر وحدات
+          الميزات، اضبط Drizzle Kit باستخدام نمط Glob لاكتشاف جميع هذه الملفات.
+        </P>
+        <Code lang="ts">{`// src/config/db/migration.ts
+import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { database } from './drizzle'
+
+export async function migrateDB() {
+  await migrate(database, {
+    migrationsFolder: './drizzle',
+  })
+
+  console.log('Database migrations completed.')
+}`}</Code>
+
+        <H>تسجيل قاعدة البيانات داخل Module</H>
+        <P>
+          يُعد صنف <code>Database</code> مزوّدًا عاديًا. لا تحتاج إلى
+          <code> value()</code> أو <code>bind()</code> لأنه لا يمتلك اعتماديات
+          داخل Constructor. سجّله داخل وحدة الميزة واحقنه في الخدمات التي تحتاج
+          إلى الوصول لقاعدة البيانات.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import {
+  AuthMiddleware,
+  bind,
+  defineAuth,
+  DIModule,
+  Lykos,
+} from 'lykosjs'
+
+import { NotificationsModule } from '../notifications/notifications.module'
+import { Database } from '../../config/db/drizzle'
+import { UsersService } from './users.service'
+import { NotificationsService } from '../notifications/notifications.service'
+import { UsersController } from './users.controller'
+import { UsersRouter } from './users.route'
+import { UserActiveMiddleware } from '../../config/middlewares/user-active.middleware'
+import { RolesMiddleware } from '../../config/middlewares/roles.middleware'
+
+export class UsersModule extends DIModule {
+  override imports = [NotificationsModule]
+
+  override providers = [
+    Database,
+    bind(UsersService, Database, NotificationsService),
+    UserActiveMiddleware,
+    RolesMiddleware,
+  ]
+
+  override controllers = [
+    bind(UsersController, UsersService),
+  ]
+
+  override routers = [
+    bind(
+      UsersRouter,
+      Lykos,
+      UsersController,
+      AuthMiddleware,
+      UserActiveMiddleware,
+      RolesMiddleware,
+    ),
+  ]
+
+  override auth = defineAuth({
+    verifier: UsersController,
+    mode: 'cookie',
+    cookieName: 'accessToken',
+  })
+}`}</Code>
+        <P>
+          يجب أن تقوم <code>NotificationsModule</code> بتصدير
+          <code>NotificationsService</code> حتى يمكن الوصول إليها وحقنها داخل{" "}
+          <code>UsersModule</code>.
+        </P>
+        <Note
+          title="حافظ على المزوّدات والتصديرات ضمن النطاق الصحيح"
+          type="info"
+        >
+          لا تكشف الوحدة المستوردة إلا عن المزوّدات التي تقوم بتصديرها. تأكد من
+          أن <code>NotificationsModule</code> يحتوي على
+          <code>NotificationsService</code> ضمن قائمة exports الخاصة به.
+        </Note>
+
+        <H>كتابة الاستعلامات داخل Service</H>
+        <P>
+          تقوم الخدمة بقراءة البيانات وكتابتها من خلال
+          <code>this.db.connection</code>. وبما أن Schema محدد الأنواع، فإن
+          استخدام اسم عمود غير صحيح أو قيمة من نوع غير مناسب سيؤدي إلى خطأ أثناء
+          الترجمة (Compile Time). يمكنك حقن خدمات أخرى إلى جانب
+          <code>Database</code> باستخدام <code>bind()</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import {
+  count,
+  desc,
+  eq,
+} from 'drizzle-orm'
+
+import {
+  ConflictException,
+  NotFoundException,
+} from 'lykosjs'
+
+import type { Database } from '../../config/db/drizzle'
+import type { NotificationsService } from '../notifications/notifications.service'
+
+import {
+  UserSchema,
+  type NewUser,
+} from './schemas/users.schema'
+
+import { isUniqueViolation } from '../../config/db/errors'
+
+export class UsersService {
+  constructor(
+    private readonly db: Database,
+    private readonly notificationsService: NotificationsService,
+  ) {}
+
+  private get connection() {
+    return this.db.connection
+  }
+
+  async create(input: NewUser) {
+    try {
+      const [user] = await this.connection
+        .insert(UserSchema)
+        .values(input)
+        .returning()
+
+      return user
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          'A user with this email or username already exists',
+        )
+      }
+
+      throw error
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const [rows, [{ total }]] = await Promise.all([
+      this.connection
+        .select()
+        .from(UserSchema)
+        .orderBy(desc(UserSchema.createdAt))
+        .limit(limit)
+        .offset((page - 1) * limit),
+
+      this.connection
+        .select({ total: count() })
+        .from(UserSchema),
+    ])
+
+    return {
+      users: rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    const [user] = await this.connection
+      .select()
+      .from(UserSchema)
+      .where(eq(UserSchema.id, id))
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: Partial<NewUser>) {
+    const [user] = await this.connection
+      .update(UserSchema)
+      .set(input)
+      .where(eq(UserSchema.id, id))
+      .returning()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async delete(id: string) {
+    const [deleted] = await this.connection
+      .delete(UserSchema)
+      .where(eq(UserSchema.id, id))
+      .returning({ id: UserSchema.id })
+
+    if (!deleted) {
+      throw new NotFoundException('User not found')
+    }
+  }
+}`}</Code>
+        <P>
+          تعيد عمليات الإدخال والتحديث والحذف مصفوفة من السجلات عند استدعاء
+          <code>returning()</code>. استخرج العنصر الأول منها، وتعامل مع غيابه
+          على أنه يعني أن السجل غير موجود.
+        </P>
+        <Note title="استخدم الحقول الفعلية الموجودة في Schema" type="info">
+          يستخدم هذا المثال الحقول المعرفة في <code>UserSchema</code>، مثل{" "}
+          <code>firstName</code> و<code>lastName</code> و<code>username</code> و
+          <code>email</code> و<code>role</code>. كما يتضمن النوع المستنتج{" "}
+          <code>NewUser</code> حقول قاعدة البيانات مع متطلبات الإدخال الخاصة بكل
+          منها.
+        </Note>
+
+        <H>الفلاتر الديناميكية</H>
+        <P>
+          تتجاهل <code>and()</code> الشروط التي تكون قيمتها
+          <code>undefined</code>، مما يجعل إنشاء الفلاتر الاختيارية أمرًا سهلًا.
+        </P>
+        <Code lang="ts">{`import { and, eq, ilike } from 'drizzle-orm'
+
+import { UserSchema } from './schemas/users.schema'
+import { UserRole } from './enums/user-role'
+
+async search(filters: {
+  search?: string
+  role?: UserRole
+  isActive?: boolean
+}) {
+  const where = and(
+    filters.search
+      ? ilike(UserSchema.username, '%' + filters.search + '%')
+      : undefined,
+
+    filters.role
+      ? eq(UserSchema.role, filters.role)
+      : undefined,
+
+    filters.isActive !== undefined
+      ? eq(UserSchema.isActive, filters.isActive)
+      : undefined,
+  )
+
+  return this.connection
+    .select()
+    .from(UserSchema)
+    .where(where)
+}`}</Code>
+        <Note title="يتم تمرير القيم كمعاملات" type="info">
+          يرسل Drizzle القيم على شكل Query Parameters، لذلك لا يتم دمج مصطلح
+          البحث أعلاه داخل نص SQL مباشرة. وتكون رموز
+          <code>%</code> جزءًا من قيمة المعامل المرسل.
+        </Note>
+
+        <H>الاستعلامات العلائقية (Relational Queries)</H>
+        <P>
+          عند تسجيل الجداول والعلاقات داخل Schema قاعدة البيانات، تتيح
+          <code>db.query</code> تحميل البيانات المتداخلة باستخدام واجهة
+          الاستعلامات العلائقية الخاصة بـ Drizzle.
+        </P>
+        <P>
+          احتفظ بالجدول والعلاقات الخاصة به داخل وحدة الميزة التي تمتلكه. على
+          سبيل المثال، يمكن لوحدة المنشورات تعريف جدولها وعلاقاته باستخدام
+          Schema المستخدمين المستوردة من وحدة المستخدمين.
+        </P>
+        <Code lang="ts">{`// src/modules/posts/schemas/post.schema.ts
+import { relations } from 'drizzle-orm'
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+
+import { UserSchema } from '../../users/schemas/users.schema'
+
+export const PostSchema = pgTable('posts', {
+  id: uuid('id').defaultRandom().primaryKey(),
+
+  title: varchar('title', { length: 200 }).notNull(),
+
+  body: text('body').notNull(),
+
+  authorId: uuid('authorId')
+    .notNull()
+    .references(() => UserSchema.id, { onDelete: 'cascade' }),
+
+  createdAt: timestamp('createdAt', {
+    mode: 'date',
+  })
+    .defaultNow()
+    .notNull(),
+})
+
+export const postsRelations = relations(PostSchema, ({ one }) => ({
+  author: one(UserSchema, {
+    fields: [PostSchema.authorId],
+    references: [UserSchema.id],
+  }),
+}))`}</Code>
+        <P>
+          عرّف العلاقة العكسية داخل Schema المستخدمين إذا كنت تريد الاستعلام عن
+          منشورات المستخدم باستخدام <code>with</code>.
+        </P>
+        <Code lang="ts">{`// Add to src/modules/users/schemas/user.schema.ts
+import { relations } from 'drizzle-orm'
+import { PostSchema } from '../../posts/schemas/posts.schema'
+
+export const usersRelations = relations(UserSchema, ({ many }) => ({
+  posts: many(PostSchema),
+}))`}</Code>
+        <P>
+          أضف جدول المنشورات وتعريفي العلاقتين إلى كائن Schema الذي يتم تمريره
+          إلى <code>drizzle()</code>. يعمل كائن Schema هنا كنقطة تجميع فقط من
+          أجل واجهة Drizzle العلائقية، بينما تبقى تعريفات الجداول الفعلية داخل
+          وحدات الميزات الخاصة بها.
+        </P>
+        <Code lang="ts">{`// src/config/db/drizzle.ts
+import { UserSchema, usersRelations } from '../../modules/users/schemas/users.schema'
+import { PostSchema, postsRelations } from '../../modules/posts/schemas/posts.schema'
+
+const schema = {
+  users: UserSchema,
+  posts: PostSchema,
+  usersRelations,
+  postsRelations,
+}
+
+// Pass this schema object to drizzle(pool, { schema }).`}</Code>
+        <P>يمكنك الآن الاستعلام عن مستخدم مع منشوراته:</P>
+        <Code lang="ts">{`async findWithPosts(id: string) {
+  const user = await this.connection.query.users.findFirst({
+    where: (table, { eq }) => eq(table.id, id),
+    with: {
+      posts: true,
+    },
+  })
+
+  if (!user) {
+    throw new NotFoundException('User not found')
+  }
+
+  return user
+}`}</Code>
+        <P>
+          استخدم <code>findMany()</code> لجلب قائمة من السجلات و
+          <code>findFirst()</code> لجلب سجل واحد. أما الاستعلامات التي تحتاج إلى
+          JOIN أو عمليات تجميع (Aggregates)، فاستخدم Query Builder.
+        </P>
+
+        <H>المعاملات (Transactions)</H>
+        <P>
+          تقوم <code>db.transaction()</code> بتنفيذ Commit عند انتهاء Callback
+          بنجاح، وتنفيذ Rollback عند حدوث خطأ. استخدم كائن
+          <code>tx</code> بدلًا من <code>this.connection</code> في جميع
+          الاستعلامات داخل Callback.
+        </P>
+        <Code lang="ts">{`async createWithPost(
+  input: NewUser,
+  title: string,
+  body: string,
+) {
+  return this.connection.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(UserSchema)
+      .values(input)
+      .returning()
+
+    await tx.insert(PostSchema).values({
+      title,
+      body,
+      authorId: user.id,
+    })
+
+    return user
+  })
+}`}</Code>
+        <Note title="لا تخلط بين connection و tx" type="warning">
+          أي استعلام يستخدم <code>this.connection</code> داخل Callback المعاملة
+          سيتم تنفيذه خارج المعاملة. ولن يتم التراجع عنه مع بقية العمليات.
+        </Note>
+
+        <H>عمليات الترحيل (Migrations)</H>
+        <P>
+          يقوم Drizzle Kit بمقارنة ملفات Schema مع الحالة السابقة وإنشاء ملفات
+          SQL الخاصة بعمليات الترحيل. وبما أن كل وحدة ميزة تمتلك Schema الخاصة
+          بها، استخدم نمط Glob لتضمين جميع ملفات Schema.
+        </P>
+        <Code lang="ts">{`// drizzle.config.ts
+import { defineConfig } from 'drizzle-kit'
+
+export default defineConfig({
+  dialect: 'postgresql',
+  schema: './src/modules/**/schemas/*.schema.ts',
+  out: './drizzle',
+  dbCredentials: {
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 5432),
+    database: process.env.DB_NAME!,
+    user: process.env.DB_USERNAME!,
+    password: process.env.DB_PASSWORD!,
+    ssl:
+      process.env.DB_SSL === 'true'
+        ? {
+            rejectUnauthorized: false,
+          }
+        : undefined,
+  },
+})`}</Code>
+        <Code lang="bash">{`# إنشاء ملفات SQL لعمليات الترحيل اعتمادًا على تغييرات Schema
+bunx drizzle-kit generate
+
+# تطبيق عمليات الترحيل المعلقة
+bunx drizzle-kit migrate
+
+# تطبيق Schema مباشرة على قاعدة البيانات (للتطوير فقط)
+bunx drizzle-kit push
+
+# استعراض البيانات
+bunx drizzle-kit studio`}</Code>
+        <P>
+          يمكنك أيضًا تنفيذ عمليات الترحيل من داخل الكود الخاص بك، على سبيل
+          المثال أثناء تشغيل التطبيق أو ضمن خطوة النشر.
+        </P>
+        <Code lang="ts">{`import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { database } from './config/db/drizzle'
+
+await migrate(database, {
+  migrationsFolder: './drizzle',
+})`}</Code>
+        <Note title="push مخصص لبيئة التطوير" type="warning">
+          يقوم <code>drizzle-kit push</code> بتعديل قاعدة البيانات مباشرة دون
+          إنشاء ملف Migration. وهو مفيد عند بناء النماذج الأولية. أما في قواعد
+          البيانات المشتركة أو بيئة الإنتاج، فاستخدم
+          <code>generate</code> و<code>migrate</code> حتى تتم مراجعة كل تغيير
+          وتسجيله.
+        </Note>
+
+        <H>تشغيل التطبيق وإيقافه</H>
+        <P>
+          اتصل بـ PostgreSQL ونفّذ عمليات الترحيل قبل تشغيل الخادم. تتم مشاركة
+          مزوّد <code>Database</code> نفسه مع وحدات الميزات، ويمكن إغلاق الاتصال
+          به أثناء إيقاف التطبيق.
+        </P>
+        <Code lang="ts">{`// src/modules.ts
+import { UsersModule } from './modules/users/users.module'
+import { PostsModule } from './modules/posts/posts.module'
+
+export const Modules = [
+  UsersModule,
+  PostsModule,
+]`}</Code>
+        <Code lang="ts">{`// src/launch.ts
+import { Lykos } from 'lykosjs'
+
+import { Modules } from './modules'
+import { connectDB } from './config/db/connect-db'
+import { migrateDB } from './config/db/migration'
+import { pool } from './config/db/drizzle'
+
+async function launch() {
+  await connectDB()
+  await migrateDB()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  const server = app.listen(4000, () =>
+    console.log('LykosJS is running at http://localhost:4000'),
+  )
+
+  process.on('SIGTERM', async () => {
+    server.stop()
+    await pool.end()
+    process.exit(0)
+  })
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+        <P>
+          إذا كنت تفضّل إدارة دورة حياة قاعدة البيانات من خلال نظام حقن
+          الاعتماديات، فسجّل مزوّد <code>Database</code> داخل وحدة قاعدة بيانات
+          رئيسية (Root Database Module)، ثم احصل عليه عند إيقاف التطبيق بدلًا من
+          إدارة Pool مباشرة.
+        </P>
+
+        <H>معالجة أخطاء قاعدة البيانات</H>
+        <P>
+          تختلف أخطاء Drivers بين قواعد البيانات. في PostgreSQL، يحمل انتهاك
+          القيد الفريد الرمز <code>23505</code>. وبحسب Driver وطريقة تغليف
+          الخطأ، قد يكون خطأ PostgreSQL الأصلي متاحًا داخل الخطأ نفسه أو من خلال
+          الخاصية <code>cause</code>.
+        </P>
+        <Code lang="ts">{`// src/config/db/errors.ts
+function readCode(value: unknown): string | undefined {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'code' in value
+  ) {
+    const code = (value as { code: unknown }).code
+
+    return typeof code === 'string' ? code : undefined
+  }
+
+  return undefined
+}
+
+export function isUniqueViolation(error: unknown): boolean {
+  const cause =
+    typeof error === 'object' &&
+    error !== null &&
+    'cause' in error
+      ? (error as { cause: unknown }).cause
+      : undefined
+
+  return (
+    readCode(error) === '23505' ||
+    readCode(cause) === '23505'
+  )
+}`}</Code>
+        <P>
+          يمكنك استخدام هذه الدالة المساعدة داخل الخدمات لتحويل أخطاء قيود قاعدة
+          البيانات إلى استثناءات HTTP مثل
+          <code>ConflictException</code>. لا تكشف أخطاء قاعدة البيانات الخام
+          للعملاء.
+        </P>
+
+        <H>الدمج مع Validator</H>
+        <P>
+          تصف أنواع Drizzle بنية قاعدة البيانات، بينما يتحقق Validator من صحة
+          مدخلات الطلب أثناء التشغيل (Runtime). تحقّق من صحة البيانات أولًا، ثم
+          مرّر الحقول التي تم التحقق منها فقط إلى الخدمة.
+        </P>
+        <Code lang="ts">{`import {
+  defineSchema,
+  Validator,
+} from 'lykosjs'
+
+export const CreateUserRule = defineSchema({
+  firstName: Validator.string(2, 50).required(),
+  lastName: Validator.string(2, 50).required(),
+  username: Validator.string(3, 255).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  password: Validator.string(8, 100).required(),
+})
+
+const result = Validator.validate(body, CreateUserRule)
+
+if (!result.valid) {
+  return reply.UnprocessableContent({
+    errors: result.errors,
+  })
+}
+
+const user = await this.usersService.create(result.data)`}</Code>
+        <Note title="لا تُدخل محتوى الطلب الخام مباشرة" type="warning">
+          تمرير <code>body</code> مباشرة إلى <code>values()</code>
+          يسمح للعميل بتعيين أعمدة لم تكن تنوي السماح له بتعديلها، مثل
+          <code>role</code> و<code>isActive</code> و<code>refreshToken</code>.
+          أدخل الحقول التي تم التحقق من صحتها فقط.
+        </Note>
+
+        <H>الاختبارات (Testing)</H>
+        <P>
+          من الأفضل اختبار استعلامات Drizzle باستخدام قاعدة بيانات اختبار
+          حقيقية، لأن Mock لا يستطيع التأكد من صحة SQL. وجّه الاختبارات إلى
+          قاعدة بيانات منفصلة ونظّف الجداول قبل كل اختبار.
+        </P>
+        <Code lang="ts">{`import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'bun:test'
+
+import { Database } from '../../../config/db/drizzle'
+import { UserSchema } from '../schemas/users.schema'
+import { UsersService } from '../users.service'
+
+const database = new Database()
+
+// Provide a test implementation or mock for NotificationsService.
+const notificationsService = {} as NotificationsService
+
+const service = new UsersService(
+  database,
+  notificationsService,
+)
+
+describe('UsersService', () => {
+  beforeEach(async () => {
+    await database.connection.delete(UserSchema)
+  })
+
+  afterAll(async () => {
+    await database.close()
+  })
+
+  it('creates and reads a user', async () => {
+    const created = await service.create({
+      firstName: 'Zen',
+      lastName: 'Allaham',
+      username: 'zen-test',
+      email: 'zen@example.com',
+      password: 'hashed-password',
+    })
+
+    const found = await service.findOne(created.id)
+
+    expect(found.email).toBe('zen@example.com')
+    expect(found.username).toBe('zen-test')
+  })
+})`}</Code>
+        <P>
+          استخدم قاعدة بيانات مخصصة للاختبارات، ووفّر تنفيذًا تجريبيًا لـ{" "}
+          <code>NotificationsService</code> عند اختبار الخدمة. لا تنفّذ عمليات
+          تنظيف مدمّرة على قاعدة بيانات التطوير أو الإنتاج.
+        </P>
+
+        <H>الأخطاء الشائعة</H>
+        <Code lang="ts">{`// Incorrect: forgetting the schema, so db.query is unavailable
+const db = drizzle(pool)
+
+// Correct
+const db = drizzle(pool, {
+  schema: {
+    users: UserSchema,
+    posts: PostSchema,
+  },
+})
+
+// Incorrect: registering the table object as a provider
+override providers = [UserSchema]
+
+// Correct: register the Database class
+override providers = [Database]
+
+// Incorrect: passing the Drizzle client as a DI token
+bind(UsersService, database)
+
+// Correct: inject the Database class
+bind(UsersService, Database)
+
+// Incorrect: update without where changes every row
+await this.connection
+  .update(UserSchema)
+  .set({ role: UserRole.ADMIN })
+
+// Correct
+await this.connection
+  .update(UserSchema)
+  .set({ role: UserRole.ADMIN })
+  .where(eq(UserSchema.id, id))
+
+// Incorrect: using the connection inside a transaction
+await this.connection.transaction(async (tx) => {
+  await this.connection.insert(UserSchema).values(input)
+})
+
+// Correct
+await this.connection.transaction(async (tx) => {
+  await tx.insert(UserSchema).values(input)
+})
+
+// Incorrect: assuming a row exists
+const [user] = await this.connection
+  .select()
+  .from(UserSchema)
+  .where(eq(UserSchema.id, id))
+
+return user.email
+
+// Correct
+if (!user) {
+  throw new NotFoundException('User not found')
+}`}</Code>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>
+            احتفظ بـ PostgreSQL Pool واحد واتصال Drizzle واحد للتطبيق بالكامل.
+          </li>
+          <li>
+            عرّف الجداول في ملفات Schema منفصلة داخل وحدات الميزات الخاصة بها،
+            وصدّر الأنواع المستنتجة منها.
+          </li>
+          <li>
+            احقن صنف <code>Database</code> بدلًا من حقن Drizzle Client أو كائنات
+            الجداول مباشرة.
+          </li>
+          <li>
+            احتفظ بكائن تجميع Schema داخل إعدادات قاعدة البيانات لاستخدام
+            الاستعلامات العلائقية، ولا تنقل مخططات وحدات الميزات إلى ملف Schema
+            مركزي.
+          </li>
+          <li>
+            أضف دائمًا شرط <code>where</code> إلى عمليات التحديث والحذف.
+          </li>
+          <li>
+            تعامل مع العنصر الأول من مصفوفة النتائج على أنه قد يكون غير موجود.
+          </li>
+          <li>استخدم عمليات الترحيل مع كل قاعدة بيانات مشتركة.</li>
+          <li>
+            أدخل الحقول التي تم التحقق منها فقط، ولا تمرر محتوى الطلب الخام.
+          </li>
+          <li>أغلق Pool عند إيقاف التطبيق.</li>
+        </List>
+
+        <Note title="الأنواع تأتي من Schema" type="tip">
+          غيّر عمودًا داخل <code>user.schema.ts</code> وستشير TypeScript مباشرة
+          إلى جميع الاستعلامات التي لم تعد متوافقة معه. تعامل مع ملفات Schema
+          الخاصة بوحدات الميزات باعتبارها المصدر الأساسي والوحيد للحقيقة فيما
+          يتعلق ببنية بياناتك.
+        </Note>
+      </>
+    ),
+  },
+
+  mongoose: {
+    title: "Mongoose",
+    eyebrow: "البيانات",
+    description:
+      "استخدم MongoDB مع LykosJS من خلال Mongoose: المخططات والنماذج، والخدمات المعتمدة على الحقن، ومعالجة الأخطاء، وpopulate، والمعاملات والاختبارات.",
+    body: (
+      <>
+        <H>نظرة عامة</H>
+        <P>
+          Mongoose هي مكتبة لنمذجة الكائنات في MongoDB. تصف بنية مستنداتك
+          باستخدام Schema، وتحولها Mongoose إلى Model يتضمن التحقق من البيانات
+          والقيم الافتراضية والفهارس ومساعدات الاستعلام.
+        </P>
+        <P>
+          لا يتضمن LykosJS طبقة خاصة بقواعد البيانات، لذلك يتم ربط Mongoose من
+          خلال حقن الاعتماديات. افتح اتصالاً واحداً عند بدء التشغيل، وسجّل كل
+          Model باستخدام <code>value()</code>، ثم احقنه في الخدمات التي تستخدمه.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── database.ts            # ملف الاتصال
+├── launch.ts
+└── modules/
+    └── users/
+        ├── schemas/
+        │   └── user.schema.ts # المخطط + النموذج
+        ├── users.service.ts
+        ├── users.controller.ts
+        └── users.module.ts`}</Code>
+
+        <H>التثبيت</H>
+        <Code lang="bash">{`bun add mongoose`}</Code>
+        <P>
+          تحتاج إلى خادم MongoDB قيد التشغيل، سواء كان محلياً أو مستضافاً (مثل
+          MongoDB Atlas). خزّن سلسلة الاتصال الخاصة به في متغير بيئة.
+        </P>
+        <Code lang="env">{`MONGODB_URI=mongodb://localhost:27017/my_app`}</Code>
+
+        <H>الاتصال بـ MongoDB</H>
+        <P>
+          يحتفظ Mongoose باتصال افتراضي واحد. افتحه مرة واحدة قبل بدء تشغيل
+          الخادم، وسجّل أحداث الاتصال حتى تتمكن من ملاحظة المشكلات.
+        </P>
+        <Code lang="ts">{`// src/config/database.ts
+import mongoose from 'mongoose'
+
+export async function connectDB() {
+  mongoose.connection.on('error', (error) => {
+    console.error('[MongoDB] Connection error:', error)
+  })
+
+  mongoose.connection.on('disconnected', () => {
+    console.warn('[MongoDB] Disconnected')
+  })
+
+  await mongoose.connect(process.env.MONGODB_URI!, {
+    serverSelectionTimeoutMS: 5000,
+  })
+
+  console.log('[MongoDB] Connected')
+}`}</Code>
+        <P>
+          تجعل <code>serverSelectionTimeoutMS</code> التطبيق يفشل بسرعة عندما
+          يتعذر الوصول إلى MongoDB، بدلاً من الانتظار حتى انتهاء المهلة
+          الافتراضية.
+        </P>
+        <Code lang="ts">{`// src/launch.ts
+import mongoose from 'mongoose'
+import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
+import { connectDB } from './config/database'
+
+async function launch() {
+  await connectDB()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  app.listen(4000, () => console.log('LykosJS is running at http://localhost:4000'))
+
+  process.on('SIGTERM', async () => {
+    await mongoose.disconnect()
+    process.exit(0)
+  })
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+
+        <H>تعريف Schema و Model</H>
+        <P>
+          يصف Schema الحقول وأنواعها والقواعد الخاصة بها. أما Model الذي يتم
+          إنشاؤه منه فهو الكائن الذي تستخدمه لتنفيذ الاستعلامات. وبما أن نظام DI
+          في LykosJS يتطلب مُنشئات الأصناف كرموز للحقن، يتم تمديد نموذج Mongoose
+          المُنشأ باستخدام صنف اسمه <code>UserSchema</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import { Schema, model, type InferSchemaType } from 'mongoose'
+
+const userSchema = new Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 50,
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    toJSON: { virtuals: true },
+  },
+)
+
+export type User = InferSchemaType<typeof userSchema>
+
+const BaseUserModel = model('User', userSchema)
+
+export class UserSchema extends BaseUserModel {}`}</Code>
+        <List>
+          <li>
+            تضيف <code>timestamps</code> حقلي <code>createdAt</code> و{" "}
+            <code>updatedAt</code> تلقائياً.
+          </li>
+          <li>
+            تخفي <code>select: false</code> حقل <code>password</code> من
+            الاستعلامات، إلا إذا طلبته باستخدام <code>select('+password')</code>
+            .
+          </li>
+          <li>
+            تستنتج <code>InferSchemaType</code> نوع TypeScript من المخطط، لذلك
+            لن تحتاج إلى تعريف واجهة منفصلة والحفاظ عليها.
+          </li>
+          <li>
+            تنشئ <code>unique: true</code> فهرساً فريداً. لكنه ليس أداة للتحقق
+            من البيانات، لذلك ستفشل العملية عند رفض MongoDB لعملية الكتابة بسبب
+            وجود قيمة مكررة.
+          </li>
+        </List>
+
+        <H>تسجيل النموذج داخل وحدة</H>
+        <P>
+          سجّل صنف النموذج باستخدام <code>value()</code>، ثم حدّد اعتماديات
+          مُنشئ الخدمة باستخدام <code>bind()</code>. يقوم الحاوي بحقن صنف
+          النموذج نفسه، وليس نسخة جديدة منه.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+import { UsersController } from './users.controller'
+
+export class UsersModule extends DIModule {
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema),
+  ]
+
+  override controllers = [bind(UsersController, UsersService)]
+}`}</Code>
+
+        <H>كتابة الخدمة</H>
+        <P>
+          تنفّذ الخدمة الاستعلامات وتحول حالات الفشل إلى استثناءات HTTP. تحقق من
+          أن المعرّف ObjectId صالح قبل تنفيذ الاستعلام باستخدامه.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { isValidObjectId } from 'mongoose'
+import { NotFoundException } from 'lykosjs'
+
+import type { User, UserSchema } from './schemas/user.schema'
+import { toHttpException } from '../../utilities/mongoose-errors'
+
+export interface CreateUserInput {
+  email: string
+  name: string
+  password: string
+}
+
+export type UpdateUserInput = Partial<Omit<CreateUserInput, 'password'>>
+
+export class UsersService {
+  constructor(private readonly userModel: typeof UserSchema) {}
+
+  async create(input: CreateUserInput) {
+    try {
+      const user = await this.userModel.create(input)
+
+      return user.toJSON()
+    } catch (error) {
+      throw toHttpException(error)
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const [users, total] = await Promise.all([
+      this.userModel
+        .find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.userModel.countDocuments(),
+    ])
+
+    return {
+      users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    const user = await this.userModel.findById(id).lean()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: UpdateUserInput) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    try {
+      const user = await this.userModel
+        .findByIdAndUpdate(id, input, { new: true, runValidators: true })
+        .lean()
+
+      if (!user) {
+        throw new NotFoundException('User not found')
+      }
+
+      return user
+    } catch (error) {
+      throw toHttpException(error)
+    }
+  }
+
+  async delete(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    const user = await this.userModel.findByIdAndDelete(id).lean()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+  }
+}`}</Code>
+        <Note
+          title="التحقق من البيانات أثناء التحديث معطّل افتراضياً"
+          type="warning"
+        >
+          لا تنفّذ مساعدات الاستعلام مثل <code>findByIdAndUpdate()</code> عمليات
+          التحقق من المخطط إلا إذا مرّرت{" "}
+          <code>{`{ runValidators: true }`}</code>. وبدون ذلك، قد يخزّن التحديث
+          قيمة كانت سترفضها عملية <code>create()</code>. مرّر أيضاً{" "}
+          <code>{`{ new: true }`}</code> للحصول على المستند بعد تحديثه بدلاً من
+          المستند القديم.
+        </Note>
+
+        <H>lean() والمستندات</H>
+        <P>
+          يعيد الاستعلام العادي مستندات Mongoose. تحتوي هذه المستندات على تتبع
+          التغييرات والقيم الافتراضية الافتراضية (virtuals) والطرق و{" "}
+          <code>save()</code>، مما يجعلها أكثر استهلاكاً للموارد. أضف{" "}
+          <code>lean()</code> للحصول على كائنات JavaScript عادية بدلاً منها.
+        </P>
+        <List>
+          <li>
+            استخدم <code>lean()</code> في نقاط النهاية المخصصة للقراءة فقط. فهو
+            أسرع ويستهلك ذاكرة أقل.
+          </li>
+          <li>
+            استخدم المستندات عندما تحتاج إلى تعديلها واستدعاء{" "}
+            <code>save()</code>، أو عندما تعتمد على القيم الافتراضية الافتراضية
+            (virtuals) وطرق النسخة.
+          </li>
+        </List>
+        <P>
+          نتيجة lean هي كائن عادي، لذلك فهي جاهزة بالفعل للتسلسل والتخزين المؤقت
+          وإعادتها إلى العملاء.
+        </P>
+
+        <H>استخدامه من Controller</H>
+        <P>
+          تحقق من جسم الطلب باستخدام Validator، ثم استدعِ الخدمة وأعد الاستجابة.
+        </P>
+        <Code lang="ts">{`import { defineSchema, Validator, type ContextHandler } from 'lykosjs'
+import type { UsersService } from './users.service'
+
+export const CreateUserRule = defineSchema({
+  name: Validator.string(2, 50).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  password: Validator.string(8, 100).required(),
+})
+
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  readonly create: ContextHandler = async (ctx, reply) => {
+    const body = await ctx.json<{
+    name: string,
+    email: string,
+    password: string
+    }>()
+
+    const result = Validator.validate(body, CreateUserRule)
+
+    if (!result.valid) {
+      return reply.UnprocessableContent({
+        message: 'Validation failed',
+        errors: result.errors,
+      })
+    }
+
+    const user = await this.usersService.create(result.data)
+
+    return reply.Created({ data: user })
+  }
+
+  readonly findOne: ContextHandler = async (ctx, reply) => {
+    return reply.OK({ data: await this.usersService.findOne(ctx.params.id) })
+  }
+}`}</Code>
+        <Note title="قم بتشفير كلمات المرور قبل حفظها" type="warning">
+          يخزّن المخطط أي سلسلة نصية تمررها إليه. قم بتشفير كلمات المرور
+          باستخدام دالة مخصصة لتشفير كلمات المرور قبل استدعاء{" "}
+          <code>create()</code>، ولا تُرجع هذا الحقل أبداً ضمن الاستجابة.
+        </Note>
+
+        <H>تحويل أخطاء Mongoose إلى أخطاء HTTP</H>
+        <P>
+          تُصدر Mongoose وبرنامج تشغيل MongoDB الخاص بها أخطاءً خاصة بهما. حوّل
+          الأخطاء التي تشير إلى وجود مشكلة في طلب العميل، واترك بقية الأخطاء
+          تنتقل كما هي.
+        </P>
+        <Code lang="ts">{`// src/utilities/mongoose-errors.ts
+import { Error as MongooseError } from 'mongoose'
+import {
+  BadRequestException,
+  ConflictException,
+  UnprocessableEntityException,
+} from 'lykosjs'
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 11000
+  )
+}
+
+export function toHttpException(error: unknown): unknown {
+  if (error instanceof MongooseError.ValidationError) {
+    const errors = Object.fromEntries(
+      Object.entries(error.errors).map(([path, item]) => [
+        path,
+        [item.message],
+      ]),
+    )
+
+    return new UnprocessableEntityException({
+      message: 'Validation failed',
+      errors,
+    })
+  }
+
+  if (error instanceof MongooseError.CastError) {
+    return new BadRequestException('Invalid value for ' + error.path)
+  }
+
+  if (isDuplicateKeyError(error)) {
+    return new ConflictException('Resource already exists')
+  }
+
+  return error
+}`}</Code>
+        <P>
+          تُبلغ MongoDB عن القيمة المكررة في الفهرس الفريد باستخدام رمز الخطأ{" "}
+          <code>11000</code>.
+        </P>
+
+        <H>العلاقات واستخدام populate</H>
+        <P>
+          لا تنفّذ MongoDB عمليات الربط بين المجموعات نيابةً عنك. خزّن مرجعاً
+          باستخدام <code>ref</code>، واطلب من Mongoose تحميل المستند المشار إليه
+          باستخدام <code>populate()</code>.
+        </P>
+        <Code lang="ts">{`import { Schema, model, type Types } from 'mongoose'
+
+const postSchema = new Schema(
+  {
+    title: { type: String, required: true },
+    author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { timestamps: true },
+)
+
+export const PostModel = model('Post', postSchema)
+
+// Load posts together with a few author fields
+const posts = await this.postModel
+  .find()
+  .populate('author', 'name email')
+  .lean()`}</Code>
+        <P>
+          حدّد الحقول التي تحتاج إليها فقط داخل <code>populate()</code>. إذا تم
+          حذف المستند المشار إليه، فستكون قيمة الحقل الذي تم تحميله هي{" "}
+          <code>null</code>، لذلك تحقق من وجوده قبل قراءة أي قيمة منه.
+        </P>
+
+        <H>المعاملات</H>
+        <P>
+          تتطلب المعاملات التي تشمل عدة مستندات وجود Replica Set. يوفر MongoDB
+          Atlas واحدة، أما الخادم المحلي فيجب تشغيله كـ Replica Set بعقدة واحدة.
+          مرّر الجلسة إلى كل عملية يتم تنفيذها داخل المعاملة.
+        </P>
+        <Code lang="ts">{`import mongoose from 'mongoose'
+
+async createWithPost(input: CreateUserInput, title: string) {
+  const session = await mongoose.startSession()
+
+  try {
+    let created: User | undefined
+
+    await session.withTransaction(async () => {
+      const [user] = await this.userModel.create([input], { session })
+
+      await this.postModel.create(
+        [{ title, author: user._id }],
+        { session },
+      )
+
+      created = user.toJSON()
+    })
+
+    return created
+  } finally {
+    await session.endSession()
+  }
+}`}</Code>
+        <Note title="مرّر الجلسة إلى كل استعلام" type="warning">
+          أي عملية لا تحتوي على <code>{`{ session }`}</code> سيتم تنفيذها خارج
+          المعاملة. عند إنشاء المستندات داخل معاملة، مرّر مصفوفة إلى{" "}
+          <code>create()</code> حتى تتمكن من تمرير كائن الخيارات.
+        </Note>
+
+        <H>الفهارس</H>
+        <P>
+          عرّف الفهارس داخل المخطط للحقول التي تستخدمها في التصفية والترتيب.
+        </P>
+        <Code lang="ts">{`userSchema.index({ role: 1, createdAt: -1 })`}</Code>
+        <P>
+          يقوم Mongoose افتراضياً بإنشاء الفهارس المفقودة عند بدء تشغيل التطبيق.
+          في المجموعات الكبيرة، قد يؤدي ذلك إلى إبطاء بدء التشغيل. في بيئة
+          الإنتاج، عطّل الإنشاء التلقائي للفهرس، وأنشئ الفهارس ضمن خطوة مستقلة
+          أثناء النشر.
+        </P>
+        <Code lang="ts">{`const userSchema = new Schema(definition, {
+  autoIndex: process.env.NODE_ENV !== 'production',
+})
+
+// In a deployment script
+await UserSchema.syncIndexes()`}</Code>
+
+        <H>الاختبار</H>
+        <P>
+          اختبر الخدمات باستخدام خادم MongoDB يعمل في الذاكرة. فهو يشغّل محرك
+          MongoDB حقيقياً، لذلك تعمل الاستعلامات والتحققات والفهارس كما تعمل في
+          بيئة الإنتاج، دون الحاجة إلى قاعدة بيانات منفصلة.
+        </P>
+        <Code lang="bash">{`bun add -d mongodb-memory-server`}</Code>
+        <Code lang="ts">{`import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
+import mongoose from 'mongoose'
+import { MongoMemoryServer } from 'mongodb-memory-server'
+import { NotFoundException } from 'lykosjs'
+
+import { UserSchema } from '../schemas/user.schema'
+import { UsersService } from '../users.service'
+
+let server: MongoMemoryServer
+const service = new UsersService(UserSchema)
+
+describe('UsersService', () => {
+  beforeAll(async () => {
+    server = await MongoMemoryServer.create()
+    await mongoose.connect(server.getUri())
+  })
+
+  afterAll(async () => {
+    await mongoose.disconnect()
+    await server.stop()
+  })
+
+  beforeEach(async () => {
+    await UserSchema.deleteMany({})
+  })
+
+  it('creates and reads a user', async () => {
+    const created = await service.create({
+      name: 'Zen',
+      email: 'ZEN@example.com',
+      password: 'hashed-password',
+    })
+
+    const found = await service.findOne(String(created._id))
+
+    expect(found.email).toBe('zen@example.com')
+  })
+
+  it('throws NotFoundException for an invalid id', async () => {
+    await expect(service.findOne('not-an-id')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+  })
+})`}</Code>
+        <P>
+          في التشغيل الأول، يتم تنزيل ملف MongoDB التنفيذي، لذلك قد تستغرق
+          العملية بعض الوقت.
+        </P>
+
+        <H>الأخطاء الشائعة</H>
+        <Code lang="ts">{`// Incorrect: querying with an id that is not a valid ObjectId
+await this.userModel.findById('abc') // throws a CastError
+
+// Correct
+if (!isValidObjectId(id)) throw new NotFoundException('User not found')
+
+// Incorrect: update validators never run
+await this.userModel.findByIdAndUpdate(id, input)
+
+// Correct
+await this.userModel.findByIdAndUpdate(id, input, {
+  new: true,
+  runValidators: true,
+})
+
+// Incorrect: returning documents that contain secrets
+const user = await this.userModel.findOne({ email }).select('+password')
+return user
+
+// Correct: never return the password field
+const user = await this.userModel.findOne({ email }).lean()
+
+// Incorrect: registering an instance
+override providers = [value(new UserSchema())]
+
+// Correct: register the model class
+override providers = [value(UserSchema)]
+
+// Incorrect: reading a populated field that may be null
+return post.author.name
+
+// Correct
+return post.author?.name ?? null`}</Code>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>افتح الاتصال قبل أن يبدأ الخادم بالاستماع.</li>
+          <li>ضع الاستعلامات داخل الخدمات، وليس داخل Controllers.</li>
+          <li>
+            تحقق من مدخلات الطلب باستخدام Validator، واعتمد على المخطط كخط دفاع
+            ثانٍ.
+          </li>
+          <li>
+            استخدم <code>lean()</code> في عمليات القراءة، واحرص دائماً على تفعيل
+            التحقق من البيانات أثناء التحديث.
+          </li>
+          <li>
+            تحقق من صحة المعرّفات باستخدام <code>isValidObjectId()</code> قبل
+            تنفيذ الاستعلامات.
+          </li>
+          <li>
+            أخفِ الحقول الحساسة باستخدام <code>select: false</code>.
+          </li>
+          <li>عطّل الإنشاء التلقائي للفهرس في بيئة الإنتاج.</li>
+          <li>افصل الاتصال عند إيقاف تشغيل التطبيق.</li>
+        </List>
+
+        <Note title="المخطط ليس واجهة API الخاصة بك" type="tip">
+          حافظ على الفصل بين بنية قاعدة البيانات وبنية الاستجابة. اختر الحقول
+          التي تريد إرجاعها بشكل صريح بدلاً من إرسال المستندات كاملة، حتى لا
+          يتسرّب أي حقل جديد يُضاف إلى المخطط إلى العملاء عن طريق الخطأ.
+        </Note>
+      </>
+    ),
+  },
+
+  caching: {
+    title: "التخزين المؤقت",
+    eyebrow: "البيانات",
+    description:
+      "سرّع واجهة API الخاصة بك باستخدام التخزين المؤقت في الذاكرة أو Redis، ومساعدات القراءة عبر التخزين المؤقت، وإبطال التخزين المؤقت، وترويسات HTTP الخاصة بالتخزين المؤقت، وETags، ووسيط تخزين الاستجابات مؤقتاً.",
+    body: (
+      <>
+        <H>نظرة عامة</H>
+        <P>
+          يخزّن التخزين المؤقت نتائج العمليات المكلفة حتى يتمكن الطلب التالي من
+          إعادة استخدامها. يقلل التخزين المؤقت الجيد من الضغط على قاعدة البيانات
+          ووقت الاستجابة. أما التخزين المؤقت السيئ فقد يعرض بيانات قديمة أو
+          خاصة، لذلك من المهم أن تحدد بعناية ما الذي ستخزّنه مؤقتاً والمدة التي
+          ستحتفظ بها.
+        </P>
+        <P>
+          لا يأتي LykosJS v1.0.0 مزوداً بحزمة للتخزين المؤقت. تنشئ هذه الصفحة
+          نظام تخزين مؤقت صغيراً باستخدام الأدوات الأساسية الموجودة في الإطار
+          نفسه: مزود مسجّل عبر حقن الاعتماديات، ووسيط للمسارات، وكائن Response
+          القياسي. يمكنك استخدام التصميم نفسه مع مخزن في الذاكرة أو Redis.
+        </P>
+        <P>هناك ثلاث طبقات يمكنك الجمع بينها:</P>
+        <List>
+          <li>
+            <b>التخزين المؤقت للتطبيق:</b> تخزّن خدماتك نتائج الاستعلامات في
+            الذاكرة أو في Redis.
+          </li>
+          <li>
+            <b>التخزين المؤقت للاستجابات:</b> يخزّن وسيط برمجي الاستجابات كاملةً
+            لمسارات GET العامة.
+          </li>
+          <li>
+            <b>تخزين HTTP المؤقت:</b> تتيح الترويسات وETags للمتصفحات وشبكات CDN
+            إعادة استخدام الاستجابات دون الاتصال بخادمك.
+          </li>
+        </List>
+
+        <H>تصميم نظام التخزين المؤقت</H>
+        <P>
+          ابدأ بصنف مجرد صغير يصف مكان تخزين الإدخالات. يعتمد بقية التطبيق على
+          هذا العقد، لذلك يمكنك استبدال المخزن دون الحاجة إلى تعديل خدماتك.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.store.ts
+export abstract class CacheStore {
+  abstract get<T>(key: string): Promise<T | undefined>
+  abstract set(key: string, value: unknown, ttlSeconds: number): Promise<void>
+  abstract delete(...keys: string[]): Promise<void>
+  abstract deleteByPrefix(prefix: string): Promise<void>
+}`}</Code>
+
+        <H>مخزن في الذاكرة</H>
+        <P>
+          يحتفظ مخزن الذاكرة بالإدخالات داخل <code>Map</code> ضمن العملية
+          الحالية. تنتهي صلاحية الإدخالات بشكل كسول عند قراءتها، ويحذف الإدخالات
+          المنتهية الصلاحية بشكل دوري، كما يزيل الإدخال الأقل استخداماً مؤخراً
+          عند وصوله إلى الحد الأقصى للحجم.
+        </P>
+        <Code lang="ts">{`// src/cache/memory-cache.store.ts
+import { CacheStore } from './cache.store'
+
+interface Entry {
+  value: unknown
+  expiresAt: number
+}
+
+export class MemoryCacheStore extends CacheStore {
+  private readonly entries = new Map<string, Entry>()
+  private readonly maxEntries = 1000
+  private readonly sweeper: ReturnType<typeof setInterval>
+
+  constructor() {
+    super()
+
+    this.sweeper = setInterval(() => this.sweep(), 60_000)
+    this.sweeper.unref()
+  }
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const entry = this.entries.get(key)
+
+    if (!entry) return undefined
+
+    if (entry.expiresAt <= Date.now()) {
+      this.entries.delete(key)
+      return undefined
+    }
+
+    // Move the entry to the end so it counts as recently used.
+    this.entries.delete(key)
+    this.entries.set(key, entry)
+
+    return entry.value as T
+  }
+
+  async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    this.entries.delete(key)
+    this.entries.set(key, {
+      value,
+      expiresAt: Date.now() + ttlSeconds * 1000,
+    })
+
+    while (this.entries.size > this.maxEntries) {
+      const oldest = this.entries.keys().next().value
+
+      if (oldest === undefined) break
+
+      this.entries.delete(oldest)
+    }
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    for (const key of keys) this.entries.delete(key)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    for (const key of this.entries.keys()) {
+      if (key.startsWith(prefix)) this.entries.delete(key)
+    }
+  }
+
+  dispose() {
+    clearInterval(this.sweeper)
+    this.entries.clear()
+  }
+
+  private sweep() {
+    const now = Date.now()
+
+    for (const [key, entry] of this.entries) {
+      if (entry.expiresAt <= now) this.entries.delete(key)
+    }
+  }
+}`}</Code>
+        <Note title="الذاكرة مستقلة لكل عملية" type="warning">
+          لكل نسخة من التطبيق مخزن مؤقت خاص بها في الذاكرة. إذا شغّلت عدة نسخ،
+          فإن عملية إبطال التخزين المؤقت في إحدى النسخ لن تصل إلى النسخ الأخرى.
+          استخدم Redis عندما تخدم أكثر من نسخة واحدة حركة المرور.
+        </Note>
+
+        <H>خدمة التخزين المؤقت</H>
+        <P>
+          <code>CacheService</code> هي الخدمة التي يستخدمها كودك. تضيف المساعدة
+          الأكثر فائدة، وهي <code>remember()</code>: تعيد القيمة المخزنة مؤقتاً
+          إذا كانت موجودة، وإلا تنفّذ دالة التحميل، وتخزّن نتيجتها، ثم تعيدها.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.service.ts
+import type { CacheStore } from './cache.store'
+
+interface Envelope<T> {
+  v: T
+}
+
+export class CacheService {
+  private readonly pending = new Map<string, Promise<unknown>>()
+
+  constructor(private readonly store: CacheStore) {}
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const entry = await this.store.get<Envelope<T>>(key)
+
+    return entry === undefined ? undefined : entry.v
+  }
+
+  async set<T>(key: string, value: T, ttlSeconds: number): Promise<void> {
+    await this.store.set(key, { v: value }, ttlSeconds)
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    await this.store.delete(...keys)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    await this.store.deleteByPrefix(prefix)
+  }
+
+  async remember<T>(
+    key: string,
+    ttlSeconds: number,
+    loader: () => Promise<T>,
+  ): Promise<T> {
+    const hit = await this.store.get<Envelope<T>>(key)
+
+    if (hit !== undefined) return hit.v
+
+    // Share one in-flight load between concurrent callers.
+    const running = this.pending.get(key) as Promise<T> | undefined
+
+    if (running) return running
+
+    const task = (async () => {
+      const value = await loader()
+
+      if (value !== undefined) {
+        await this.store.set(key, { v: value }, ttlSeconds)
+      }
+
+      return value
+    })().finally(() => this.pending.delete(key))
+
+    this.pending.set(key, task)
+
+    return task
+  }
+}`}</Code>
+        <P>هناك تفصيلان يجعلان هذا أكثر أماناً:</P>
+        <List>
+          <li>
+            يتم تغليف القيم داخل كائن Envelope. بهذه الطريقة، تُعتبر القيمة
+            المخزنة <code>null</code> نتيجة موجودة في التخزين المؤقت، بينما
+            تُعتبر الإدخالات غير الموجودة فقط حالات فقدان للتخزين المؤقت.
+          </li>
+          <li>
+            تشترك الاستدعاءات المتزامنة للمفتاح نفسه في دالة تحميل واحدة. بدون
+            ذلك، عندما تنتهي صلاحية إدخال شائع، ستصل طلبات كثيرة إلى قاعدة
+            البيانات في الوقت نفسه (وهي مشكلة تُعرف باسم اندفاع طلبات التخزين
+            المؤقت).
+          </li>
+        </List>
+        <P>
+          إذا أطلقت دالة التحميل خطأً، فلن يتم تخزين أي شيء، وسيتم حذف الإدخال
+          المعلّق، لذلك ستحاول العملية مرة أخرى عند الاستدعاء التالي.
+        </P>
+
+        <H>تسجيل التخزين المؤقت كوحدة</H>
+        <P>
+          أنشئ وحدة توفر المخزن والخدمة، ثم صدّر الخدمة. وبما أن مُنشئ الخدمة
+          يستقبل <code>CacheStore</code>، يمكنك اختيار التنفيذ المطلوب من خلال
+          سطر واحد.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.module.ts
+import { bind, DIModule } from 'lykosjs'
+
+import { CacheService } from './cache.service'
+import { MemoryCacheStore } from './memory-cache.store'
+
+export class CacheModule extends DIModule {
+  override providers = [
+    MemoryCacheStore,
+    bind(CacheService, MemoryCacheStore),
+  ]
+
+  override exports = [CacheService]
+}`}</Code>
+        <P>
+          استورد الوحدة في كل وحدة ميزات تحتاج إلى التخزين المؤقت، واحقن{" "}
+          <code>CacheService</code> بجانب بقية الاعتماديات.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { CacheModule } from '../../cache/cache.module'
+import { CacheService } from '../../cache/cache.service'
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+
+export class UsersModule extends DIModule {
+  override imports = [CacheModule]
+
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema, CacheService),
+  ]
+}`}</Code>
+
+        <H>التخزين المؤقت داخل الخدمة</H>
+        <P>
+          ضع عملية القراءة المكلفة داخل <code>remember()</code>، واحذف المفاتيح
+          المتأثرة كلما تغيّرت البيانات.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { NotFoundException } from 'lykosjs'
+import type { CacheService } from '../../cache/cache.service'
+import type { UserSchema } from './schemas/user.schema'
+
+const TTL = 60
+
+const keys = {
+  one: (id: string) => 'users:one:' + id,
+  list: (page: number, limit: number) => 'users:list:' + page + ':' + limit,
+  listPrefix: 'users:list:',
+}
+
+export class UsersService {
+  constructor(
+    private readonly userSchema: typeof UserSchema,
+    private readonly cache: CacheService,
+  ) {}
+
+  async findOne(id: string) {
+    return this.cache.remember(keys.one(id), TTL, async () => {
+      const user = await this.userSchema.findByPk(id)
+
+      if (!user) {
+        throw new NotFoundException('User not found')
+      }
+
+      // Cache plain data, not a model instance.
+      return user.toJSON()
+    })
+  }
+
+  async findAll(page: number, limit: number) {
+    return this.cache.remember(keys.list(page, limit), TTL, async () => {
+      const { count, rows } = await this.userSchema.findAndCountAll({
+        limit,
+        offset: (page - 1) * limit,
+      })
+
+      return { total: count, users: rows.map((row) => row.toJSON()) }
+    })
+  }
+
+  async update(id: string, input: Record<string, unknown>) {
+    const user = await this.userSchema.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    await user.update(input)
+
+    // The record changed, so drop the entry and every cached list.
+    await this.cache.delete(keys.one(id))
+    await this.cache.deleteByPrefix(keys.listPrefix)
+
+    return user.toJSON()
+  }
+}`}</Code>
+        <Note title="خزّن البيانات العادية" type="tip">
+          خزّن نتيجة <code>toJSON()</code> أو <code>lean()</code>، وليس نسخة من
+          كائن ORM. تحتوي النسخ على اتصالات وحالة داخلية لا مكان لها في التخزين
+          المؤقت، كما لا يمكن تسلسلها لتخزينها في Redis.
+        </Note>
+
+        <H>اختر المفاتيح بعناية</H>
+        <P>
+          يجب أن يحدد المفتاح قطعة بيانات واحدة بدقة. أنشئ المفاتيح في مكان
+          واحد، كما في كائن <code>keys</code> أعلاه، والتزم ببنية موحدة لها.
+        </P>
+        <List>
+          <li>
+            ابدأ بمساحة أسماء، مثل <code>users:</code>، حتى تتمكن من حذف مجموعة
+            كاملة باستخدام البادئة.
+          </li>
+          <li>
+            أضف كل مدخل يؤثر في النتيجة: المعرّف، والصفحة، والحد، وعوامل
+            التصفية، وترتيب النتائج.
+          </li>
+          <li>
+            أضف إصداراً إلى مساحة الأسماء، مثل <code>users:v2:</code>، عندما
+            تتغير بنية البيانات المخزنة مؤقتاً. عندها لن تتطابق الإدخالات
+            القديمة مع المفاتيح الجديدة، وستنتهي صلاحيتها تلقائياً.
+          </li>
+        </List>
+
+        <H>استخدام Redis عند تشغيل عدة نسخ</H>
+        <P>
+          يشارك مخزن Redis ذاكرة تخزين مؤقت واحدة بين جميع نسخ التطبيق. يستخدم
+          هذا المثال <code>ioredis</code>، الذي يعمل على Bun. يتم تخزين القيم
+          بصيغة JSON.
+        </P>
+        <Code lang="bash">{`bun add ioredis`}</Code>
+        <Code lang="ts">{`// src/cache/redis-cache.store.ts
+import Redis from 'ioredis'
+import { CacheStore } from './cache.store'
+
+export class RedisCacheStore extends CacheStore {
+  private readonly redis = new Redis(process.env.REDIS_URL!)
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const raw = await this.redis.get(key)
+
+    return raw === null ? undefined : (JSON.parse(raw) as T)
+  }
+
+  async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    await this.redis.set(key, JSON.stringify(value), 'EX', ttlSeconds)
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    if (keys.length > 0) await this.redis.del(...keys)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    const stream = this.redis.scanStream({ match: prefix + '*', count: 100 })
+
+    for await (const keys of stream as AsyncIterable<string[]>) {
+      if (keys.length > 0) await this.redis.del(...keys)
+    }
+  }
+
+  async close() {
+    await this.redis.quit()
+  }
+}`}</Code>
+        <Code lang="env">{`REDIS_URL=redis://localhost:6379`}</Code>
+        <P>تغيير المخزن يتم من خلال تعديل سطر واحد في وحدة التخزين المؤقت:</P>
+        <Code lang="ts">{`override providers = [
+  RedisCacheStore,
+  bind(CacheService, RedisCacheStore),
+]`}</Code>
+        <Note title="JSON يغيّر بعض أنواع البيانات" type="warning">
+          يخزّن Redis النصوص، لذلك ستعود قيمة <code>Date</code> على شكل سلسلة
+          ISO، وستختفي قيم <code>undefined</code>. حافظ على بساطة القيم المخزنة
+          مؤقتاً، أو حوّل الحقول عند قراءتها. يعيد مخزن الذاكرة الكائنات كما تم
+          تخزينها، لذلك اختبر باستخدام المخزن الذي تستخدمه في بيئة الإنتاج.
+        </Note>
+        <Note title="استخدم SCAN بدلاً من KEYS" type="info">
+          يستخدم <code>deleteByPrefix</code> الدالة <code>scanStream</code>،
+          التي تتصفح المفاتيح على دفعات صغيرة. أما الأمر <code>KEYS</code> فيحظر
+          Redis أثناء فحص مساحة المفاتيح بالكامل، لذلك ينبغي عدم استخدامه في
+          بيئة الإنتاج.
+        </Note>
+
+        <H>ترويسات التخزين المؤقت في HTTP</H>
+        <P>
+          بالنسبة إلى البيانات العامة التي نادراً ما تتغير، اسمح للمتصفحات
+          وشبكات CDN بتخزين الاستجابة مؤقتاً. عيّن <code>Cache-Control</code>{" "}
+          باستخدام <code>reply.header()</code>
+          قبل استدعاء مساعد الاستجابة.
+        </P>
+        <Code lang="ts">{`app.GET('/api/countries', async (ctx, reply) => {
+  const countries = await countriesService.findAll()
+
+  return reply
+    .header('cache-control', 'public, max-age=3600')
+    .OK({ data: countries })
+})`}</Code>
+        <P>اختر التوجيه الذي يناسب البيانات:</P>
+        <List>
+          <li>
+            <code>public, max-age=3600</code>: يمكن لأي مخزن مؤقت الاحتفاظ بها
+            لمدة ساعة.
+          </li>
+          <li>
+            <code>private, max-age=60</code>: يمكن لمتصفح المستخدم نفسه فقط
+            تخزينها.
+          </li>
+          <li>
+            <code>no-store</code>: لا يُسمح لأي جهة بتخزينها. استخدمه للاستجابات
+            الحساسة.
+          </li>
+        </List>
+        <Code lang="ts">{`return reply
+  .header('cache-control', 'no-store')
+  .OK({ data: profile })`}</Code>
+        <Note title="يجب ألا تكون البيانات الشخصية عامة" type="warning">
+          لا تضع أبداً التوجيه <code>public</code> على استجابة تعتمد على
+          المستخدم الذي سجّل الدخول. فقد يعرض مخزن مؤقت مشترك أو CDN بيانات
+          مستخدم لمستخدم آخر.
+        </Note>
+
+        <H>ETags والطلبات الشرطية</H>
+        <P>
+          إن ETag هي بصمة لمحتوى الاستجابة. يعيد العميل إرسالها ضمن
+          <code> If-None-Match</code>، وعندما لا يكون هناك أي تغيير، تعيد
+          استجابة فارغة بالحالة <code>304 Not Modified</code>، مما يوفر استهلاك
+          النطاق الترددي.
+        </P>
+        <Code lang="ts">{`// src/cache/etag.ts
+import type { Context } from 'lykosjs'
+
+export function jsonWithETag(ctx: Context, data: unknown): Response {
+  const body = JSON.stringify(data)
+
+  const etag =
+    '"' + new Bun.CryptoHasher('sha1').update(body).digest('hex') + '"'
+
+  const headers = {
+    etag,
+    'cache-control': 'private, max-age=0, must-revalidate',
+  }
+
+  if (ctx.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers })
+  }
+
+  return new Response(body, {
+    status: 200,
+    headers: { ...headers, 'content-type': 'application/json; charset=utf-8' },
+  })
+}`}</Code>
+        <Code lang="ts">{`app.GET('/api/settings', async (ctx) => {
+  const settings = await settingsService.read()
+
+  return jsonWithETag(ctx, { data: settings })
+})`}</Code>
+        <P>
+          لا يزال المعالج ينشئ محتوى الاستجابة، لذلك فأنت توفر وقت النقل وليس
+          وقت معالجة الخادم. تقارن هذه المساعدة قيمة ETag واحدة بشكل دقيق. ولا
+          تتعامل مع أدوات التحقق الضعيفة أو قائمة تحتوي على عدة قيم ETag في
+          الترويسة.
+        </P>
+
+        <H>وسيط التخزين المؤقت للاستجابات</H>
+        <P>
+          بالنسبة إلى المسارات العامة المخصصة للقراءة فقط، يمكن للوسيط تخزين
+          الاستجابة كاملةً وإعادة إرسالها دون تشغيل المعالج. يتيح لك مسار تنفيذ
+          الوسائط الخاص بالموجّه إرفاقه بمسار واحد أو بمجموعة من المسارات.
+        </P>
+        <Code lang="ts">{`// src/cache/cache-response.middleware.ts
+import type { ContextMiddleware } from 'lykosjs'
+import type { CacheService } from './cache.service'
+
+interface CachedResponse {
+  status: number
+  contentType: string
+  body: string
+}
+
+export function cacheResponse(
+  cache: CacheService,
+  options: { ttl: number },
+): ContextMiddleware {
+  return async (ctx, reply, next) => {
+    const cacheable =
+      ctx.method === 'GET' &&
+      !ctx.headers.has('authorization') &&
+      !ctx.headers.has('cookie')
+
+    if (!cacheable) return next()
+
+    const key = 'http:' + ctx.path + ctx.url.search
+    const hit = await cache.get<CachedResponse>(key)
+
+    if (hit) {
+      return new Response(hit.body, {
+        status: hit.status,
+        headers: {
+          'content-type': hit.contentType,
+          'x-cache': 'HIT',
+        },
+      })
+    }
+
+    const response = await next()
+
+    if (response.status === 200) {
+      await cache.set<CachedResponse>(
+        key,
+        {
+          status: response.status,
+          contentType:
+            response.headers.get('content-type') ?? 'application/json',
+          body: await response.clone().text(),
+        },
+        options.ttl,
+      )
+    }
+
+    return response
+  }
+}`}</Code>
+        <P>
+          أرفقه في المكان الذي يتم فيه تعريف الموجّه. يستقبل الموجّه{" "}
+          <code>CacheService</code> من خلال مُنشئه، تماماً مثل أي اعتماد آخر.
+        </P>
+        <Code lang="ts">{`this.app.group('/api/countries', (group) => {
+  group.GET('/', this.controller.findAll)
+  group.GET('/:code', this.controller.findOne)
+}, cacheResponse(this.cache, { ttl: 300 }))`}</Code>
+        <Note
+          title="خزّن فقط الاستجابات المتطابقة لجميع المستخدمين"
+          type="warning"
+        >
+          يتجاوز الوسيط الطلبات التي تحمل بيانات اعتماد، لكنه لا يستطيع معرفة
+          العوامل الأخرى التي قد تغيّر استجابتك، مثل ترويسة اللغة. استخدمه مع
+          البيانات العامة فعلياً، وأضف أي مدخل متغير إلى المفتاح.
+        </Note>
+        <Note title="سلاسل الاستعلام تنشئ مفاتيح كثيرة" type="info">
+          يتضمن المفتاح سلسلة الاستعلام، لذلك يمكن للعميل إنشاء عدد لا نهائي من
+          الإدخالات عن طريق تغيير أحد المعاملات. يحمي الحد الأقصى لحجم مخزن
+          الذاكرة من استهلاك الذاكرة، لكن حدّد مدة صلاحية قصيرة وفكّر في توحيد
+          المعاملات أو السماح بالمعاملات المعروفة فقط.
+        </Note>
+
+        <H>استراتيجيات إبطال التخزين المؤقت</H>
+        <P>
+          إبطال التخزين المؤقت هو الجزء الأصعب في هذه العملية. اختر أبسط
+          استراتيجية تحافظ على صحة بياناتك بالمستوى المطلوب.
+        </P>
+        <List>
+          <li>
+            <b>مدة الصلاحية:</b> اترك الإدخالات تنتهي صلاحيتها. استراتيجية بسيطة
+            وآمنة، لكن قد تبقى البيانات قديمة حتى انتهاء مدة الصلاحية.
+          </li>
+          <li>
+            <b>الحذف عند الكتابة:</b> احذف المفاتيح المتأثرة مباشرةً بعد نجاح
+            عملية إنشاء أو تحديث أو حذف، كما تفعل الخدمة أعلاه.
+          </li>
+          <li>
+            <b>الحذف باستخدام البادئة:</b> احذف كل القوائم التي قد تحتوي على
+            السجل الذي تغيّر باستخدام <code>deleteByPrefix()</code>.
+          </li>
+          <li>
+            <b>مساحات الأسماء ذات الإصدارات:</b> زد الإصدار في بادئة المفتاح
+            لجعل جميع الإدخالات القديمة غير قابلة للوصول دفعة واحدة.
+          </li>
+        </List>
+        <P>
+          احذف الإدخالات بعد نجاح عملية الكتابة، وليس قبلها. إذا حذفتها أولاً
+          وفشلت عملية الكتابة، فستزيل إدخالاً صالحاً دون أي داعٍ، كما يمكن
+          لعملية قراءة متزامنة أن تخزّن القيمة القديمة مرة أخرى.
+        </P>
+        <Note
+          title="أضف قدراً بسيطاً من العشوائية إلى مدد الصلاحية الطويلة"
+          type="tip"
+        >
+          إذا تم إنشاء العديد من الإدخالات في الوقت نفسه وبمدة صلاحية متطابقة،
+          فستنتهي صلاحيتها معاً أيضاً، وستتلقى قاعدة البيانات دفعة كبيرة من
+          الاستعلامات. أضف مدة عشوائية صغيرة إلى وقت الصلاحية عند تخزين العديد
+          من الإدخالات المتشابهة مؤقتاً.
+        </Note>
+
+        <H>اختبار التخزين المؤقت</H>
+        <P>
+          تتيح لك <code>setSystemTime()</code> في Bun تغيير الساعة، وبالتالي
+          يمكنك اختبار انتهاء الصلاحية دون الحاجة إلى الانتظار.
+        </P>
+        <Code lang="ts">{`import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime } from 'bun:test'
+import { CacheService } from '../cache.service'
+import { MemoryCacheStore } from '../memory-cache.store'
+
+describe('CacheService', () => {
+  let store: MemoryCacheStore
+  let cache: CacheService
+
+  beforeEach(() => {
+    setSystemTime(new Date('2026-01-01T00:00:00Z'))
+    store = new MemoryCacheStore()
+    cache = new CacheService(store)
+  })
+
+  afterEach(() => {
+    store.dispose()
+    setSystemTime()
+  })
+
+  it('runs the loader once while the entry is fresh', async () => {
+    const loader = mock(async () => 'value')
+
+    await cache.remember('key', 60, loader)
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads after the entry expires', async () => {
+    const loader = mock(async () => 'value')
+
+    await cache.remember('key', 60, loader)
+
+    setSystemTime(new Date('2026-01-01T00:01:01Z'))
+
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(2)
+  })
+
+  it('shares one load between concurrent callers', async () => {
+    const loader = mock(async () => 'value')
+
+    await Promise.all([
+      cache.remember('key', 60, loader),
+      cache.remember('key', 60, loader),
+      cache.remember('key', 60, loader),
+    ])
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('caches null as a real value', async () => {
+    const loader = mock(async () => null)
+
+    await cache.remember('key', 60, loader)
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+})`}</Code>
+
+        <H>الأخطاء الشائعة</H>
+        <Code lang="ts">{`// Incorrect: caching a user-specific response under a shared key
+await cache.remember('profile', 60, () => loadProfile(ctx.user.id))
+
+// Correct: include the user in the key
+await cache.remember('profile:' + ctx.user.id, 60, () => loadProfile(ctx.user.id))
+
+// Incorrect: forgetting to invalidate after a write
+await user.update(input)
+return user
+
+// Correct
+await user.update(input)
+await this.cache.delete(keys.one(id))
+await this.cache.deleteByPrefix(keys.listPrefix)
+
+// Incorrect: caching a model instance
+return this.cache.remember(key, 60, () => this.userSchema.findByPk(id))
+
+// Correct
+return this.cache.remember(key, 60, async () => {
+  const user = await this.userSchema.findByPk(id)
+  return user ? user.toJSON() : null
+})
+
+// Incorrect: no expiry
+await cache.set(key, value, 0)
+
+// Correct: always choose a TTL that matches how fresh the data must be
+await cache.set(key, value, 60)
+
+// Incorrect: using KEYS to find entries in Redis
+await redis.keys('users:*')
+
+// Correct: iterate with SCAN
+redis.scanStream({ match: 'users:*', count: 100 })`}</Code>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>
+            ابدأ بالقياس. خزّن الاستعلامات البطيئة أو المتكررة مؤقتاً، وليس كل
+            شيء.
+          </li>
+          <li>
+            حدّد مدة صلاحية لكل إدخال، واخترها بناءً على مقدار قِدم البيانات
+            الذي يمكنك قبوله.
+          </li>
+          <li>
+            أنشئ المفاتيح في مكان واحد، وأضف إليها كل مدخل يؤثر في النتيجة.
+          </li>
+          <li>خزّن بيانات عادية قابلة للتسلسل.</li>
+          <li>
+            أبطِل التخزين المؤقت بعد نجاح عملية الكتابة، واحذف القوائم المخزنة
+            باستخدام البادئة.
+          </li>
+          <li>استخدم Redis بمجرد تشغيل أكثر من نسخة واحدة من التطبيق.</li>
+          <li>
+            لا تخزّن الأسرار أو الرموز أو البيانات الشخصية في مخزن مؤقت مشترك أو
+            عام.
+          </li>
+          <li>
+            تعامل مع التخزين المؤقت على أنه اختياري. إذا كان فارغاً أو غير متاح،
+            يجب أن يظل التطبيق قادراً على إرجاع البيانات الصحيحة من المصدر.
+          </li>
+        </List>
+
+        <Note
+          title="التخزين المؤقت وسيلة لتحسين الأداء، وليس مخزناً للبيانات"
+          type="tip"
+        >
+          يمكن أن تختفي أي بيانات تضعها في التخزين المؤقت في أي لحظة بسبب انتهاء
+          الصلاحية أو الإزالة أو إعادة التشغيل. احتفظ بالمصدر الأساسي للبيانات
+          في قاعدة البيانات، واكتب الكود بحيث يستمر في العمل بشكل صحيح، وإن كان
+          أبطأ، عند عدم وجود التخزين المؤقت.
+        </Note>
+      </>
     ),
   },
 
@@ -13469,6 +16486,2003 @@ bun run build`}</Code>
     ),
   },
 
+  testing: {
+    title: "الاختبارات",
+    eyebrow: "الإنتاج",
+    description:
+      "اختبر تطبيقات LykosJS باستخدام أداة الاختبار المدمجة في Bun: اختبارات الوحدات، والتحقق من البيانات، والوسائط البرمجية، والمصادقة، وGraphQL، واختبارات HTTP الحقيقية، وقواعد البيانات وWebSockets.",
+    body: (
+      <>
+        <H>مقدمة</H>
+        <P>
+          تساعدك الاختبارات على التأكد من أن تطبيقك لا يزال يعمل بالشكل الصحيح
+          بعد كل تغيير. فهي تكتشف الأخطاء الناتجة عن التعديلات مبكراً، وتوثّق
+          السلوك المتوقع من الكود، وتجعل إعادة هيكلته أكثر أماناً.
+        </P>
+        <P>
+          تُختبر تطبيقات LykosJS باستخدام أداة الاختبار المدمجة في Bun. لست
+          بحاجة إلى Jest أو Vitest، إذ توفر لك <code>bun:test</code> الدوال{" "}
+          <code>describe</code> و<code>test</code> و<code>expect</code>، وخطافات
+          دورة حياة الاختبارات، والمحاكاة، والمراقبة، والمؤقتات الوهمية، وتغطية
+          الاختبارات، وكل ذلك بشكل مدمج مع دعم TypeScript.
+        </P>
+        <P>
+          يتبع هذا الدليل هيكل المشاريع الأولية الرسمية لـ REST وGraphQL، ويوضح
+          كيفية اختبار كل طبقة من طبقات تطبيق LykosJS.
+        </P>
+
+        <div className="docs-feature-grid">
+          <article>
+            <b>01 / اختبارات الوحدات</b>
+            <p>
+              اختبار الخدمات والمحللات وأدوات التحقق والوسائط البرمجية بشكل
+              مستقل، مع استبدال الاعتماديات بمحاكاة.
+            </p>
+          </article>
+          <article>
+            <b>02 / اختبارات التكامل</b>
+            <p>
+              تشغيل خادم LykosJS حقيقي على منفذ محلي، وإرسال الطلبات إليه
+              باستخدام واجهة fetch القياسية.
+            </p>
+          </article>
+          <article>
+            <b>03 / اختبارات البيانات</b>
+            <p>
+              اختبار الاستعلامات والقيود والمعاملات باستخدام قاعدة بيانات اختبار
+              معزولة.
+            </p>
+          </article>
+        </div>
+
+        <H>الإعداد</H>
+        <P>
+          يتعرف Bun تلقائياً على كل ملف ينتهي بالامتدادات <code>.test.ts</code>{" "}
+          أو <code>_test_.ts</code> أو <code>.spec.ts</code> أو{" "}
+          <code>_spec_.ts</code>. لا تحتاج إلى تثبيت أي شيء أو إجراء إعدادات
+          إضافية.
+        </P>
+        <P>
+          تحتفظ المشاريع الأولية المولّدة بمجلد <code>tests/</code> داخل كل ميزة
+          وبجانب ملفاتها. حافظ على هذا التنظيم حتى تبقى الاختبارات قريبة من
+          الكود الذي تتحقق منه.
+        </P>
+        <Code lang="text">{`src/
+├── launch.ts
+├── modules.ts
+└── modules/
+    ├── users/
+    │   ├── tests/
+    │   │   ├── users.controller.test.ts
+    │   │   └── users.service.test.ts
+    │   ├── users.controller.ts
+    │   ├── users.module.ts
+    │   ├── users.route.ts
+    │   └── users.service.ts
+    └── customers/
+        ├── tests/
+        │   └── customers.service.test.ts
+        └── customers.service.ts`}</Code>
+        <Note title="الاختبارات المولّدة" type="info">
+          تنشئ واجهة CLI اختبارات بنيوية أساسية تتحقق من إمكانية إنشاء الصنف
+          واحتوائه على الدوال الخاصة به. اعتبرها نقطة بداية، وليست بديلاً عن
+          كتابة اختبارات تتحقق من السلوك الفعلي.
+        </Note>
+
+        <H>تشغيل الاختبارات</H>
+        <Code lang="bash">{`# Run every test file
+bun test
+
+# Run one file or one folder
+bun test src/modules/users/tests/users.service.test.ts
+bun test src/modules/users
+
+# Run only tests whose name matches a pattern
+bun test --test-name-pattern "should create"
+
+# Re-run on every change
+bun test --watch
+
+# Print a coverage report
+bun test --coverage`}</Code>
+        <P>
+          أضف الأوامر التالية إلى ملف <code>package.json</code> حتى يستخدم
+          الفريق بأكمله الأوامر نفسها:
+        </P>
+        <Code lang="json">{`{
+  "scripts": {
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage"
+  }
+}`}</Code>
+
+        <H>كتابة أول اختبار</H>
+        <P>
+          تستخدم <code>describe</code> لتجميع الاختبارات المرتبطة ببعضها، بينما
+          تحدد <code>test</code> (أو الاسم البديل <code>it</code>) حالة اختبار
+          واحدة، وتتحقق <code>expect</code> من النتيجة.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, test } from 'bun:test'
+import { CustomersService } from '../customers.service'
+
+describe('CustomersService', () => {
+  const service = new CustomersService()
+
+  test('should build the full name', () => {
+    expect(service.getDisplayName('Zen', 'Allaham')).toBe('Zen Allaham')
+  })
+
+  test('should reject an underage customer', () => {
+    expect(service.isAdult(16)).toBe(false)
+  })
+})`}</Code>
+
+        <H>خطافات دورة حياة الاختبارات</H>
+        <P>
+          تتيح لك الخطافات تنفيذ عمليات الإعداد والتنظيف قبل الاختبارات أو
+          بعدها. أنشئ كائنات جديدة داخل <code>beforeEach</code> حتى لا يعتمد أي
+          اختبار على اختبار آخر.
+        </P>
+        <Code lang="typescript">{`import { afterAll, afterEach, beforeAll, beforeEach, describe, test } from 'bun:test'
+
+describe('lifecycle', () => {
+  beforeAll(() => {
+    // Once, before the first test (open a connection, start a server)
+  })
+
+  beforeEach(() => {
+    // Before every test (create a fresh service, reset mocks)
+  })
+
+  afterEach(() => {
+    // After every test (restore spies, clear data)
+  })
+
+  afterAll(() => {
+    // Once, after the last test (close connections, stop the server)
+  })
+
+  test('runs between the hooks', () => {})
+})`}</Code>
+        <Note title="حافظ على استقلالية الاختبارات" type="warning">
+          يجب أن ينجح الاختبار عند تشغيله بمفرده وبأي ترتيب. لا تشارك بيانات
+          قابلة للتغيير بين الاختبارات، واحرص على إعادة ضبط المحاكاة وسجلات
+          قاعدة البيانات باستخدام الخطافات.
+        </Note>
+
+        <H>اختبار الخدمة بشكل مستقل</H>
+        <P>
+          تستقبل الخدمة اعتمادياتها من خلال المُنشئ، لذلك يمكن للاختبار تمرير
+          كائن وهمي بسيط بدلاً من استخدام قاعدة بيانات حقيقية. في المثال التالي،
+          تقرأ الخدمة مستخدماً من خلال نموذج يتم تمريره إليها.
+        </P>
+        <Code lang="typescript">{`// src/modules/users/users.service.ts
+import { NotFoundException } from 'lykosjs'
+
+export interface UserRecord {
+  id: string
+  email: string
+}
+
+export interface UsersStore {
+  findByPk(id: string): Promise<UserRecord | null>
+}
+
+export class UsersService {
+  constructor(private readonly users: UsersStore) {}
+
+  async findOne(id: string) {
+    const user = await this.users.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+}`}</Code>
+        <Code lang="typescript">{`// src/modules/users/tests/users.service.test.ts
+import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { NotFoundException } from 'lykosjs'
+import { UsersService, type UserRecord } from '../users.service'
+
+const user: UserRecord = { id: 'user-1', email: 'zen@example.com' }
+
+describe('UsersService', () => {
+  const findByPk = mock(async (id: string): Promise<UserRecord | null> =>
+    id === user.id ? user : null,
+  )
+
+  let service: UsersService
+
+  beforeEach(() => {
+    findByPk.mockClear()
+    service = new UsersService({ findByPk })
+  })
+
+  test('returns an existing user', async () => {
+    await expect(service.findOne('user-1')).resolves.toEqual(user)
+    expect(findByPk).toHaveBeenCalledWith('user-1')
+  })
+
+  test('throws NotFoundException for a missing user', async () => {
+    await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+  })
+})`}</Code>
+        <Note title="عرّف الاعتمادية وفقاً لما تستخدمه" type="tip">
+          يتيح لك تحديد نوع الاعتمادية باستخدام واجهة صغيرة مثل{" "}
+          <code>UsersStore</code> تمرير كائن عادي إلى الاختبار. عندما يكون النوع
+          الحقيقي عبارة عن صنف كبير، استخدم{" "}
+          <code>{"fake as unknown as RealType"}</code> مرة واحدة فقط، في المكان
+          الذي تنشئ فيه الخدمة. لا تستخدم <code>any</code>.
+        </Note>
+
+        <H>الكود غير المتزامن ومعالجة الأخطاء</H>
+        <P>
+          أعد أو انتظر كل Promise داخل الاختبار. استخدم <code>resolves</code> و
+          <code>rejects</code> للتحقق من نتائج العمليات غير المتزامنة، واستخدم{" "}
+          <code>toBeInstanceOf</code>
+          للتحقق من صنف الاستثناء.
+        </P>
+        <Code lang="typescript">{`test('rejects with a conflict', async () => {
+  await expect(service.create(input)).rejects.toBeInstanceOf(ConflictException)
+})
+
+test('rejects with a message', async () => {
+  await expect(service.findOne('missing')).rejects.toThrow('User not found')
+})`}</Code>
+        <Note
+          title="انتظر دائماً تأكيدات العمليات غير المتزامنة"
+          type="warning"
+        >
+          من دون استخدام <code>await</code>، قد ينتهي الاختبار قبل تنفيذ عملية
+          التحقق، وقد ينجح الاختبار رغم أن الكود لا يعمل بالشكل الصحيح.
+        </Note>
+
+        <H>المحاكاة والمراقبة</H>
+        <P>
+          تنشئ <code>mock()</code> دالة تسجل استدعاءاتها، بينما تقوم{" "}
+          <code>spyOn()</code> بمراقبة دالة موجودة. أعد المراقبات إلى حالتها
+          الأصلية بعد كل اختبار حتى لا تؤثر في الاختبارات الأخرى.
+        </P>
+        <Code lang="typescript">{`import { afterEach, expect, mock, spyOn, test } from 'bun:test'
+
+test('records calls and arguments', async () => {
+  const send = mock(async (to: string) => ({ delivered: true, to }))
+
+  const result = await send('zen@example.com')
+
+  expect(result.delivered).toBe(true)
+  expect(send).toHaveBeenCalledTimes(1)
+  expect(send).toHaveBeenCalledWith('zen@example.com')
+})
+
+test('silences expected console errors', () => {
+  const spy = spyOn(console, 'error').mockImplementation(() => {})
+
+  console.error('expected failure')
+
+  expect(spy).toHaveBeenCalled()
+  spy.mockRestore()
+})`}</Code>
+        <ul className="docs-list">
+          <li>
+            <code>mockClear()</code> — يعيد ضبط سجل الاستدعاءات.
+          </li>
+          <li>
+            <code>mockReset()</code> — يعيد ضبط الاستدعاءات والتنفيذ الداخلي
+            للدالة.
+          </li>
+          <li>
+            <code>mockResolvedValue(value)</code> /{" "}
+            <code>mockRejectedValue(error)</code> — يحددان نتيجة المحاكاة غير
+            المتزامنة.
+          </li>
+          <li>
+            <code>mockRestore()</code> — يعيد الدالة الأصلية بعد استخدام{" "}
+            <code>spyOn()</code>.
+          </li>
+        </ul>
+        <Note title="حاكِ حدود النظام" type="info">
+          استبدل قواعد البيانات ومزودي البريد الإلكتروني وواجهات API الخارجية
+          بالمحاكاة. لا تحاكِ السلوك الذي يفترض أن يتحقق منه الاختبار نفسه.
+        </Note>
+
+        <H>التحكم بالوقت</H>
+        <P>
+          الاختبارات التي تعتمد على الوقت، مثل انتهاء الصلاحية وTTL ومدة صلاحية
+          الرموز، يجب ألا تنتظر مرور الوقت الحقيقي. تتيح لك{" "}
+          <code>setSystemTime()</code> تغيير ساعة النظام فوراً.
+        </P>
+        <Code lang="typescript">{`import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test'
+
+beforeEach(() => {
+  setSystemTime(new Date('2026-01-01T00:00:00Z'))
+})
+
+afterEach(() => {
+  setSystemTime() // back to the real clock
+})
+
+test('an entry expires after its TTL', async () => {
+  await cache.set('key', 'value', 60)
+
+  setSystemTime(new Date('2026-01-01T00:01:01Z'))
+
+  expect(await cache.get('key')).toBeUndefined()
+})`}</Code>
+
+        <H>اختبار التحقق من البيانات</H>
+        <P>
+          تمثل عملية التحقق من البيانات الحد الفاصل بين المدخلات غير الموثوقة
+          ومنطق التطبيق. اختبر البيانات الصحيحة، وكل حقل مطلوب، وكل قاعدة يمكن
+          أن تفشل. استخدم دائماً <code>result.valid</code>
+          لتحديد صلاحية النتيجة قبل قراءة <code>result.data</code>.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, test } from 'bun:test'
+import { defineSchema, Validator } from 'lykosjs'
+
+const CreateCustomerRule = defineSchema({
+  name: Validator.string(2, 100).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  age: Validator.number(18, 120).optional(),
+})
+
+describe('CreateCustomerRule', () => {
+  test('accepts valid data and normalizes it', () => {
+    const result = Validator.validate(
+      { name: 'Zen', email: '  ZEN@Example.com ', age: 25 },
+      CreateCustomerRule,
+    )
+
+    expect(result.valid).toBe(true)
+
+    if (result.valid) {
+      expect(result.data.email).toBe('zen@example.com')
+    }
+  })
+
+  test('reports every failing field', () => {
+    const result = Validator.validate(
+      { name: 'Z', email: 'not-an-email' },
+      CreateCustomerRule,
+    )
+
+    expect(result.valid).toBe(false)
+
+    if (!result.valid) {
+      expect(Object.keys(result.errors)).toEqual(['name', 'email'])
+      expect(result.errors.email).toContain('email must be a valid email')
+    }
+  })
+
+  test('rejects a missing required field', () => {
+    const result = Validator.validate({ email: 'zen@example.com' }, CreateCustomerRule)
+
+    expect(result.valid).toBe(false)
+
+    if (!result.valid) {
+      expect(result.errors.name).toContain('name is required')
+    }
+  })
+})`}</Code>
+        <Note title="الحدود التي يجب اختبارها" type="info">
+          تحقق من الحد الأدنى والأقصى لكل قيمة، والسلاسل النصية الفارغة، وحالة{" "}
+          <code>null</code> للحقول التي تسمح بالقيم الفارغة، ومسارات الكائنات
+          المتداخلة مثل <code>address.city</code>.
+        </Note>
+
+        <H>اختبار الوسائط البرمجية</H>
+        <P>
+          الوسيط البرمجي عبارة عن دالة عادية بالشكل{" "}
+          <code>(ctx, reply, next)</code>، لذلك يمكنك استدعاؤه مباشرة باستخدام
+          سياق مبسط ودالة <code>next</code> وهمية. أنشئ الكائنات الوهمية مرة
+          واحدة داخل أداة مساعدة صغيرة.
+        </P>
+        <Code lang="typescript">{`// src/testing/fakes.ts
+import type { Context, Reply } from 'lykosjs'
+
+export function fakeContext(partial: Partial<Context> = {}): Context {
+  return { method: 'GET', path: '/', ...partial } as unknown as Context
+}
+
+export function fakeReply(): Reply {
+  return {} as unknown as Reply
+}`}</Code>
+        <Code lang="typescript">{`import { describe, expect, mock, test } from 'bun:test'
+import type { ContextMiddleware } from 'lykosjs'
+import { fakeContext, fakeReply } from '../../testing/fakes'
+
+const maintenance: ContextMiddleware = async (ctx, reply, next) => {
+  if (process.env.MAINTENANCE === 'true') {
+    return new Response('Service unavailable', { status: 503 })
+  }
+
+  return next()
+}
+
+describe('maintenance middleware', () => {
+  test('continues the pipeline when maintenance is off', async () => {
+    process.env.MAINTENANCE = 'false'
+
+    const next = mock(async () => new Response('ok'))
+    const response = await maintenance(fakeContext(), fakeReply(), next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(response.status).toBe(200)
+  })
+
+  test('short-circuits when maintenance is on', async () => {
+    process.env.MAINTENANCE = 'true'
+
+    const next = mock(async () => new Response('ok'))
+    const response = await maintenance(fakeContext(), fakeReply(), next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(response.status).toBe(503)
+
+    process.env.MAINTENANCE = 'false'
+  })
+})`}</Code>
+        <P>
+          اختبر ثلاثة مسارات لكل وسيط برمجي: السماح للطلب بالاستمرار، وإيقاف
+          الطلب، والتعامل بشكل صحيح عندما ترمي <code>next()</code> خطأً. اختبر
+          أيضاً ترتيب عدة وسائط برمجية من خلال طلب حقيقي، لأن ترتيب تنفيذها يؤثر
+          في النتيجة.
+        </P>
+
+        <H>اختبارات التكامل باستخدام خادم حقيقي</H>
+        <P>
+          يبدأ اختبار التكامل التطبيق على منفذ محلي ويرسل إليه الطلبات باستخدام{" "}
+          <code>fetch</code>. يتيح لك ذلك التحقق من التوجيه والوسائط البرمجية
+          وتحليل أجسام الطلبات والاستجابات معاً. تعيد <code>app.listen()</code>{" "}
+          خادم Bun، لذلك يمكنك إيقافه عند انتهاء مجموعة الاختبارات.
+        </P>
+        <Code lang="typescript">{`// src/testing/test-server.ts
+import { Lykos } from 'lykosjs'
+
+export function startTestServer(configure: (app: Lykos) => void, port: number) {
+  const app = new Lykos()
+
+  configure(app)
+
+  const server = app.listen(port)
+
+  return {
+    baseUrl: 'http://localhost:' + port,
+    stop: () => server.stop(true),
+  }
+}`}</Code>
+        <Code lang="typescript">{`import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { startTestServer } from '../../testing/test-server'
+
+interface CustomersBody {
+  success: boolean
+  data: { id: number; name: string }[]
+}
+
+describe('GET /customers', () => {
+  const server = startTestServer((app) => {
+    app.GET('/customers', async (ctx, reply) =>
+      reply.json({ success: true, data: [{ id: 1, name: 'Zen' }] }),
+    )
+  }, 4101)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  test('returns the customers', async () => {
+    const response = await fetch(server.baseUrl + '/customers')
+    const body = (await response.json()) as CustomersBody
+
+    expect(response.status).toBe(200)
+    expect(body.data).toHaveLength(1)
+    expect(body.data[0]?.name).toBe('Zen')
+  })
+})`}</Code>
+        <Note title="منفذ مستقل لكل ملف اختبار" type="warning">
+          يمكن لـ Bun تشغيل ملفات الاختبار ضمن العملية نفسها. خصص منفذاً مختلفاً
+          لكل ملف يبدأ خادماً، واحرص دائماً على إيقاف الخادم داخل{" "}
+          <code>afterAll</code>، وإلا فقد يفشل التشغيل التالي بسبب استخدام
+          المنفذ مسبقاً.
+        </Note>
+
+        <H>اختبار أجسام الطلبات وطرق HTTP</H>
+        <P>
+          أرسل نوع المحتوى الصحيح <code>Content-Type</code>، وتحقق من استجابات
+          النجاح والفشل معاً. يتحقق المعالج في المثال التالي من جسم الطلب ويعيد
+          الحالة <code>422</code> عندما تكون البيانات غير صالحة.
+        </P>
+        <Code lang="typescript">{`import { afterAll, describe, expect, test } from 'bun:test'
+import { defineSchema, Validator } from 'lykosjs'
+import { startTestServer } from '../../testing/test-server'
+
+const CreateCustomerRule = defineSchema({
+  name: Validator.string(2, 100).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+})
+
+describe('POST /customers', () => {
+  const server = startTestServer((app) => {
+    app.POST('/customers', async (ctx, reply) => {
+      const body = await ctx.json<Record<string, unknown>>()
+      const result = Validator.validate(body, CreateCustomerRule)
+
+      if (!result.valid) {
+        return reply.UnprocessableContent({ errors: result.errors })
+      }
+
+      return reply.Created({ data: result.data })
+    })
+  }, 4102)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  const post = (payload: unknown) =>
+    fetch(server.baseUrl + '/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+  test('creates a customer', async () => {
+    const response = await post({ name: 'Zen', email: 'zen@example.com' })
+
+    expect(response.status).toBe(201)
+  })
+
+  test('rejects invalid data with 422', async () => {
+    const response = await post({ name: '', email: 'invalid' })
+
+    expect(response.status).toBe(422)
+  })
+
+  test('rejects malformed JSON with 400', async () => {
+    const response = await fetch(server.baseUrl + '/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{ not json',
+    })
+
+    expect(response.status).toBe(400)
+  })
+})`}</Code>
+        <P>
+          اتبع النهج نفسه مع كل طريقة HTTP تستخدمها: يجب أن تعيد الموارد غير
+          الموجودة الحالة <code>404</code>، والطريقة غير المدعومة الحالة{" "}
+          <code>405</code>، وجسم الطلب الذي يتجاوز الحجم المسموح الحالة{" "}
+          <code>413</code>.
+        </P>
+
+        <H>اختبار المصادقة</H>
+        <P>
+          يجب أن ترفض المسارات المحمية الطلبات التي لا تحتوي على بيانات اعتماد
+          صالحة، وأن تقبل الطلبات التي تحتوي عليها. أنشئ{" "}
+          <code>AuthMiddleware</code> باستخدام أداة تحقق وهمية حتى لا تحتاج إلى
+          رموز حقيقية أثناء الاختبار.
+        </P>
+        <Code lang="typescript">{`import { afterAll, describe, expect, test } from 'bun:test'
+import { AuthMiddleware } from 'lykosjs'
+import { startTestServer } from '../../testing/test-server'
+
+const auth = new AuthMiddleware(
+  async (token) => (token === 'valid-token' ? { id: 'user-1' } : null),
+  { mode: 'bearer' },
+)
+
+describe('protected route', () => {
+  const server = startTestServer((app) => {
+    app.GET(
+      '/profile',
+      async (ctx, reply) => reply.OK({ id: ctx.user?.id }),
+      auth.middleware,
+    )
+  }, 4103)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  const get = (headers: Record<string, string> = {}) =>
+    fetch(server.baseUrl + '/profile', { headers })
+
+  test('rejects a request without a token', async () => {
+    expect((await get()).status).toBe(401)
+  })
+
+  test('rejects a malformed Authorization header', async () => {
+    expect((await get({ authorization: 'Basic abc' })).status).toBe(401)
+  })
+
+  test('rejects an invalid token', async () => {
+    expect((await get({ authorization: 'Bearer wrong' })).status).toBe(401)
+  })
+
+  test('accepts a valid token and exposes the user', async () => {
+    const response = await get({ authorization: 'Bearer valid-token' })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ id: 'user-1' })
+  })
+})`}</Code>
+        <Note title="استخدم بيانات اعتماد مخصصة للاختبارات" type="warning">
+          لا تضع رموزاً أو أسراراً أو مستخدمين حقيقيين من بيئة الإنتاج داخل
+          الاختبارات. استخدم قيماً وهمية ثابتة، واختبر أيضاً الرموز منتهية
+          الصلاحية والمستخدمين الذين لا يمتلكون الدور المطلوب.
+        </Note>
+
+        <H>اختبار معالجة الأخطاء</H>
+        <P>
+          ترمي الخدمات استثناءات HTTP، لذلك تحقق من صنف الاستثناء في اختبار
+          الوحدة. أما حالة HTTP فيجب اختبارها من خلال الاستجابة الفعلية للتطبيق
+          قيد التشغيل.
+        </P>
+        <Code lang="typescript">{`import { expect, test } from 'bun:test'
+import { ConflictException } from 'lykosjs'
+
+test('exposes the status code and code of the exception', () => {
+  const error = new ConflictException({ message: 'Email already exists', field: 'email' })
+
+  expect(error.statusCode).toBe(409)
+  expect(error.code).toBe('CONFLICT')
+  expect(error.toJSON()).toMatchObject({ message: 'Email already exists', field: 'email' })
+})
+
+test('does not leak details of a 5xx exception', () => {
+  const error = new InternalServerErrorException({ message: 'db password is hunter2' })
+
+  expect(error.toJSON().message).toBe('Internal Server Error')
+})`}</Code>
+        <Note title="تحقق من سلوك معالج الأخطاء الفعلي" type="warning">
+          يتعرف <code>ErrorHandler</code> المدمج على <code>HttpError</code>.
+          اكتب اختبار HTTP للحالة التي تتوقعها من استثناء{" "}
+          <code>HttpException</code> حتى تكتشف فوراً إذا تم تحويله إلى{" "}
+          <code>500</code> بدلاً من الحالة الصحيحة.
+        </Note>
+
+        <H>اختبار GraphQL Resolvers</H>
+        <P>
+          الـ Resolvers عبارة عن أصناف عادية، لذلك يمكنك اختبارها دون تشغيل خادم
+          GraphQL. قم بمحاكاة الخدمة، واستدعِ دالة Resolver باستخدام كائن
+          الوسائط الخاص بها، ثم تحقق من تمرير الاستدعاء إلى الخدمة. توضع هذه
+          الاختبارات داخل <code>tests/users.resolver.test.ts</code>.
+        </P>
+        <Code lang="typescript">{`import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { UsersResolver } from '../users.resolver'
+import type { UsersService } from '../users.service'
+
+const user = { id: 'user-1', name: 'Zen', email: 'zen@example.com' }
+
+describe('UsersResolver', () => {
+  const usersService = {
+    findAll: mock(async () => [user]),
+    findOne: mock(async (id: string) => (id === user.id ? user : undefined)),
+    create: mock(async () => user),
+  }
+
+  let resolver: UsersResolver
+
+  beforeEach(() => {
+    usersService.findAll.mockClear()
+    usersService.findOne.mockClear()
+    usersService.create.mockClear()
+
+    resolver = new UsersResolver(usersService as unknown as UsersService)
+  })
+
+  test('users returns the list from the service', async () => {
+    await expect(resolver.users()).resolves.toEqual([user])
+    expect(usersService.findAll).toHaveBeenCalledTimes(1)
+  })
+
+  test('user passes the id to the service', async () => {
+    await resolver.user({ id: 'user-1' })
+
+    expect(usersService.findOne).toHaveBeenCalledWith('user-1')
+  })
+
+  test('createUser passes the input to the service', async () => {
+    const input = { name: 'Zen', email: 'zen@example.com', password: 'password123' }
+
+    await resolver.createUser({ input })
+
+    expect(usersService.create).toHaveBeenCalledWith(input)
+  })
+
+  test('propagates service errors', async () => {
+    usersService.findAll.mockRejectedValueOnce(new Error('database down'))
+
+    await expect(resolver.users()).rejects.toThrow('database down')
+  })
+})`}</Code>
+        <P>
+          من السهل أيضاً اختبار معالج طلبات GraphQL بشكل مستقل: مرر إليه
+          Executor وهمياً وتحقق من كيفية تعامله مع الاستعلام الفارغ.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, mock, test } from 'bun:test'
+import { GraphQLHandler } from '../../../graphql/graphql.handler'
+import type { GraphQLExecutor } from '../../../graphql/graphql.executor'
+
+describe('GraphQLHandler', () => {
+  const execute = mock(async () => ({ data: { users: [] } }))
+  const handler = new GraphQLHandler({ execute } as unknown as GraphQLExecutor)
+
+  test('rejects an empty query without calling the executor', async () => {
+    const result = await handler.handle({ query: '   ' })
+
+    expect(result).toEqual({ errors: [{ message: 'GraphQL query is required' }] })
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  test('forwards the query and variables', async () => {
+    await handler.handle({ query: 'query { users { id } }', variables: { page: 1 } })
+
+    expect(execute).toHaveBeenCalledWith('query { users { id } }', { page: 1 })
+  })
+})`}</Code>
+        <Note title="حافظ على تطابق أسماء Resolver والخدمات" type="info">
+          تتبع الأمثلة بنية المشروع الأولي المولّد: توفر الخدمة الدوال{" "}
+          <code>findAll</code> و<code>findOne</code> و<code>create</code>،
+          <code>update</code> و<code>delete</code>. عدّل الأسماء إذا كانت خدمتك
+          تستخدم أسماء مختلفة.
+        </Note>
+
+        <H>ما الذي يجب التحقق منه في اختبارات Resolver؟</H>
+        <List>
+          <li>
+            <b>الوسائط:</b> يتحقق الاختبار من أن Resolver يمرر الوسائط إلى دالة
+            الخدمة الصحيحة.
+          </li>
+          <li>
+            <b>القيمة المعادة:</b> يتم إرجاع نتيجة الخدمة دون تغيير.
+          </li>
+          <li>
+            <b>الأخطاء:</b> يؤدي فشل الخدمة إلى رفض استدعاء Resolver.
+          </li>
+          <li>
+            <b>حدود النظام:</b> اختبر نقطة النهاية كاملة بشكل منفصل من خلال
+            اختبار تكامل يستهدف <code>POST /graphql</code>.
+          </li>
+        </List>
+
+        <H>اختبار عمليات قاعدة البيانات</H>
+        <P>
+          لا تستطيع المحاكاة إخبارك ما إذا كان الاستعلام صالحاً أم لا، لذلك
+          اختبر طبقة البيانات باستخدام قاعدة بيانات حقيقية ومعزولة: قاعدة بيانات
+          مخصصة للاختبار، أو خادم MongoDB داخل الذاكرة، أو SQLite.
+        </P>
+        <Code lang="typescript">{`import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { database, pool } from '../../../config/db/drizzle'
+import { UserSchema } from '../schemas/user.schema'
+
+describe('users table', () => {
+  beforeAll(async () => {
+    // Run migrations against the TEST database here
+  })
+
+  beforeEach(async () => {
+    await database.delete(UserSchema) // start every test from an empty table
+  })
+
+  afterAll(async () => {
+    await pool.end()
+  })
+
+  test('enforces a unique email', async () => {
+    const row = { firstName: 'Zen', lastName: 'Allaham', username: 'zen', email: 'zen@example.com', password: 'hash' }
+
+    await database.insert(UserSchema).values(row)
+
+    await expect(
+      database.insert(UserSchema).values({ ...row, username: 'zen-2' }),
+    ).rejects.toThrow()
+  })
+})`}</Code>
+        <ul className="docs-list">
+          <li>تحقق من عمليات الإنشاء والقراءة والتحديث والحذف.</li>
+          <li>تحقق من القيود والعمليات غير الصالحة.</li>
+          <li>تحقق من أن المعاملة الفاشلة تتراجع عن جميع التغييرات.</li>
+          <li>
+            نظّف البيانات قبل كل اختبار، وليس بعد انتهاء مجموعة الاختبارات فقط.
+          </li>
+        </ul>
+        <Note title="لا تختبر باستخدام قاعدة بيانات الإنتاج" type="warning">
+          وجّه الاختبارات إلى قاعدة بيانات مخصصة باستخدام متغير بيئة منفصل،
+          واجعل تنفيذ عمليات التنظيف المدمرة مستحيلاً في أي بيئة أخرى.
+        </Note>
+
+        <H>اختبار WebSockets</H>
+        <P>
+          شغّل الخادم باستخدام Socket.IO، ثم اتصل به باستخدام عميل حقيقي، وانتظر
+          الحدث من خلال Promise. احرص دائماً على قطع اتصال العميل وإيقاف الخادم
+          عند الانتهاء.
+        </P>
+        <Code lang="bash">{`bun add -d socket.io-client`}</Code>
+        <Code lang="typescript">{`import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { io as connect, type Socket } from 'socket.io-client'
+import { Lykos } from 'lykosjs'
+
+describe('socket events', () => {
+  const app = new Lykos()
+  const server = (() => {
+    const socketServer = app.socketIO()
+
+    socketServer.on('connection', (socket) => {
+      socket.emit('ready', { ok: true })
+    })
+
+    return app.listen(4104)
+  })()
+
+  let client: Socket
+
+  beforeAll(() => {
+    client = connect('http://localhost:4104', { transports: ['websocket'] })
+  })
+
+  afterAll(() => {
+    client.disconnect()
+    server.stop(true)
+  })
+
+  test('receives the ready event after connecting', async () => {
+    const payload = await new Promise<{ ok: boolean }>((resolve) => {
+      client.on('ready', resolve)
+    })
+
+    expect(payload.ok).toBe(true)
+  })
+})`}</Code>
+        <P>
+          اختبر أيضاً رفض الاتصالات عند اشتراط المصادقة، وإرسال الرسائل إلى
+          الغرفة الصحيحة، وتنظيف الاتصالات بعد انقطاع العميل.
+        </P>
+
+        <H>تغطية الاختبارات</H>
+        <P>يعرض لك Bun أجزاء الكود التي تم تنفيذها بواسطة اختباراتك:</P>
+        <Code lang="bash">{`bun test --coverage`}</Code>
+        <P>
+          استخدم التقرير للعثور على أجزاء الكود التي لم تصل إليها الاختبارات،
+          خصوصاً فروع معالجة الأخطاء. ارتفاع نسبة التغطية لا يثبت صحة التطبيق،
+          لذلك اكتب اختبارات للسلوك والحالات الطرفية بدلاً من التركيز على
+          النسبة.
+        </P>
+
+        <H>التكامل المستمر (CI)</H>
+        <P>
+          شغّل مجموعة الاختبارات مع كل عملية Push وPull Request حتى تكتشف
+          الأخطاء الناتجة عن التعديلات قبل دمجها.
+        </P>
+        <Code lang="yaml">{`name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test --coverage`}</Code>
+
+        <H>استكشاف الأخطاء وإصلاحها</H>
+        <ul className="docs-list">
+          <li>
+            <b>المنفذ مستخدم مسبقاً:</b> لم يتم إيقاف خادم من اختبار سابق، أو أن
+            ملفين يستخدمان المنفذ نفسه. أوقف الخوادم داخل <code>afterAll</code>{" "}
+            وخصص منفذاً مختلفاً لكل ملف.
+          </li>
+          <li>
+            <b>الاختبار ينجح رغم أنه يفترض أن يفشل:</b> لم يتم انتظار نتيجة
+            عملية غير متزامنة باستخدام <code>await</code>.
+          </li>
+          <li>
+            <b>العملية لا تنتهي:</b> يوجد اتصال مفتوح بقاعدة البيانات، أو مؤقت،
+            أو اتصال Socket. أغلقه داخل <code>afterAll</code>، أو استخدم{" "}
+            <code>unref()</code> مع المؤقتات.
+          </li>
+          <li>
+            <b>المحاكاة تحتفظ باستدعاءات قديمة:</b> استدعِ{" "}
+            <code>mockClear()</code> داخل <code>beforeEach</code>.
+          </li>
+          <li>
+            <b>المعالج يعيد 500 أثناء الاختبار:</b> لم يُرجع المعالج كائن{" "}
+            <code>Response</code>. أعد نتيجة دالة الرد المستخدمة.
+          </li>
+        </ul>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>اختبر السلوك والنتائج، وليس تفاصيل التنفيذ الداخلية.</li>
+          <li>استخدم أسماء اختبارات تصف السلوك المتوقع بوضوح.</li>
+          <li>
+            أنشئ كائنات جديدة داخل beforeEach للحفاظ على استقلالية الاختبارات.
+          </li>
+          <li>
+            اختبر حالات الفشل بنفس أهمية حالات النجاح: المدخلات غير الصالحة،
+            والموارد غير الموجودة، والمستخدمون غير المصرح لهم، والأخطاء غير
+            المتوقعة.
+          </li>
+          <li>
+            حاكِ الاعتماديات الخارجية، واستخدم قواعد بيانات حقيقية لاختبارات
+            البيانات.
+          </li>
+          <li>
+            أغلق الخوادم والاتصالات والمؤقتات بعد انتهاء مجموعة الاختبارات.
+          </li>
+          <li>
+            لا تستخدم بيانات الإنتاج أو بيانات الاعتماد أو قواعد بيانات الإنتاج.
+          </li>
+          <li>شغّل الاختبارات ضمن CI مع كل Pull Request.</li>
+        </List>
+
+        <Note title="ابدأ بما هو أكثر أهمية" type="tip">
+          ابدأ بمنطق الأعمال داخل الخدمات، وقواعد التحقق من البيانات، والمصادقة.
+          ثم أضف اختبارات التكامل لنقاط النهاية الأساسية. مجموعة اختبارات صغيرة
+          وموثوقة أفضل من مجموعة كبيرة لا يثق بها أحد.
+        </Note>
+      </>
+    ),
+  },
+
+  devtools: {
+    title: "نظرة عامة",
+    eyebrow: "DEVELOPER TOOLS",
+    description:
+      "اكتشف الأدوات وعمليات الأتمتة التي تدعم تطوير LykosJS، وتحافظ على جودة المشروع، وتسهّل المساهمة فيه.",
+    body: (
+      <>
+        <H>أدوات تدعم دورة التطوير</H>
+        <P>
+          لا تقتصر تجربة تطوير LykosJS على كتابة الكود فقط، بل تشمل مجموعة من
+          الأدوات والعمليات التي تساعد على تنظيم العمل، والتحقق من جودة
+          التغييرات، وتسهيل التعاون والمساهمة في المشروع.
+        </P>
+
+        <P>
+          يوفّر المشروع بنية مهيأة لدعم أدوات التطوير والأتمتة، بما في ذلك
+          تكاملات GitHub التي تساعد على إدارة عمليات التطوير والتحقق من
+          التغييرات بشكل أكثر اتساقاً.
+        </P>
+
+        <H>ماذا يغطي هذا القسم؟</H>
+        <div className="docs-feature-grid">
+          <div>
+            <b>Development Workflow</b>
+            <p>تنظيم سير العمل والأدوات المساعدة أثناء تطوير المشروع.</p>
+          </div>
+          <div>
+            <b>Automation</b>
+            <p>
+              الاستفادة من الأتمتة لتقليل المهام اليدوية وتحسين موثوقية عمليات
+              التطوير.
+            </p>
+          </div>
+          <div>
+            <b>Code Quality</b>
+            <p>دعم جودة الكود والتحقق من التغييرات قبل دمجها.</p>
+          </div>
+          <div>
+            <b>CI/CD Integration</b>
+            <p>
+              التعرف على تكامل GitHub Actions وعمليات التكامل والنشر المستمر.
+            </p>
+          </div>
+        </div>
+
+        <H>استكشف الأدوات</H>
+        <P>
+          ابدأ بصفحة GitHub Actions & CI/CD للتعرف على إعدادات الأتمتة وسير
+          العمل المرتبط بتطوير LykosJS.
+        </P>
+
+        <Note title="مصمم لتطوير أكثر موثوقية">
+          الهدف من هذه الأدوات هو جعل المساهمة في LykosJS أكثر تنظيماً، والحفاظ
+          على جودة المشروع مع تطوره.
+        </Note>
+      </>
+    ),
+  },
+
+  "github-actions": {
+    title: "GitHub Actions وCI/CD",
+    eyebrow: "أدوات التطوير",
+    description:
+      "أتمتة الاختبارات وعمليات البناء باستخدام GitHub Actions. تعرّف على كيفية استخدام LykosJS للتكامل المستمر، وتخصيص سير العمل، وتجهيز مشروعك للنشر التلقائي.",
+    body: (
+      <>
+        <H>مقدمة</H>
+        <P>
+          GitHub Actions هي منصة للأتمتة تتيح لك تشغيل مهام سير العمل مباشرةً من
+          مستودع GitHub الخاص بك. تساعدك على أتمتة مهام التطوير مثل تشغيل
+          الاختبارات، وبناء التطبيقات، والتحقق من جودة الكود، ونشر المشاريع.
+        </P>
+        <P>
+          يتضمن LykosJS سير عمل مُعداً مسبقاً باستخدام GitHub Actions في المسار
+          <Code>{".github/workflows/ci.yml"}</Code>. يوفر هذا الملف نقطة انطلاق
+          لإعداد التكامل المستمر (CI)، حيث يشغّل الاختبارات ويبني المشروع
+          تلقائياً عند دفع تغييرات إلى الفرع الرئيسي أو عند إنشاء طلب سحب
+          يستهدفه.
+        </P>
+
+        <Note title="الفرق بين التكامل المستمر والنشر المستمر">
+          يتحقق CI تلقائياً من تغييرات الكود من خلال الاختبارات وعمليات البناء.
+          أما CD فيوسّع هذه العملية من خلال تسليم التغييرات التي اجتازت الفحوصات
+          أو نشرها تلقائياً. يوفر سير العمل الافتراضي في LykosJS التكامل المستمر
+          حالياً، ويمكن إضافة النشر بشكل منفصل.
+        </Note>
+
+        <H>كيف يعمل سير العمل في LykosJS؟</H>
+        <P>
+          يتم تعريف سير العمل الافتراضي في الملف
+          <Code>{".github/workflows/ci.yml"}</Code>. يتعرف GitHub على هذا الملف
+          وينفّذ التعليمات الموجودة فيه عند وقوع أحد الأحداث المحددة لتشغيله.
+        </P>
+
+        <Code>{`# .github/workflows/ci.yml
+
+# GitHub Actions workflow for running tests and building the project on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build project
+        run: bun run build`}</Code>
+
+        <H>شرح مكونات سير العمل</H>
+        <P>
+          دعنا نتعرف على كل جزء من سير العمل وكيف يساهم في عملية التكامل
+          المستمر.
+        </P>
+
+        <H>1. اسم سير العمل</H>
+        <Code>{`name: CI`}</Code>
+        <P>
+          يحدد اسم سير العمل الذي سيظهر في واجهة GitHub Actions. في هذا المثال،
+          يحمل سير العمل اسم <Code>CI</Code>.
+        </P>
+
+        <H>2. أحداث تشغيل سير العمل</H>
+        <Code>{`on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]`}</Code>
+        <P>
+          تحدد الخاصية <Code>on</Code> الأحداث التي يجب أن تؤدي إلى تشغيل سير
+          العمل في GitHub.
+        </P>
+        <List>
+          <li>
+            <b>push:</b> يشغّل سير العمل عند دفع تغييرات أو عمليات Commit إلى
+            الفرع <Code>main</Code>.
+          </li>
+          <li>
+            <b>pull_request:</b> يشغّل سير العمل عند إنشاء طلب سحب يستهدف الفرع{" "}
+            <Code>main</Code>.
+          </li>
+        </List>
+        <Note title="معلومة مهمة">
+          الفرع المحدد ضمن <Code>pull_request</Code> هو الفرع المستهدف بطلب
+          السحب، وليس بالضرورة الفرع الذي أُنشئت عليه التغييرات.
+        </Note>
+
+        <H>3. المهام وبيئة التشغيل</H>
+        <Code>{`jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest`}</Code>
+        <P>
+          يحتوي سير العمل على مهمة واحدة أو أكثر. يعرّف سير العمل الافتراضي في
+          LykosJS مهمة باسم <Code>test</Code>، ويظهر اسمها في واجهة GitHub على
+          شكل <Code>Test & Build</Code>.
+        </P>
+        <P>
+          تخبر الخاصية <Code>runs-on: ubuntu-latest</Code> منصة GitHub بتنفيذ
+          المهمة على بيئة تشغيل مستضافة من GitHub تستخدم أحدث صورة متاحة من
+          Ubuntu. تعمل كل مهمة ضمن بيئة تشغيل مستقلة.
+        </P>
+
+        <H>4. خطوات سير العمل</H>
+        <P>
+          تُنفّذ الخطوات بالتتابع داخل المهمة الواحدة. إذا فشلت إحدى الخطوات
+          المطلوبة، فعادةً ما يتم تخطي الخطوات التالية لها.
+        </P>
+
+        <H>استنساخ المستودع</H>
+        <Code>{`- name: Checkout repository
+  uses: actions/checkout@v4`}</Code>
+        <P>
+          تجلب هذه الخطوة نسخة من المستودع إلى مساحة العمل الخاصة ببيئة التشغيل،
+          مما يجعل ملفات المشروع المصدرية متاحة للخطوات التالية.
+        </P>
+
+        <H>إعداد Bun</H>
+        <Code>{`- name: Setup Bun
+  uses: oven-sh/setup-bun@v2`}</Code>
+        <P>
+          تقوم هذه الخطوة بتثبيت Bun وإعداده داخل بيئة التشغيل، حتى تتمكن بقية
+          الخطوات من تنفيذ أوامر Bun.
+        </P>
+
+        <H>تثبيت الاعتماديات</H>
+        <Code>{`- name: Install dependencies
+  run: bun install --frozen-lockfile`}</Code>
+        <P>
+          تثبّت هذه الخطوة اعتماديات المشروع باستخدام Bun. يمنع الخيار{" "}
+          <Code>--frozen-lockfile</Code> تعديل ملف القفل أثناء التثبيت، ويساعد
+          على ضمان استخدام إصدارات الاعتماديات المسجلة في ملف القفل داخل بيئة
+          CI.
+        </P>
+
+        <H>تشغيل الاختبارات</H>
+        <Code>{`- name: Run tests
+  run: bun test`}</Code>
+        <P>
+          تنفّذ هذه الخطوة مجموعة اختبارات المشروع باستخدام مشغّل الاختبارات
+          المدمج في Bun. إذا فشل أحد الاختبارات، فستُرجع الخطوة رمز خروج غير
+          صفري، وسيتم اعتبار سير العمل فاشلاً.
+        </P>
+
+        <H>بناء المشروع</H>
+        <Code>{`- name: Build project
+  run: bun run build`}</Code>
+        <P>
+          تنفّذ هذه الخطوة سكربت <Code>build</Code> المعرّف في ملف
+          <Code>package.json</Code>. ويساعد ذلك على التحقق من قدرة المشروع على
+          إكمال عملية البناء المعدّة له بنجاح.
+        </P>
+        <Note title="متطلب سكربت البناء">
+          يجب أن يحتوي مشروعك على سكربت باسم <Code>build</Code> داخل ملف
+          <Code>package.json</Code>، وإلا فستفشل هذه الخطوة.
+        </Note>
+
+        <H>فهم تسلسل تنفيذ CI</H>
+        <P>يتبع سير العمل تسلسلاً واضحاً وبسيطاً:</P>
+        <Code>{`Push / Pull Request
+        |
+        v
+Checkout Repository
+        |
+        v
+Setup Bun
+        |
+        v
+Install Dependencies
+        |
+        v
+Run Tests
+        |
+        v
+Build Project
+        |
+        v
+Workflow Success`}</Code>
+        <P>
+          يعرض GitHub نتيجة كل خطوة وحالة المهمة بشكل عام. ويعني نجاح سير العمل
+          أن جميع الخطوات المحددة قد اكتملت بنجاح.
+        </P>
+
+        <H>تخصيص سير العمل</H>
+        <P>
+          صُمم سير العمل الافتراضي ليكون بسيطاً. ومع نمو تطبيقك، يمكنك توسيعه
+          بإضافة فحوصات ومهام تطوير أخرى.
+        </P>
+
+        <H>اختبار إصدارات متعددة من Bun</H>
+        <P>
+          يمكنك استخدام استراتيجية المصفوفة (Matrix Strategy) لاختبار مشروعك
+          باستخدام إصدارات متعددة من Bun. ويكون ذلك مفيداً عند الحفاظ على
+          التوافق مع إصدارات بيئة التشغيل التي يدعمها مشروعك.
+        </P>
+        <Code>{`jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        bun-version: ["1.2.0", "latest"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: \${{ matrix.bun-version }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build project
+        run: bun run build`}</Code>
+        <Note title="التوافق بين الإصدارات">
+          استبدل الإصدارات الموجودة في المثال بإصدارات Bun التي يدعمها مشروعك
+          رسمياً. تجنّب اختبار إصدارات لا يدعمها مشروعك.
+        </Note>
+
+        <H>إضافة فحوصات إضافية</H>
+        <P>يمكنك توسيع سير العمل لتنفيذ أوامر تحقق إضافية قبل بناء المشروع.</P>
+        <Code>{`- name: Type Check
+  run: bun run typecheck
+
+- name: Lint
+  run: bun run lint`}</Code>
+        <P>
+          هذه الأوامر أمثلة فقط. أضفها إلى سير العمل إذا كانت السكربتات المقابلة
+          لها موجودة في ملف <Code>package.json</Code>.
+        </P>
+
+        <H>النشر المستمر (CD)</H>
+        <P>
+          يوسّع النشر المستمر عملية CI من خلال نشر التطبيق تلقائياً بعد اجتياز
+          الفحوصات المطلوبة. على سبيل المثال، يمكنك إعداد مهمة نشر منفصلة تعتمد
+          على اكتمال مهمة الاختبارات والبناء بنجاح.
+        </P>
+        <Code>{`jobs:
+  deploy:
+    name: Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy application
+        run: echo "Configure your deployment command here"`}</Code>
+        <P>
+          يوضح هذا المثال كيفية تحديد اعتماد مهمة النشر على مهمة أخرى واستخدام
+          شرط لتحديد الفرع الذي يسمح بالتنفيذ. استبدل الأمر المؤقت بأمر النشر أو
+          الإجراء الذي توفره منصة الاستضافة التي تستخدمها.
+        </P>
+        <Note title="النشر ميزة اختيارية">
+          لا يفرض LykosJS استخدام مزود استضافة أو منصة نشر محددة. اختر تكامل
+          النشر الذي يتناسب مع البنية التحتية لتطبيقك.
+        </Note>
+
+        <H>الأسرار ومتغيرات البيئة</H>
+        <P>
+          غالباً ما تحتاج مهام سير العمل إلى بيانات اعتماد للوصول إلى الخدمات
+          الخارجية أو منصات النشر أو الموارد الخاصة. توفر GitHub Secrets طريقة
+          آمنة لتخزين القيم الحساسة دون كتابتها مباشرةً داخل ملفات سير العمل.
+        </P>
+        <P>لإضافة سر جديد، افتح مستودعك واتبع الخطوات التالية:</P>
+        <List>
+          <li>انتقل إلى Settings.</li>
+          <li>افتح Secrets and variables، ثم Actions.</li>
+          <li>اختر New repository secret.</li>
+          <li>أدخل اسم السر والقيمة الخاصة به.</li>
+        </List>
+        <P>يمكنك بعد ذلك استخدام السر داخل سير العمل:</P>
+        <Code>{`- name: Deploy application
+  env:
+    DEPLOY_TOKEN: \${{ secrets.DEPLOY_TOKEN }}
+  run: ./deploy.sh`}</Code>
+        <Note title="الأمان">
+          لا ترفع مفاتيح API أو كلمات المرور أو رموز الوصول أو أي بيانات اعتماد
+          حساسة إلى مستودعك. تجنّب طباعة الأسرار داخل سجلات سير العمل. امنح كل
+          سير عمل الحد الأدنى فقط من الصلاحيات التي يحتاجها.
+        </Note>
+
+        <H>صلاحيات سير العمل</H>
+        <P>
+          توفر GitHub الرمز <Code>GITHUB_TOKEN</Code> للتفاعل مع موارد المستودع.
+          ويمكنك تحديد الصلاحيات المتاحة لهذا الرمز بشكل صريح.
+        </P>
+        <Code>{`permissions:
+  contents: read`}</Code>
+        <P>
+          بالنسبة إلى مهام سير العمل التي تقتصر على جلب الكود المصدري، تكون
+          صلاحية القراءة فقط كافية بشكل عام. أما إذا احتاج سير العمل إلى نشر
+          الحزم أو إنشاء الإصدارات أو تعديل موارد المستودع، فامنحه الصلاحيات
+          الإضافية المطلوبة فقط.
+        </P>
+
+        <H>الأخطاء الشائعة واستكشاف المشكلات</H>
+        <P>
+          قد تفشل عمليات CI بسبب عدم توافق الاعتماديات أو مشكلات الإعداد أو غياب
+          السكربتات المطلوبة أو الاختلافات بين بيئات التشغيل. إليك بعض المشكلات
+          الشائعة وكيفية التعامل معها.
+        </P>
+
+        <H>1. ملف القفل مفقود أو غير متزامن</H>
+        <P>
+          <b>المشكلة:</b> تفشل خطوة تثبيت الاعتماديات عند تنفيذ الأمر
+          <Code>bun install --frozen-lockfile</Code>.
+        </P>
+        <P>
+          <b>السبب:</b> ملف القفل غير موجود، أو أنه لا يتوافق مع تعريفات
+          الاعتماديات الموجودة في <Code>package.json</Code>.
+        </P>
+        <P>
+          <b>الحل:</b> ثبّت الاعتماديات محلياً، وتحقق من ملف القفل الناتج، ثم
+          ارفعه إلى المستودع مع التغييرات.
+        </P>
+        <Code>{`bun install
+git add package.json bun.lock
+git commit -m "chore: update dependency lockfile"`}</Code>
+
+        <H>2. سكربت البناء غير موجود</H>
+        <P>
+          <b>المشكلة:</b> تفشل خطوة البناء لأن Bun لا يستطيع العثور على سكربت{" "}
+          <Code>build</Code>.
+        </P>
+        <P>
+          <b>السبب:</b> لا يحتوي ملف <Code>package.json</Code> على سكربت باسم
+          build.
+        </P>
+        <P>
+          <b>الحل:</b> أضف أمر البناء المناسب إلى قائمة السكربتات، أو حدّث سير
+          العمل ليستخدم الأمر الصحيح.
+        </P>
+        <Code>{`{
+  "scripts": {
+    "build": "your-build-command"
+  }
+}`}</Code>
+
+        <H>3. الاختبارات تنجح محلياً لكنها تفشل في CI</H>
+        <P>
+          <b>المشكلة:</b> تنجح الاختبارات على جهازك المحلي لكنها تفشل داخل بيئة
+          تشغيل GitHub.
+        </P>
+        <P>
+          <b>الأسباب المحتملة:</b>
+        </P>
+        <List>
+          <li>وجود اختلاف بين إصدارات بيئة التشغيل محلياً وفي CI.</li>
+          <li>غياب متغيرات البيئة أو الإعدادات المطلوبة.</li>
+          <li>اعتماد الاختبارات على ملفات أو خدمات محلية.</li>
+          <li>وجود اختلافات في نظام التشغيل أو نظام الملفات.</li>
+          <li>اعتماد الاختبارات على ترتيب التنفيذ أو مشاركة الحالة بينها.</li>
+        </List>
+        <P>
+          <b>الحل:</b> راجع سجلات الاختبار الفاشل، وحاول إعادة إنتاج بيئة
+          التشغيل محلياً عندما يكون ذلك ممكناً، واجعل الاختبارات مستقلة عن
+          الإعدادات الخاصة بكل جهاز.
+        </P>
+
+        <H>4. رفض الوصول (Permission Denied)</H>
+        <P>
+          <b>المشكلة:</b> لا يستطيع سير العمل الوصول إلى أحد موارد المستودع أو
+          تعديله.
+        </P>
+        <P>
+          <b>السبب:</b> قد لا يمتلك رمز سير العمل الصلاحيات المطلوبة، أو قد تمنع
+          إعدادات المستودع هذا النوع من الوصول.
+        </P>
+        <P>
+          <b>الحل:</b> راجع صلاحيات Actions في إعدادات المستودع، وامنح سير العمل
+          الصلاحيات التي يحتاجها فعلياً فقط.
+        </P>
+
+        <H>5. سير العمل لا يعمل</H>
+        <P>
+          <b>المشكلة:</b> لا يؤدي دفع التغييرات أو إنشاء طلب سحب إلى تشغيل سير
+          العمل.
+        </P>
+        <P>
+          <b>الأسباب المحتملة:</b>
+        </P>
+        <List>
+          <li>
+            ملف سير العمل ليس موجوداً داخل المسار{" "}
+            <Code>.github/workflows/</Code>.
+          </li>
+          <li>الحدث يستهدف فرعاً غير مدرج ضمن إعدادات التشغيل.</li>
+          <li>يحتوي ملف سير العمل على أخطاء في صياغة YAML.</li>
+          <li>
+            تم تعطيل GitHub Actions أو تقييد استخدامه في إعدادات المستودع.
+          </li>
+        </List>
+        <P>
+          <b>الحل:</b> تحقق من مسار الملف، وإعدادات الفروع، وصياغة YAML،
+          وإعدادات GitHub Actions الخاصة بالمستودع.
+        </P>
+
+        <H>6. اختلافات الاعتماديات أو بيئة التشغيل</H>
+        <P>
+          <b>المشكلة:</b> تعمل إحدى الحزم بشكل مختلف في CI مقارنةً بعملها على
+          جهازك المحلي.
+        </P>
+        <P>
+          <b>الحل:</b> استخدم إصداراً ثابتاً من Bun، واحتفظ بملف القفل داخل
+          المستودع، وتأكد من توافق إعدادات بيئة التشغيل المحلية مع بيئة CI.
+        </P>
+
+        <H>تصحيح أخطاء سير العمل الفاشل</H>
+        <P>
+          عند فشل سير العمل، توفر GitHub سجلات تفصيلية لكل خطوة تم تنفيذها.
+          يمكنك فحص هذه السجلات لتحديد الأمر أو الخطأ الذي تسبب في المشكلة.
+        </P>
+        <List>
+          <li>افتح مستودعك على GitHub.</li>
+          <li>انتقل إلى تبويب Actions.</li>
+          <li>اختر عملية تشغيل سير العمل التي فشلت.</li>
+          <li>افتح المهمة الفاشلة وافحص سجلات خطواتها.</li>
+          <li>أصلح المشكلة وادفع Commit جديداً لتشغيل سير العمل مرة أخرى.</li>
+        </List>
+
+        <H>أفضل الممارسات</H>
+        <List>
+          <li>
+            <b>احتفظ بملف القفل:</b> حافظ على اتساق تثبيت الاعتماديات بين بيئات
+            التشغيل المختلفة.
+          </li>
+          <li>
+            <b>استخدم إصدارات محددة لبيئة التشغيل:</b> تجنّب الاختلافات غير
+            المتوقعة بين بيئة التطوير المحلية وCI.
+          </li>
+          <li>
+            <b>اجعل مهام سير العمل واضحة ومحددة:</b> افصل المهام غير المرتبطة
+            ببعضها في مهام مستقلة عندما يساعد ذلك على تحسين التنظيم.
+          </li>
+          <li>
+            <b>احمِ المعلومات الحساسة:</b> خزّن بيانات الاعتماد في GitHub
+            Secrets بدلاً من كتابتها داخل ملفات سير العمل.
+          </li>
+          <li>
+            <b>استخدم مبدأ أقل الصلاحيات:</b> امنح مهام سير العمل الحد الأدنى
+            فقط من صلاحيات الوصول التي تحتاجها.
+          </li>
+          <li>
+            <b>تحقق من التغييرات قبل الدمج:</b> اشترط نجاح فحوصات CI للفروع
+            المهمة.
+          </li>
+          <li>
+            <b>حافظ على تحديث Actions:</b> راجع إصدارات الإجراءات والتحديثات
+            الأمنية بشكل دوري.
+          </li>
+          <li>
+            <b>راجع سجلات سير العمل:</b> افحص أسباب الفشل بدلاً من تجاهلها أو
+            تجاوزها.
+          </li>
+        </List>
+
+        <H>الخلاصة</H>
+        <P>
+          توفر GitHub Actions أساساً عملياً لمشاريع LykosJS من أجل أتمتة عمليات
+          التطوير. يتحقق إعداد CI الافتراضي من نجاح الاختبارات وإمكانية بناء
+          المشروع عند دفع التغييرات أو إنشاء طلبات السحب التي تستهدف الفرع
+          الرئيسي.
+        </P>
+        <P>
+          ومع تطور مشروعك، يمكنك توسيع هذا الأساس بإضافة فحوصات تحقق إضافية،
+          وفحوصات أمنية، ومهام نشر تلقائية، لإنشاء خط أنابيب تطوير يتناسب مع
+          احتياجات تطبيقك.
+        </P>
+        <Note title="حافظ على موثوقية سير العمل">
+          يجب أن يوفر خط أنابيب CI الجيد ملاحظات سريعة ومتسقة، وأن يساعد على
+          اكتشاف المشكلات قبل وصولها إلى بيئة الإنتاج.
+        </Note>
+      </>
+    ),
+  },
+
+  deployment: {
+    title: "النشر",
+    eyebrow: "بيئة الإنتاج",
+    description:
+      "تعلّم كيفية تجهيز تطبيق LykosJS وبنائه وإعداده ونشره في بيئة الإنتاج.",
+    body: (
+      <>
+        <H>مقدمة</H>
+        <P>
+          يعني نشر تطبيق LykosJS تجهيز مشروعك للعمل في بيئة الإنتاج، وبناء
+          التطبيق، وإعدادات تشغيله، وإتاحته للمستخدمين.
+        </P>
+        <P>
+          تعمل تطبيقات LykosJS باستخدام Bun، لذلك يجب أن توفر بيئة الإنتاج
+          إصداراً متوافقاً من Bun. يغطي هذا الدليل عملية النشر، بدءاً من تجهيز
+          المشروع وحتى تشغيل التطبيق وصيانته في بيئة الإنتاج.
+        </P>
+
+        <H>متطلبات بيئة الإنتاج</H>
+        <P>قبل نشر تطبيقك، تأكد من أن بيئتك تستوفي المتطلبات التالية:</P>
+        <List>
+          <li>
+            <b>Bun:</b> يجب تثبيت إصدار متوافق من Bun على خادم الإنتاج.
+          </li>
+          <li>
+            <b>Dependencies:</b> يجب تثبيت جميع الاعتماديات المطلوبة لتشغيل
+            التطبيق في بيئة الإنتاج.
+          </li>
+          <li>
+            <b>Environment Variables:</b> يجب توفير إعدادات الإنتاج والأسرار
+            بطريقة آمنة.
+          </li>
+          <li>
+            <b>Network Access:</b> يجب أن يستمع التطبيق على عنوان ومَنفذ يمكن
+            الوصول إليهما.
+          </li>
+          <li>
+            <b>Database and External Services:</b> يجب أن تكون قواعد البيانات
+            وذاكرات التخزين المؤقت والخدمات الخارجية المطلوبة متاحة.
+          </li>
+        </List>
+
+        <H>تجهيز التطبيق</H>
+        <P>
+          قبل بناء التطبيق، تحقق من أن مشروعك مُعدّ بشكل صحيح للعمل في بيئة
+          الإنتاج.
+        </P>
+        <P>
+          يتضمن مشروع LykosJS نموذجي الأوامر التالية داخل ملف
+          <code> package.json</code>:
+        </P>
+        <Code lang="package.json">{`{
+  "scripts": {
+    "dev": "bun run --watch src/launch.ts",
+    "build": "bun build src/launch.ts --outdir dist --target=bun --minify",
+    "start": "bun run dist/launch.js",
+    "typecheck": "tsc --noEmit"
+  }
+}`}</Code>
+        <Note title="أمر تشغيل الإنتاج">
+          يجب أن ينفّذ أمر <code>start</code> ملف الدخول الناتج عن عملية البناء
+          بدلاً من تشغيل ملف المصدر مباشرةً. يفترض المثال أعلاه أن عملية البناء
+          تنشئ الملف <code>dist/launch.js</code>.
+        </Note>
+
+        <H>التحقق من التطبيق</H>
+        <P>
+          شغّل أداة فحص الأنواع قبل عملية البناء لاكتشاف أخطاء TypeScript
+          مبكراً.
+        </P>
+        <Code lang="bash">{`bun run typecheck`}</Code>
+        <P>
+          يُنصح أيضاً بتشغيل مجموعة الاختبارات قبل النشر، خصوصاً عندما يحتوي
+          تطبيقك على المصادقة أو عمليات قواعد البيانات أو أي منطق أعمال مهم.
+        </P>
+        <Code lang="bash">{`bun test`}</Code>
+
+        <H>بناء التطبيق لبيئة الإنتاج</H>
+        <P>
+          يمكن لمشاريع LykosJS استخدام أداة البناء المدمجة في Bun لإنشاء نسخة
+          مخصصة للإنتاج. تقوم عملية البناء بتجميع التطبيق، واستهداف بيئة تشغيل
+          Bun، وتفعيل تصغير حجم الملفات.
+        </P>
+        <Code lang="bash">{`bun run build`}</Code>
+        <P>
+          بعد نجاح عملية البناء، سيحتوي مشروعك على مجلد
+          <code> dist</code> الذي يضم الملفات الناتجة عن عملية البناء.
+        </P>
+        <Code lang="text">{`project/
+├── src/
+│   └── launch.ts
+├── dist/
+│   └── launch.js
+├── package.json
+├── bun.lock
+└── tsconfig.json`}</Code>
+        <Note title="مخرجات البناء">
+          تعتمد الملفات الناتجة بدقة على ملفات الدخول وإعدادات البناء في Bun.
+          تأكد من أن أمر تشغيل الإنتاج يشير إلى ملف الدخول الناتج فعلياً.
+        </Note>
+
+        <H>تثبيت اعتماديات الإنتاج</H>
+        <P>على خادم الإنتاج، ثبّت الاعتماديات التي يحتاج إليها تطبيقك.</P>
+        <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
+        <P>
+          يضمن الخيار <code>--frozen-lockfile</code> استخدام ملف القفل الموجود
+          دون تعديله. يساعد ذلك في الحفاظ على اتساق إصدارات الاعتماديات بين
+          بيئتي التطوير والإنتاج.
+        </P>
+        <Note title="ملف القفل">
+          أضف ملف <code>bun.lock</code> إلى نظام التحكم بالإصدارات، واحرص على
+          إبقائه متزامناً مع ملف <code>package.json</code>.
+        </Note>
+
+        <H>تشغيل التطبيق في بيئة الإنتاج</H>
+        <P>
+          بعد الانتهاء من بناء التطبيق وتثبيت اعتمادياته، شغّله باستخدام أمر
+          الإنتاج.
+        </P>
+        <Code lang="bash">{`bun run start`}</Code>
+        <P>
+          ينفّذ هذا الأمر ملف الدخول الخاص بالإنتاج والمحدد في ملف
+          <code> package.json</code>.
+        </P>
+        <P>
+          تجنب استخدام أمر التطوير في بيئة الإنتاج. فالخيار
+          <code> --watch</code> مخصص لسير عمل التطوير، وليس لتشغيل التطبيقات في
+          بيئة الإنتاج.
+        </P>
+
+        <H>متغيرات البيئة</H>
+        <P>
+          تحتاج تطبيقات الإنتاج عادةً إلى متغيرات البيئة الخاصة باتصالات قواعد
+          البيانات، وأسرار المصادقة، والخدمات الخارجية، وإعدادات الخادم.
+        </P>
+        <P>
+          احتفظ بالقيم الحساسة خارج الشيفرة المصدرية، ووفّرها من خلال منصة
+          الاستضافة أو بيئة الخادم.
+        </P>
+        <Code lang="env">{`# Example production environment variables
+
+NODE_ENV=production
+PORT=4000
+DATABASE_URL=your_database_connection
+JWT_SECRET=your_secure_secret`}</Code>
+        <Note title="إعدادات التطبيق">
+          هذه أمثلة على متغيرات البيئة وليست إعدادات مدمجة في LykosJS. يجب على
+          تطبيقك قراءة المتغيرات التي يحتاج إليها واستخدامها بشكل صريح.
+        </Note>
+        <P>
+          لا ترفع أسرار الإنتاج أو مفاتيح API أو بيانات اعتماد قواعد البيانات
+          إلى مستودع Git الخاص بك.
+        </P>
+
+        <H>إعداد منفذ الخادم</H>
+        <P>
+          تحدد العديد من منصات الاستضافة المنفذ بشكل ديناميكي من خلال متغير
+          البيئة <code> PORT</code>. يجب أن يقرأ تطبيقك هذه القيمة عند تشغيل
+          خادم HTTP.
+        </P>
+        <Code>{`const port = Number(process.env.PORT ?? 4000);
+
+await app.listen(port);`}</Code>
+        <P>
+          إذا كانت منصة الاستضافة تتطلب عنوان استماع محدداً، فاضبط الخادم ليستمع
+          على واجهة الشبكة المناسبة وفقاً لبيئة النشر لديك.
+        </P>
+        <Note title="مهم">
+          يفترض هذا المثال أن تطبيقك يستخدم نسخة <code>app</code> تحتوي على دالة{" "}
+          <code>listen()</code> متوافقة. اضبط المنفذ داخل ملف الدخول الفعلي
+          لتطبيقك.
+        </Note>
+
+        <H>النشر على VPS</H>
+        <P>
+          يمنحك الخادم الافتراضي الخاص (VPS) تحكماً مباشراً في بيئة الإنتاج.
+          يمكنك تثبيت Bun وإعداد تطبيقك وإدارة عملية تشغيله بشكل مستقل.
+        </P>
+
+        <H>1. الاتصال بالخادم</H>
+        <P>اتصل بخادم VPS باستخدام SSH:</P>
+        <Code lang="bash">{`ssh username@your-server-ip`}</Code>
+
+        <H>2. تثبيت Bun</H>
+        <P>
+          ثبّت Bun باتباع تعليمات التثبيت الرسمية، ثم تحقق من أنه متاح على
+          الخادم:
+        </P>
+        <Code lang="bash">{`bun --version`}</Code>
+
+        <H>3. استنساخ المستودع</H>
+        <P>استنسخ مشروعك وانتقل إلى مجلده:</P>
+        <Code lang="git">{`git clone https://github.com/username/my-lykosjs-app.git
+cd my-lykosjs-app`}</Code>
+
+        <H>4. تثبيت الاعتماديات</H>
+        <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
+
+        <H>5. بناء التطبيق</H>
+        <Code lang="bash">{`bun run typecheck
+bun test
+bun run build`}</Code>
+
+        <H>6. تشغيل التطبيق</H>
+        <Code lang="bash">{`bun run start`}</Code>
+        <P>
+          يجب أن يكون تطبيقك الآن قيد التشغيل على المنفذ المُعدّ له. تحقق من أن
+          الخادم بدأ العمل بنجاح وأن نقاط النهاية (Endpoints) متاحة ويمكن الوصول
+          إليها.
+        </P>
+
+        <H>إبقاء التطبيق قيد التشغيل</H>
+        <P>
+          يجب أن يستمر تطبيق الإنتاج في العمل حتى بعد إغلاق جلسة SSH. استخدم
+          مدير عمليات أو خدمة نظام لإدارة دورة حياة التطبيق.
+        </P>
+        <P>
+          على سبيل المثال، يمكنك استخدام <code>systemd</code> في Linux لتشغيل
+          التطبيق تلقائياً وإعادة تشغيله إذا توقفت العملية.
+        </P>
+        <Code lang="text">{`[Unit]
+Description=LykosJS Application
+After=network.target
+
+[Service]
+Type=simple
+User=app
+WorkingDirectory=/var/www/my-lykosjs-app
+ExecStart=/home/app/.bun/bin/bun run start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=4000
+
+[Install]
+WantedBy=multi-user.target`}</Code>
+        <P>
+          احفظ الإعدادات في ملف خدمة، على سبيل المثال:
+          <code> /etc/systemd/system/lykosjs.service</code>.
+        </P>
+        <Code lang="bash">{`sudo systemctl daemon-reload
+sudo systemctl enable lykosjs
+sudo systemctl start lykosjs
+sudo systemctl status lykosjs`}</Code>
+        <P>يمكنك الاطلاع على سجلات التطبيق باستخدام الأمر التالي:</P>
+        <Code lang="bash">{`sudo journalctl -u lykosjs -f`}</Code>
+        <Note title="تعديل إعدادات الخدمة">
+          حدّث مسار مجلد العمل، ومستخدم الخدمة، ومسار ملف Bun التنفيذي، ومتغيرات
+          البيئة لتتوافق مع إعدادات خادمك.
+        </Note>
+
+        <H>Reverse Proxy وHTTPS</H>
+        <P>
+          في عمليات النشر التقليدية على VPS، تعمل خدمة Reverse Proxy مثل Nginx
+          أمام تطبيق LykosJS.
+        </P>
+        <P>
+          تستقبل خدمة Reverse Proxy حركة مرور HTTP وHTTPS العامة، ثم تحوّل
+          الطلبات إلى التطبيق الذي يعمل على منفذه الداخلي. ويمكنها أيضاً التعامل
+          مع إنهاء اتصالات TLS وتوجيه الطلبات حسب اسم النطاق.
+        </P>
+        <Code lang="text">{`server {
+    listen 80;
+    server_name api.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}`}</Code>
+        <P>
+          أعدّ HTTPS باستخدام شهادة TLS موثوقة، واضبط إعادة توجيه حركة مرور HTTP
+          الواردة إلى HTTPS.
+        </P>
+        <Note title="اتصالات WebSocket">
+          إذا كان تطبيقك يستخدم Socket.IO، فتأكد من إعداد Reverse Proxy لدعم
+          ترقية اتصالات WebSocket. وإلا فقد تفشل الاتصالات الفورية عند مرور
+          الطلبات عبر الخادم الوسيط.
+        </Note>
+
+        <H>النشر باستخدام Docker</H>
+        <P>
+          يُعد Docker خياراً آخر لتغليف تطبيق LykosJS مع بيئة التشغيل الخاصة به.
+          يساعد ذلك في جعل عمليات النشر أكثر اتساقاً بين الأجهزة والبيئات
+          المختلفة.
+        </P>
+        <P>فيما يلي مثال على ملف Dockerfile لمشروع يستخدم Bun لبناء التطبيق:</P>
+        <Code lang="text">{`FROM oven/bun:1 AS builder
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+COPY . .
+RUN bun run build
+
+FROM oven/bun:1
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+COPY --from=builder /app/dist ./dist
+
+ENV NODE_ENV=production
+
+EXPOSE 4000
+
+CMD ["bun", "run", "dist/launch.js"]`}</Code>
+        <P>ابنِ صورة Docker وشغّل حاوية منها:</P>
+        <Code lang="docker">{`docker build -t my-lykosjs-app .
+docker run -d \
+  --name my-lykosjs-app \
+  -p 4000:4000 \
+  --env-file .env \
+  my-lykosjs-app`}</Code>
+        <Note title="إعداد بناء Docker">
+          يفترض هذا المثال أن تطبيقك قد تم تجميعه داخل
+          <code> dist/launch.js</code>، وأن جميع الاعتماديات المطلوبة أثناء
+          التشغيل متوفرة في صورة الإنتاج. عدّل Dockerfile إذا كان تطبيقك يحتاج
+          إلى ملفات إضافية أو موارد أثناء التشغيل.
+        </Note>
+        <P>
+          لا تنسخ ملف <code>.env</code> المحلي إلى صورة Docker. وفّر أسرار
+          الإنتاج عند تشغيل الحاوية بدلاً من ذلك.
+        </P>
+
+        <H>نشر تطبيقات GraphQL</H>
+        <P>
+          إذا كان مشروعك يستخدم قالب GraphQL، فإن عملية النشر تتبع الخطوات نفسها
+          المستخدمة مع أي تطبيق LykosJS آخر.
+        </P>
+        <P>
+          تأكد من إمكانية الوصول إلى نقطة نهاية GraphQL عبر نطاقك العام، ومن أن
+          بيئة الإنتاج تحتوي على إعدادات قواعد البيانات والخدمات المطلوبة.
+        </P>
+        <P>
+          إذا كنت تستخدم GraphQL Subscriptions المعتمدة على WebSocket، فتحقق من
+          أن بيئة الاستضافة وReverse Proxy تدعمان اتصالات WebSocket المطلوبة.
+        </P>
+
+        <H>النشر المستمر (Continuous Deployment)</H>
+        <P>
+          تعمل عملية النشر المستمر (CD) على أتمتة إصدار تحديثات التطبيق بعد رفع
+          التغييرات إلى مستودعك. ويمكن إضافتها إلى سير عمل GitHub Actions
+          الحالي.
+        </P>
+        <P>قد تتضمن عملية النشر النموذجية الخطوات التالية:</P>
+        <List>
+          <li>استنساخ المستودع.</li>
+          <li>إعداد إصدار Bun المطلوب.</li>
+          <li>تثبيت الاعتماديات.</li>
+          <li>تشغيل فحص الأنواع والاختبارات.</li>
+          <li>بناء نسخة الإنتاج من التطبيق.</li>
+          <li>نشر التطبيق الناتج على منصة الاستضافة.</li>
+          <li>إعادة تشغيل خدمة الإنتاج عند الحاجة.</li>
+        </List>
+        <Note title="النشر غير مفعّل افتراضياً">
+          يقوم سير عمل CI الافتراضي في LykosJS بفحص المشروع وبنائه. لكنه لا ينشر
+          التطبيق تلقائياً. يجب عليك إعداد مزود خدمة النشر وإضافة خطوات النشر
+          وبيانات الاعتماد المطلوبة بنفسك.
+        </Note>
+
+        <H>أمان بيئة الإنتاج</H>
+        <P>
+          قبل إتاحة تطبيقك للعامة، راجع ممارسات الأمان التالية الخاصة ببيئة
+          الإنتاج:
+        </P>
+        <List>
+          <li>استخدم HTTPS لجميع اتصالات التطبيق العامة.</li>
+          <li>خزّن الأسرار داخل متغيرات بيئة آمنة.</li>
+          <li>لا تكشف بيانات اعتماد قواعد البيانات أو مفاتيح API الخاصة.</li>
+          <li>استخدم مستخدماً مخصصاً غير root لتشغيل التطبيق.</li>
+          <li>حافظ على تحديث Bun واعتماديات المشروع.</li>
+          <li>قيّد الوصول العام إلى الخدمات الداخلية ومنافذ قواعد البيانات.</li>
+          <li>اضبط سياسات CORS والمصادقة المناسبة.</li>
+          <li>تجنب تسجيل المعلومات الحساسة في سجلات الإنتاج.</li>
+          <li>أنشئ نسخاً احتياطية من بيانات التطبيق المهمة بشكل منتظم.</li>
+        </List>
+
+        <H>المراقبة والصيانة</H>
+        <P>
+          لا تنتهي عملية النشر بمجرد تشغيل التطبيق. تحتاج تطبيقات الإنتاج إلى
+          مراقبة وصيانة مستمرتين للحفاظ على موثوقيتها.
+        </P>
+        <List>
+          <li>
+            <b>سجلات التطبيق:</b> راقب الأخطاء والتحذيرات والسلوك غير المتوقع
+            للتطبيق.
+          </li>
+          <li>
+            <b>استهلاك الموارد:</b> راقب استهلاك المعالج والذاكرة وموارد الخادم.
+          </li>
+          <li>
+            <b>التوافر:</b> تحقق من إمكانية الوصول إلى التطبيق واستجابته للطلبات
+            بشكل صحيح.
+          </li>
+          <li>
+            <b>الاعتماديات:</b> راجع تحديثات الاعتماديات والتنبيهات الأمنية بشكل
+            منتظم.
+          </li>
+          <li>
+            <b>النسخ الاحتياطية:</b> احتفظ بنسخ احتياطية موثوقة من بيانات
+            الإنتاج المهمة.
+          </li>
+        </List>
+
+        <H>استكشاف الأخطاء وإصلاحها</H>
+
+        <H>التطبيق لا يبدأ التشغيل</H>
+        <P>
+          إذا فشل التطبيق في بدء التشغيل، فتحقق من تثبيت Bun، وتوفر الاعتماديات،
+          ووجود ملف الدخول الخاص بالإنتاج.
+        </P>
+        <Code lang="bash">{`bun --version
+bun install --frozen-lockfile
+bun run build
+bun run start`}</Code>
+
+        <H>تعذّر العثور على مخرجات البناء</H>
+        <P>
+          تأكد من اكتمال عملية البناء بنجاح، ومن أن أمر التشغيل يشير إلى ملف
+          الدخول الناتج.
+        </P>
+
+        <H>المنفذ مستخدم بالفعل</H>
+        <P>
+          قد تكون هناك عملية أخرى تستمع بالفعل على المنفذ المُعدّ. تحقق من
+          إعدادات المنفذ، وتأكد من أن تطبيقك يستخدم المنفذ الذي توفره منصة
+          الاستضافة عند الحاجة.
+        </P>
+
+        <H>التطبيق يعمل محلياً لكنه يفشل في الإنتاج</H>
+        <P>
+          قد تؤدي الاختلافات بين بيئتي التطوير والإنتاج إلى حدوث أخطاء غير
+          متوقعة. تحقق من متغيرات البيئة، وإصدارات الاعتماديات، وصلاحيات
+          الملفات، والوصول إلى الشبكة، وتوفر الخدمات الخارجية.
+        </P>
+
+        <H>فشل اتصالات WebSocket</H>
+        <P>
+          إذا فشلت اتصالات Socket.IO بعد النشر، فتحقق من أن Reverse Proxy يدعم
+          ترقية اتصالات WebSocket، وأن منصة الاستضافة تسمح بالاتصالات المستمرة.
+        </P>
+
+        <H>أفضل ممارسات النشر</H>
+        <List>
+          <li>احرص دائماً على بناء التطبيق واختباره قبل النشر.</li>
+          <li>استخدم إصدار Bun نفسه في بيئتي التطوير والإنتاج.</li>
+          <li>حافظ على وجود ملف القفل وتزامنه مع الاعتماديات.</li>
+          <li>استخدم متغيرات بيئة مخصصة للإنتاج.</li>
+          <li>شغّل تطبيقك باستخدام مدير عمليات.</li>
+          <li>استخدم Reverse Proxy وHTTPS لعمليات النشر العامة.</li>
+          <li>أتمت عمليات الاختبار والنشر عند الحاجة.</li>
+          <li>راقب تطبيقك بعد كل عملية إصدار.</li>
+          <li>احتفظ بخطة موثوقة للتراجع عن تحديثات الإنتاج.</li>
+        </List>
+
+        <H>الخلاصة</H>
+        <P>
+          يصبح نشر تطبيق LykosJS أمراً مباشراً عندما تكون بيئة الإنتاج مُعدّة
+          بشكل صحيح. استخدم Bun لتثبيت الاعتماديات وبناء التطبيق، واضبط متغيرات
+          البيئة المطلوبة، ثم شغّل ملف الدخول الناتج عن عملية البناء.
+        </P>
+        <P>
+          من خلال الجمع بين ممارسات النشر الموثوقة وإدارة العمليات والإعدادات
+          الآمنة والمراقبة المستمرة، يمكنك تشغيل تطبيق LykosJS بثقة في بيئة
+          الإنتاج.
+        </P>
+      </>
+    ),
+  },
+
   "mit-license": {
     title: "رخصة MIT",
     eyebrow: "المجتمع",
@@ -13645,6 +18659,8 @@ SOFTWARE.`}
       </div>
     ),
   },
+
+ 
 
   contributing: {
     title: "المساهمة",
@@ -14014,6 +19030,121 @@ Update auth middleware to throw HttpError`}
 
           <Note type="tip" title="شكرًا لك ❤️">
             شكرًا لمساعدتك في الحفاظ على أمان LykosJS ومستخدميه.
+          </Note>
+        </>
+      </div>
+    ),
+  },
+
+
+   developer: {
+    title: "عن المطوّر",
+    eyebrow: "الفريق",
+    description:
+      "تعرّف على مطوّر LykosJS، وخلفيته التقنية، ورحلته في تطوير البرمجيات .",
+    body: (
+      <div>
+        <>
+          <H>المطوّر</H>
+          <div className="developer-profile">
+            <img
+              src="/images/image.png"
+              alt="Zen Allaham"
+              className="w-full max-w-md aspect-square rounded-2xl object-cover"
+            />
+            <H>زين اللحام</H>
+            <P>مهندس انظمة خلفية</P>
+            <P>العمر 18</P>
+          </div>
+
+          <H>نبذة شخصية</H>
+          <P>
+            أنا زين الدين اللحام، مهندس أنظمة خلفية (Backend Engineer)، أبلغ من
+            العمر 18 عاماً، من سوريا ومقيم في تركيا. أركز على هندسة الأنظمة
+            وتصميم البنى البرمجية القابلة للتوسع والاعتمادية، وأعمل على تطوير
+            أنظمة Backend متكاملة تشمل REST APIs، وMulti-Tenant Architecture،
+            وأنظمة الوقت الحقيقي، والمصادقة وإدارة العمليات غير المتزامنة. أنا
+            مبتكر **LykosJS**، إطار عمل Backend مفتوح المصدر مبني من الصفر
+            باستخدام Bun وTypeScript، يهدف إلى الجمع بين الأداء، وكفاءة الموارد،
+            والمرونة الهندسية، مع توفير بيئة متكاملة لبناء تطبيقات حقيقية وقابلة
+            للتوسع. إلى جانب تطوير الأنظمة، أهتم بنشر المعرفة التقنية ومشاركة
+            خبراتي في Backend Development وNode.js وTypeScript وPHP وLaravel، مع
+            تركيز مستمر على التصميم المعماري وجودة البرمجيات.
+          </P>
+
+          <H>رحلتي في تطوير البرمجيات</H>
+          <P>
+            اقرأ قصتي بالكامل من خلال{" "}
+            <a href="https://zenallaham.com/my-story">موقعي الشخصي</a>
+          </P>
+
+          <H>الاهتمامات التقنية</H>
+          <ul>
+            <li>Your technical interests.</li>
+            <li>Backend Engineering.</li>
+            <li>System Design and Architecture.</li>
+            <li>Open-Source Development.</li>
+            <li>Performance and Scalability.</li>
+          </ul>
+
+          <H>التواصل والمتابعة</H>
+          <ul>
+            <li>
+              <a
+                href="https://github.com/ZenZN99"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/in/zen-allaham/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://x.com/zen_allaham"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://youtube.com/@zen011s"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                YouTube
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://zenallaham.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Personal Website
+              </a>
+            </li>
+          </ul>
+
+          <Note type="tip" title="رؤية المطوّر">
+            جاء LykosJS لحل مشكلة الاضطرار إلى الاختيار بين أطر عمل متعددة
+            للحصول على مزايا مختلفة. فهو يجمع أربع فلسفات في إطار واحد: **تنظيم
+            NestJS، ومرونة Express، والأداء الفائق لـ Elysia، والأدوات المتكاملة
+            التي يوفرها Laravel.** ولم يتوقف الهدف عند ذلك، بل صُمم LykosJS
+            ليكون صديقاً للذكاء الاصطناعي (AI-Friendly)، وجاهزاً لمستقبل تطوير
+            البرمجيات الذي تتعاون فيه الأدوات والمطورون ووكلاء الذكاء الاصطناعي.
+            **إطار واحد. أربع فلسفات. صُنع للمطورين، وجاهز لعصر الذكاء
+            الاصطناعي.**
           </Note>
         </>
       </div>

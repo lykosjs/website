@@ -5,6 +5,7 @@ export type DocSection = {
   title: string;
   items: { title: string; slug: string; description?: string }[];
 };
+
 export const sections: DocSection[] = [
   {
     title: "GETTING STARTED",
@@ -19,22 +20,22 @@ export const sections: DocSection[] = [
     title: "CORE CONCEPTS",
     items: [
       { title: "Application & server", slug: "application" },
-      { title: "REST API", slug: "rest" },
-      { title: "GraphQL", slug: "graphql" },
       { title: "Routing & groups", slug: "routing" },
       { title: "Request context & replies", slug: "context-replies" },
+      { title: "REST API", slug: "rest" },
+      { title: "GraphQL", slug: "graphql" },
       { title: "Validation", slug: "validation" },
       { title: "Error handling", slug: "errors" },
     ],
   },
   {
-    title: "MIDDLEWARES",
+    title: "MIDDLEWARE",
     items: [
       { title: "Overview", slug: "middleware" },
+      { title: "Middleware Pipeline", slug: "middleware-pipeline" },
       { title: "CORS", slug: "cors" },
       { title: "Logger", slug: "logger" },
       { title: "Authentication", slug: "auth-middleware" },
-      { title: "Middleware Pipeline", slug: "middleware-pipeline" },
     ],
   },
   {
@@ -43,16 +44,47 @@ export const sections: DocSection[] = [
       { title: "Modular architecture", slug: "modular" },
       { title: "Dependency injection", slug: "di" },
       { title: "CLI generators", slug: "cli" },
-      { title: "WebSockets", slug: "websockets" },
     ],
   },
   {
-    title: "SECURITY & INTEGRATIONS",
+    title: "REAL-TIME COMMUNICATION",
+    items: [{ title: "WebSockets", slug: "websockets" }],
+  },
+  {
+    title: "DATABASE & CACHING",
+    items: [
+      { title: "Sequelize", slug: "sequelize" },
+      { title: "Drizzle", slug: "drizzle" },
+      { title: "Mongoose", slug: "mongoose" },
+      { title: "Caching", slug: "caching" },
+    ],
+  },
+  {
+    title: "SECURITY",
     items: [
       { title: "JWT", slug: "jwt" },
       { title: "Cookies", slug: "cookies" },
+    ],
+  },
+  {
+    title: "INTEGRATIONS",
+    items: [
       { title: "Cloudinary", slug: "cloudinary" },
       { title: "OpenAPI & Swagger", slug: "openapi" },
+    ],
+  },
+  {
+    title: "PRODUCTION",
+    items: [
+      { title: "Testing", slug: "testing" },
+      { title: "Deployment", slug: "deployment" },
+    ],
+  },
+  {
+    title: "DEVELOPER TOOLS",
+    items: [
+      { title: "Overview", slug: "devtools" },
+      { title: "GitHub Actions & CI/CD", slug: "github-actions" },
     ],
   },
   {
@@ -62,11 +94,10 @@ export const sections: DocSection[] = [
       { title: "Code of conduct", slug: "code-of-conduct" },
       { title: "Contributing", slug: "contributing" },
       { title: "Security", slug: "security" },
+      { title: "Developer", slug: "developer" },
     ],
   },
 ];
-
-
 
 export const Note = ({
   type = "info",
@@ -152,8 +183,12 @@ export const docs: Record<
           </li>
         </List>
         <Note title="Runtime requirement" type="info">
-          The framework <a href="https://github.com/lykosjs/lykos/blob/main/README.md">README</a> specifies Bun 1.4 or newer. Use a compatible Bun
-          release before creating or running a project.
+          The framework{" "}
+          <a href="https://github.com/lykosjs/lykos/blob/main/README.md">
+            README
+          </a>{" "}
+          specifies Bun 1.4 or newer. Use a compatible Bun release before
+          creating or running a project.
         </Note>
         <H>Choose your path</H>
         <p className="docs-p">
@@ -251,7 +286,7 @@ bun create lykosjs my-app --graphql`}</Code>
           The CLI generates a modular application structure. The exact files
           depend on the selected template.
         </P>
-    <img
+        <img
           className="docs-inline-image"
           src="/images/image-6.png"
           alt="LykosJS REST GraphQL project structure"
@@ -628,9 +663,13 @@ export const UpdateUserRule = CreateUserRule`}</Code>
         </Note>
 
         <H>Data schema</H>
-       <P>
-  The <code>schemas/</code> directory is dedicated to defining database schemas for each feature, which are used with the ORM to organize the data structure and specify fields and their types. The template currently includes a <code>UserSchema</code> class for defining the user schema.
-</P>
+        <P>
+          The <code>schemas/</code> directory is dedicated to defining database
+          schemas for each feature, which are used with the ORM to organize the
+          data structure and specify fields and their types. The template
+          currently includes a <code>UserSchema</code> class for defining the
+          user schema.
+        </P>
         <Code lang="typescript">{`// schemas/user.schema.ts
 export class UserSchema {}`}</Code>
 
@@ -2092,7 +2131,7 @@ launch().catch((error: unknown) => {
         <H>1. Create a GraphQL project</H>
         <P>Start by running the LykosJS project creation command:</P>
         <Code lang="bash">{`bun create lykosjs my-app`}</Code>
-        
+
         <P>
           During the interactive setup, select
           <code> GraphQL — schema-first with resolvers</code>. You can also
@@ -2111,7 +2150,7 @@ launch().catch((error: unknown) => {
           The GraphQL runtime consists of four dedicated files. Each file
           handles a different part of the request lifecycle.
         </P>
-       
+
         <List>
           <li>
             <code>graphql.schema.ts</code> — discovers and merges feature
@@ -2222,7 +2261,7 @@ type Mutation {
           The schema builder reads the discovered files, parses their
           definitions and combines them into a single GraphQL schema.
         </P>
-      
+
         <P>
           Root operation types receive special handling. Fields from separate{" "}
           <code>Query</code>,<code> Mutation</code> and
@@ -2541,7 +2580,7 @@ Query.user           →    UsersResolver.user
 Mutation.createUser  →    UsersResolver.createUser
 Mutation.updateUser  →    UsersResolver.updateUser
 Mutation.deleteUser  →    UsersResolver.deleteUser`}</Code>
- 
+
         <P>
           This is why the names of the resolver methods must correspond to the
           names of the GraphQL root fields.
@@ -2767,7 +2806,7 @@ launch().catch((error: unknown) => {
       "id": "user-1"
     }
   }'`}</Code>
-      
+
         <P>
           The handler forwards the query and variables to the executor, which
           returns the GraphQL execution result.
@@ -5169,16 +5208,16 @@ return reply.status(201).json({ created: true })`}</Code>
     eyebrow: "CORE CONCEPTS",
     description:
       "Build reusable, strongly typed validation schemas with LykosJS. Validate untrusted data, infer TypeScript types, normalize values and handle validation errors with a fluent API.",
-     
+
     body: (
       <>
-      <img
+        <img
           src="/images/image-6.png"
           alt="LykosJS command-line interface"
           className="docs-image"
         />
         <H>Introduction</H>
-        
+
         <P>
           LykosJS provides a fluent validation API for defining reusable schemas
           and validating untrusted data at runtime. Each schema describes the
@@ -5242,9 +5281,8 @@ export const CreateUserRule = defineSchema({
           Every field must explicitly choose one presence rule before it can be
           used in a schema. A fresh validator starts without a presence rule,
           and TypeScript will prevent it from being used in{" "}
-          <code>defineSchema()</code> (or in{" "}
-          <code>Validator.validate()</code> and <code>Validator.object()</code>)
-          until one is selected.
+          <code>defineSchema()</code> (or in <code>Validator.validate()</code>{" "}
+          and <code>Validator.object()</code>) until one is selected.
         </P>
 
         <H>required()</H>
@@ -5259,16 +5297,16 @@ export const CreateUserRule = defineSchema({
 })`}</Code>
         <P>
           A required field cannot be omitted or supplied as <code>null</code>.
-          Required text fields also reject blank strings such as{" "}
-          <code>""</code> and <code>" "</code>. The error message is{" "}
+          Required text fields also reject blank strings such as <code>""</code>{" "}
+          and <code>" "</code>. The error message is{" "}
           <code>{"<field> is required"}</code>.
         </P>
 
         <H>nullable()</H>
         <P>
-          Allows a field to be omitted or explicitly set to{" "}
-          <code>null</code>. If a non-null value is provided, its normal type
-          and validation rules still apply.
+          Allows a field to be omitted or explicitly set to <code>null</code>.
+          If a non-null value is provided, its normal type and validation rules
+          still apply.
         </P>
         <Code>{`const ProfileRule = defineSchema({
   bio: Validator.text().nullable(),
@@ -5434,8 +5472,8 @@ Validator.number(1)
 Validator.number(1, 100).min(5)`}</Code>
         <Note title="Numbers are not automatically converted" type="info">
           A JSON value such as <code>"25"</code> is a string, not a number.{" "}
-          <code>Validator.number()</code> does not convert it to{" "}
-          <code>25</code>. The value must already be a finite JavaScript number.
+          <code>Validator.number()</code> does not convert it to <code>25</code>
+          . The value must already be a finite JavaScript number.
         </Note>
 
         <H>Boolean fields</H>
@@ -5449,8 +5487,8 @@ Validator.number(1, 100).min(5)`}</Code>
 })`}</Code>
         <P>
           Only actual <code>true</code> and <code>false</code> values pass.
-          Strings such as <code>"true"</code> and numbers such as{" "}
-          <code>1</code> are not converted.
+          Strings such as <code>"true"</code> and numbers such as <code>1</code>{" "}
+          are not converted.
         </P>
 
         <H>Array fields</H>
@@ -5466,10 +5504,10 @@ Validator.number(1, 100).min(5)`}</Code>
 })`}</Code>
         <P>
           The array validator checks that the value is an array and can enforce
-          its item count. Its inferred value type is{" "}
-          <code>unknown[]</code>. It does not currently define a nested element
-          validator through the array builder. As with numbers, providing only
-          one argument to <code>Validator.array()</code> is invalid.
+          its item count. Its inferred value type is <code>unknown[]</code>. It
+          does not currently define a nested element validator through the array
+          builder. As with numbers, providing only one argument to{" "}
+          <code>Validator.array()</code> is invalid.
         </P>
         <Note title="Array elements remain unknown" type="warning">
           <code>Validator.array()</code> does not validate the type or structure
@@ -5567,8 +5605,8 @@ new Date('2026-01-31T10:30:00Z')`}</Code>
           Calendar dates without a time are interpreted at midnight UTC.
           Date-time strings must include either <code>Z</code> or an explicit
           timezone offset. Fractional seconds are accepted up to nine digits,
-          with precision beyond milliseconds truncated. Offsets are converted
-          to the equivalent UTC instant in the returned <code>Date</code>.
+          with precision beyond milliseconds truncated. Offsets are converted to
+          the equivalent UTC instant in the returned <code>Date</code>.
         </P>
         <H>Invalid date examples</H>
         <Code>{`// Invalid: no timezone offset on a date-time
@@ -5690,8 +5728,8 @@ const CreateUserRule = defineSchema({
         <H>email()</H>
         <P>
           Validates a string using the built-in email pattern. The pattern
-          requires non-whitespace content before and after an{" "}
-          <code>@</code> character and a dot in the domain portion.
+          requires non-whitespace content before and after an <code>@</code>{" "}
+          character and a dot in the domain portion.
         </P>
         <Code>{`const EmailRule = defineSchema({
   email: Validator.text().email().required(),
@@ -5769,9 +5807,9 @@ contact: Validator.text().email().required()`}</Code>
 
         <H>Limits and ranges</H>
         <P>
-          Length, value and item-count limits are defined in one of two ways:
-          as arguments of the factory, or by chaining the rule on a builder
-          created without a range.
+          Length, value and item-count limits are defined in one of two ways: as
+          arguments of the factory, or by chaining the rule on a builder created
+          without a range.
         </P>
         <ul className="docs-list">
           <li>
@@ -5856,9 +5894,9 @@ const optionalName = base.optional()
 // base remains unchanged.
 // requiredName and optionalName are independent builders.`}</Code>
         <P>
-          A rule cannot be applied more than once. The{" "}
-          <code>email()</code> and <code>url()</code> rules also exclude each
-          other because they describe different formats.
+          A rule cannot be applied more than once. The <code>email()</code> and{" "}
+          <code>url()</code> rules also exclude each other because they describe
+          different formats.
         </P>
 
         <H>defineSchema()</H>
@@ -5951,8 +5989,8 @@ return reply.Created({
 
         <H>Validation result types</H>
         <P>
-          The validation result is a discriminated union. Its{" "}
-          <code>valid</code> property is the discriminant.
+          The validation result is a discriminated union. Its <code>valid</code>{" "}
+          property is the discriminant.
         </P>
         <Code>{`type ValidationErrors = Record<string, string[]>
 
@@ -6039,7 +6077,8 @@ type ValidationResult<T> =
             , <code>a valid date</code> or <code>an object</code>
           </li>
           <li>
-            <code>email()</code> — <code>{"<field> must be a valid email"}</code>
+            <code>email()</code> —{" "}
+            <code>{"<field> must be a valid email"}</code>
           </li>
           <li>
             <code>url()</code> — <code>{"<field> must be a valid URL"}</code> or{" "}
@@ -6085,15 +6124,12 @@ const CreateUserRule = defineSchema({
 })
 
 app.POST('/users', async (ctx, reply) => {
-  const body = await ctx.json<unknown>()
+  const body = await ctx.json<{
+  name: string,
+  email: string,
+  age: number
+  }>()
 
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    Array.isArray(body)
-  ) {
-    return reply.BadRequest({ message: 'Request body must be an object' })
-  }
 
   const result = Validator.validate(body, CreateUserRule)
 
@@ -6122,8 +6158,8 @@ app.POST('/users', async (ctx, reply) => {
         <H>Transforms</H>
         <P>
           Text transformations normalize values before validation checks are
-          executed. The supported transformations are{" "}
-          <code>trim()</code> and <code>lowercase()</code>.
+          executed. The supported transformations are <code>trim()</code> and{" "}
+          <code>lowercase()</code>.
         </P>
         <Code>{`const AccountRule = defineSchema({
   email: Validator.text().trim().lowercase().email().required(),
@@ -6131,9 +6167,8 @@ app.POST('/users', async (ctx, reply) => {
         <P>
           Transformations always execute in a fixed order, regardless of the
           order in which they were chained: trimming happens first, followed by
-          lowercasing. Validation rules such as{" "}
-          <code>email()</code> and <code>url()</code> inspect the transformed
-          value.
+          lowercasing. Validation rules such as <code>email()</code> and{" "}
+          <code>url()</code> inspect the transformed value.
         </P>
         <Code>{`// Input
 {
@@ -6369,24 +6404,6 @@ if (result.valid) {
   console.log(result.errors)
 }`}</Code>
 
-        <H>Passing unknown data without narrowing</H>
-        <Code>{`// Incorrect: unknown is not a Record<string, unknown>
-const body = await ctx.json<unknown>()
-const result = Validator.validate(body, CreateUserRule)
-
-// Correct
-const body = await ctx.json<unknown>()
-
-if (
-  typeof body !== 'object' ||
-  body === null ||
-  Array.isArray(body)
-) {
-  return reply.BadRequest()
-}
-
-const result = Validator.validate(body, CreateUserRule)`}</Code>
-
         <H>Using the original body after validation</H>
         <Code>{`// Incorrect: this may contain unnormalized values
 const result = Validator.validate(body, CreateUserRule)
@@ -6455,17 +6472,9 @@ const CreateCustomerRule = defineSchema({
 type CreateCustomerInput = InferSchema<typeof CreateCustomerRule>
 
 app.POST('/customers', async (ctx, reply) => {
-  const body = await ctx.json<unknown>()
+  const body = await ctx.json<CreateCustomerInput>()
 
-  if (
-    typeof body !== 'object' ||
-    body === null ||
-    Array.isArray(body)
-  ) {
-    return reply.BadRequest({ message: 'Request body must be an object' })
-  }
-
-  const result = Validator.validate(body,CreateCustomerRule)
+  const result = Validator.validate({...body},CreateCustomerRule)
 
   if (!result.valid) {
     return reply.UnprocessableContent({
@@ -6507,16 +6516,17 @@ app.POST('/customers', async (ctx, reply) => {
             with their schemas.
           </li>
           <li>
-            Always narrow the result using <code>result.valid</code>{" "}
-            before accessing <code>result.data</code>.
+            Always narrow the result using <code>result.valid</code> before
+            accessing <code>result.data</code>.
           </li>
           <li>
             Use <code>result.data</code> after validation so that normalized
             values are preserved.
           </li>
           <li>
-            Prefer passing ranges to <code>string()</code>, <code>number()</code>{" "}
-            and <code>array()</code> when both limits are known.
+            Prefer passing ranges to <code>string()</code>,{" "}
+            <code>number()</code> and <code>array()</code> when both limits are
+            known.
           </li>
           <li>
             Remember that array validation checks the array and its length, not
@@ -8033,7 +8043,7 @@ const workingLogger: ContextMiddleware = async (ctx, reply, next) => {
     ),
   },
 
- "auth-middleware": {
+  "auth-middleware": {
     title: "Authentication",
     eyebrow: "MIDDLEWARES",
     description:
@@ -8110,8 +8120,8 @@ type AuthMiddlewareOptions =
   | { mode: 'both'; cookieName: string }`}</Code>
         <P>
           The options type is a discriminated union. The <code>cookieName</code>{" "}
-          property is required in <code>cookie</code> and <code>both</code> mode,
-          and it is not accepted in <code>bearer</code> mode.
+          property is required in <code>cookie</code> and <code>both</code>{" "}
+          mode, and it is not accepted in <code>bearer</code> mode.
         </P>
 
         <H>Cookie authentication</H>
@@ -8379,8 +8389,7 @@ app.group(
           <li>
             <strong>Invalid or expired token</strong> — When the verifier
             returns <code>null</code>, the middleware returns an Unauthorized
-            response with the message{" "}
-            <code>Token is invalid or expired.</code>
+            response with the message <code>Token is invalid or expired.</code>
           </li>
           <li>
             <strong>Verification exception</strong> — Logs the error and
@@ -8741,7 +8750,10 @@ const returnedResponse: ContextMiddleware = async (ctx, reply, next) => {
       "Organize your application into independent feature modules with explicit dependencies, scoped providers, and centralized route registration.",
     body: (
       <>
-          <img src="/images/image-7.png" alt="LykosJS wolf modular architecture" />
+        <img
+          src="/images/image-7.png"
+          alt="LykosJS wolf modular architecture"
+        />
         <H>Feature-based architecture</H>
         <P>
           LykosJS uses a module-based architecture to organize application
@@ -8868,8 +8880,8 @@ app.listen(4000)`}</Code>
 │       ├── database.module.ts
 │       └── database.service.ts
 │
-├── app.ts
-└── main.ts`}</Code>
+├── modules.ts
+└── launch.ts`}</Code>
 
         <Note title="Keep module dependencies explicit" type="tip">
           Avoid placing every provider in one shared module. Prefer focused
@@ -8887,7 +8899,10 @@ app.listen(4000)`}</Code>
       "Manage dependencies through explicit providers, module scopes, and constructor bindings with LykosJS Dependency Injection.",
     body: (
       <>
-          <img src="/images/image-8.png" alt="LykosJS wolf dependency injection" />
+        <img
+          src="/images/image-8.png"
+          alt="LykosJS wolf dependency injection"
+        />
 
         <H>Overview</H>
         <P>
@@ -9070,6 +9085,12 @@ export class PersistenceModule extends DIModule {
         <Note title="Important" type="info">
           <code>value()</code> accepts a class token. It does not accept an
           arbitrary token/value pair.
+        </Note>
+
+        <Note title="Class tokens only" type="warning">
+          Both <code>value()</code> and <code>bind()</code> accept class
+          constructors as tokens. They do not support regular functions, arrow
+          functions, constants, or primitive values as tokens.
         </Note>
 
         <H>Module imports and exports</H>
@@ -9714,6 +9735,2988 @@ export class NotificationsService {
           it starts, allowing HTTP routes and real-time connections to run
           through the same LykosJS application.
         </P>
+      </>
+    ),
+  },
+
+  sequelize: {
+    title: "Sequelize",
+    eyebrow: "DATA",
+    description:
+      "Connect LykosJS to SQL databases with Sequelize: models as schemas, dependency-injected services, validation, pagination, transactions, associations and migrations.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>
+          LykosJS does not bundle an ORM. Database access is added through its
+          dependency injection system, so you can use Sequelize (or any other
+          library) without the framework knowing about it. Sequelize is a
+          promise-based ORM for PostgreSQL, MySQL, MariaDB, SQLite and Microsoft
+          SQL Server.
+        </P>
+        <P>
+          The REST starter already reserves a <code>schemas/</code> directory in
+          every feature module for database schemas. This guide uses that
+          directory for Sequelize models and wires them into your services with{" "}
+          <code>value()</code> and <code>bind()</code>.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── db/
+│       ├── sequelize.ts        # the Sequelize instance
+│       └── associations.ts     # relations between models
+├── launch.ts
+└── modules/
+    └── users/
+        ├── schemas/
+        │   └── user.schema.ts  # the model
+        ├── users.service.ts
+        ├── users.controller.ts
+        └── users.module.ts`}</Code>
+        <P>The integration has four parts:</P>
+        <List>
+          <li>
+            <b>Connection:</b> one shared <code>Sequelize</code> instance for
+            the whole application.
+          </li>
+          <li>
+            <b>Model:</b> a class that describes a table and its columns.
+          </li>
+          <li>
+            <b>Module:</b> registers the model with <code>value()</code> and
+            injects it into the service with <code>bind()</code>.
+          </li>
+          <li>
+            <b>Service:</b> contains the queries and throws HTTP exceptions when
+            something is missing or conflicts.
+          </li>
+        </List>
+
+        <H>Install</H>
+        <P>
+          Install Sequelize together with the driver that matches your database.
+        </P>
+        <Code lang="bash">{`# PostgreSQL
+bun add sequelize pg pg-hstore
+
+# MySQL / MariaDB
+bun add sequelize mysql2
+
+# SQLite
+bun add sequelize sqlite3
+
+# Microsoft SQL Server
+bun add sequelize tedious`}</Code>
+        <P>
+          Optionally add the CLI for migrations as a development dependency:
+        </P>
+        <Code lang="bash">{`bun add -d sequelize-cli`}</Code>
+        <Note title="The dialect must match the driver" type="info">
+          The <code>dialect</code> option you pass to Sequelize decides which
+          driver it loads. Installing <code>pg</code> while configuring{" "}
+          <code>mysql</code> fails when the first query runs.
+        </Note>
+
+        <H>Create the connection</H>
+        <P>
+          Create the Sequelize instance once and export it. Every model imports
+          this same instance.
+        </P>
+        <Code lang="ts">{`// src/config/db/sequelize.ts
+import { Sequelize } from 'sequelize'
+
+export const sequelize = new Sequelize(process.env.DATABASE_URL!, {
+  dialect: 'postgres',
+  logging: process.env.NODE_ENV === 'development' ? console.log : false,
+  pool: {
+    max: 10,
+    min: 0,
+    acquire: 30000,
+    idle: 10000,
+  },
+})`}</Code>
+        <Code lang="env">{`DATABASE_URL=postgres://user:password@localhost:5432/my_app`}</Code>
+        <P>
+          The <code>pool</code> options control how many connections the
+          application keeps open. Keep <code>max</code> lower than the
+          connection limit of your database server, especially when you run
+          several instances of the application.
+        </P>
+
+        <H>Define a model</H>
+        <P>
+          A model is a class that extends <code>Model</code> and is initialized
+          with <code>init()</code>. Declaring the attribute types gives you
+          typed queries and typed results.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import {
+  DataTypes,
+  Model,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from 'sequelize'
+import { sequelize } from '../../../config/db/sequelize'
+
+export class UserSchema extends Model<
+  InferAttributes<UserSchema>,
+  InferCreationAttributes<UserSchema>
+> {
+  declare id: CreationOptional<string>
+  declare email: string
+  declare firstName: string | null
+  declare lastName: string | null
+  declare createdAt: CreationOptional<Date>
+  declare updatedAt: CreationOptional<Date>
+}
+
+UserSchema.init(
+  {
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+      unique: true,
+    },
+    firstName: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    lastName: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  {
+    sequelize,
+    tableName: 'users',
+  },
+)`}</Code>
+        <Note title="Use declare for model attributes" type="warning">
+          Attribute fields must use <code>declare</code>. Without it, TypeScript
+          emits a real class field that shadows the getters and setters
+          Sequelize creates, and the attribute always reads as{" "}
+          <code>undefined</code>.
+        </Note>
+
+        <H>Soft deletes and timestamps</H>
+        <P>
+          Sequelize adds <code>createdAt</code> and <code>updatedAt</code>{" "}
+          automatically. If you want deleted rows to stay in the table, enable{" "}
+          <code>paranoid</code> in the model options.
+        </P>
+        <Code lang="ts">{`{
+  sequelize,
+  tableName: 'users',
+  paranoid: true, // destroy() sets deletedAt instead of removing the row
+}`}</Code>
+        <P>
+          With <code>paranoid</code> enabled, normal queries skip rows whose{" "}
+          <code>deletedAt</code> is set. Remember this when you read related
+          data: an association that points to a soft-deleted row comes back as{" "}
+          <code>null</code>, so code that reads a related record must handle a
+          missing value.
+        </P>
+
+        <H>Register the model in a module</H>
+        <P>
+          Register the model class with <code>value()</code>. The class itself
+          becomes the injection token, and the container injects the class, not
+          an instance. Then describe the service constructor with{" "}
+          <code>bind()</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+import { UsersController } from './users.controller'
+
+export class UsersModule extends DIModule {
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema),
+  ]
+
+  override controllers = [bind(UsersController, UsersService)]
+}`}</Code>
+        <P>
+          The service receives the model through its constructor. Use{" "}
+          <code>typeof UserSchema</code> as the type, because you inject the
+          class and call its static methods such as <code>findByPk()</code>.
+        </P>
+        <Note title="value() takes a class" type="info">
+          <code>value()</code> accepts a class token. Passing a plain object or
+          an instance is not supported. Models are classes, which makes them a
+          good fit.
+        </Note>
+
+        <H>Write the service</H>
+        <P>
+          The service owns every query. It converts missing rows and constraint
+          violations into the HTTP exceptions described in the{" "}
+          <a href="/docs/v1.0.0/errors">Error handling</a> page.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { ConflictException, NotFoundException } from 'lykosjs'
+import { UniqueConstraintError } from 'sequelize'
+import type { UserSchema } from './schemas/user.schema'
+
+export interface CreateUserInput {
+  email: string
+  firstName?: string | null
+  lastName?: string | null
+}
+
+export type UpdateUserInput = Partial<CreateUserInput>
+
+export class UsersService {
+  constructor(private readonly userSchema: typeof UserSchema) {}
+
+  async create(input: CreateUserInput) {
+    try {
+      return await this.userSchema.create(input)
+    } catch (error) {
+      if (error instanceof UniqueConstraintError) {
+        throw new ConflictException('A user with this email already exists')
+      }
+
+      throw error
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const { count: total, rows: users } =
+      await this.userSchema.findAndCountAll({
+        order: [['createdAt', 'DESC']],
+        limit,
+        offset: (page - 1) * limit,
+      })
+
+    return {
+      users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    const user = await this.userSchema.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: UpdateUserInput) {
+    const user = await this.findOne(id)
+
+    return user.update(input)
+  }
+
+  async delete(id: string) {
+    const user = await this.findOne(id)
+
+    await user.destroy()
+  }
+}`}</Code>
+
+        <H>Use it from a controller</H>
+        <P>
+          Validate untrusted input with the Validator before it reaches the
+          service. The controller only reads the request, calls the service and
+          builds the response.
+        </P>
+        <Code lang="ts">{`import { defineSchema, Validator, type ContextHandler } from 'lykosjs'
+import type { UsersService } from './users.service'
+
+export const CreateUserRule = defineSchema({
+  email: Validator.text().trim().lowercase().email().required(),
+  firstName: Validator.string(1, 50).nullable(),
+  lastName: Validator.string(1, 50).nullable(),
+})
+
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  readonly create: ContextHandler = async (ctx, reply) => {
+    const body = await ctx.json<{
+    email: string,
+    firstName: string,
+    lastName: string
+    }>()
+
+    const result = Validator.validate(body, CreateUserRule)
+
+    if (!result.valid) {
+      return reply.UnprocessableContent({
+        message: 'Validation failed',
+        errors: result.errors,
+      })
+    }
+
+    const user = await this.usersService.create(result.data)
+
+    return reply.Created({ data: user })
+  }
+
+  readonly findAll: ContextHandler = async (ctx, reply) => {
+    const page = Math.max(Number(ctx.query.get('page') ?? 1), 1)
+    const limit = Math.min(Number(ctx.query.get('limit') ?? 10), 100)
+
+    return reply.OK(await this.usersService.findAll(page, limit))
+  }
+
+  readonly findOne: ContextHandler = async (ctx, reply) => {
+    return reply.OK({ data: await this.usersService.findOne(ctx.params.id) })
+  }
+}`}</Code>
+        <Note title="Always cap the page size" type="tip">
+          The example clamps <code>limit</code> to 100. Never pass a limit from
+          the query string to the database without an upper bound.
+        </Note>
+
+        <H>Connect before you listen</H>
+        <P>
+          Open the database connection before the server starts accepting
+          requests, so a wrong password or an unreachable host fails at startup
+          instead of on the first request.
+        </P>
+        <Code lang="ts">{`// src/launch.ts
+import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
+import { sequelize } from './config/db/sequelize'
+import { setupAssociations } from './config/db/associations'
+
+async function launch() {
+  await sequelize.authenticate()
+  setupAssociations()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  app.listen(4000, () => console.log('LykosJS is running at http://localhost:4000'))
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+        <P>
+          To close the pool when the process stops, call{" "}
+          <code>sequelize.close()</code> from your shutdown handler.
+        </P>
+        <Code lang="ts">{`process.on('SIGTERM', async () => {
+  await sequelize.close()
+  process.exit(0)
+})`}</Code>
+
+        <H>Associations</H>
+        <P>
+          Define relations after all models have been initialized. A separate
+          file keeps the models free of circular imports.
+        </P>
+        <Code lang="ts">{`// src/config/db/associations.ts
+import { UserSchema } from '../../modules/users/schemas/user.schema'
+import { PostSchema } from '../../modules/posts/schemas/post.schema'
+
+export function setupAssociations() {
+  UserSchema.hasMany(PostSchema, { foreignKey: 'authorId', as: 'posts' })
+  PostSchema.belongsTo(UserSchema, { foreignKey: 'authorId', as: 'author' })
+}`}</Code>
+        <P>
+          Load the related data with <code>include</code>. The <code>as</code>{" "}
+          value must match the alias you used when defining the association, and{" "}
+          <code>include</code> needs the model class as a value, not only as a
+          type.
+        </P>
+        <Code lang="ts">{`import { UserSchema } from '../users/schemas/user.schema'
+
+const posts = await this.postSchema.findAll({
+  include: [
+    {
+      model: UserSchema,
+      as: 'author',
+      attributes: ['id', 'firstName', 'lastName'],
+    },
+  ],
+})`}</Code>
+        <Note title="Related rows can be missing" type="warning">
+          A <code>belongsTo</code> include is a left join. If the related row
+          was deleted, or soft-deleted with <code>paranoid</code>,{" "}
+          <code>post.author</code> is <code>null</code>. Check it before you
+          read its properties.
+        </Note>
+
+        <H>Pagination with associations</H>
+        <P>
+          <code>findAndCountAll()</code> returns the rows and the total in a
+          single call. When the query includes a <code>hasMany</code>{" "}
+          association, rows are duplicated by the join and the count becomes
+          inaccurate. Add <code>distinct: true</code> to count unique primary
+          keys.
+        </P>
+        <Code lang="ts">{`const { count, rows } = await this.userSchema.findAndCountAll({
+  include: [{ model: PostSchema, as: 'posts' }],
+  distinct: true,
+  limit,
+  offset,
+})`}</Code>
+
+        <H>Transactions</H>
+        <P>
+          Use a managed transaction when several writes must succeed or fail
+          together. Sequelize commits when the callback resolves and rolls back
+          when it throws.
+        </P>
+        <Code lang="ts">{`import { sequelize } from '../../config/db/sequelize'
+
+async createWithProfile(input: CreateUserInput, bio: string) {
+  return sequelize.transaction(async (transaction) => {
+    const user = await this.userSchema.create(input, { transaction })
+
+    await this.profileSchema.create(
+      { userId: user.id, bio },
+      { transaction },
+    )
+
+    return user
+  })
+}`}</Code>
+        <Note title="Pass the transaction to every query" type="warning">
+          A query that does not receive <code>{`{ transaction }`}</code> runs
+          outside the transaction. It is not rolled back and it may not see the
+          uncommitted rows.
+        </Note>
+
+        <H>Migrations</H>
+        <P>
+          Use migrations to change the schema in a controlled, repeatable way.
+          Initialize the CLI once and let it generate and run migration files.
+        </P>
+        <Code lang="bash">{`bunx sequelize-cli init
+bunx sequelize-cli migration:generate --name create-users
+bunx sequelize-cli db:migrate
+bunx sequelize-cli db:migrate:undo`}</Code>
+        <P>
+          <code>sequelize.sync()</code> creates missing tables from your models.
+          It is convenient in early development and in tests.
+        </P>
+        <Note
+          title="Do not use sync() with force or alter in production"
+          type="warning"
+        >
+          <code>{`sync({ force: true })`}</code> drops every table before
+          recreating it, and <code>{`sync({ alter: true })`}</code> rewrites
+          columns to match your models. Both can destroy data. Use migrations
+          for every production schema change.
+        </Note>
+
+        <H>Handle database errors</H>
+        <P>
+          Sequelize throws its own error classes. Translate the ones that map to
+          a client problem and let everything else propagate, so unexpected
+          failures are not hidden.
+        </P>
+        <Code lang="ts">{`import {
+  ConflictException,
+  UnprocessableEntityException,
+} from 'lykosjs'
+import {
+  UniqueConstraintError,
+  ValidationError,
+  ForeignKeyConstraintError,
+} from 'sequelize'
+
+export function toHttpException(error: unknown): unknown {
+  if (error instanceof UniqueConstraintError) {
+    return new ConflictException('Resource already exists')
+  }
+
+  if (error instanceof ForeignKeyConstraintError) {
+    return new UnprocessableEntityException('Related resource does not exist')
+  }
+
+  if (error instanceof ValidationError) {
+    return new UnprocessableEntityException({
+      message: 'Validation failed',
+      errors: error.errors.map((item) => ({
+        field: item.path,
+        message: item.message,
+      })),
+    })
+  }
+
+  return error
+}
+
+// Usage inside a service
+try {
+  return await this.userSchema.create(input)
+} catch (error) {
+  throw toHttpException(error)
+}`}</Code>
+        <P>
+          <code>UniqueConstraintError</code> extends{" "}
+          <code>ValidationError</code>, so check it first. Never send the raw
+          Sequelize error to a client: it can contain the SQL statement and
+          table details.
+        </P>
+
+        <H>Test services</H>
+        <P>
+          Because the model is injected, a unit test can pass a small fake
+          instead of a real database.
+        </P>
+        <Code lang="ts">{`import { describe, expect, it, mock } from 'bun:test'
+import { NotFoundException } from 'lykosjs'
+import { UsersService } from '../users.service'
+
+describe('UsersService', () => {
+  it('throws NotFoundException when the user does not exist', async () => {
+    const userSchema = {
+      findByPk: mock(async () => null),
+    }
+
+    const service = new UsersService(userSchema as never)
+
+    await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+    expect(userSchema.findByPk).toHaveBeenCalledWith('missing')
+  })
+})`}</Code>
+        <P>
+          For queries, constraints and transactions, run integration tests
+          against a real test database. A mock cannot tell you whether a query
+          is valid.
+        </P>
+
+        <H>Common mistakes</H>
+        <Code lang="ts">{`// Incorrect: a class field shadows the Sequelize accessor
+class UserSchema extends Model {
+  id!: string
+}
+
+// Correct
+class UserSchema extends Model {
+  declare id: string
+}
+
+// Incorrect: registering an instance
+override providers = [value(new UserSchema())]
+
+// Correct: register the class
+override providers = [value(UserSchema)]
+
+// Incorrect: the model is used before init() runs
+// (the file that calls UserSchema.init() was never imported)
+
+// Correct: import the model file so init() executes before the first query
+
+// Incorrect: query outside the transaction
+await sequelize.transaction(async (transaction) => {
+  await this.userSchema.create(input) // not part of the transaction
+})
+
+// Correct
+await sequelize.transaction(async (transaction) => {
+  await this.userSchema.create(input, { transaction })
+})
+
+// Incorrect: reading a relation that may be null
+return post.author.firstName
+
+// Correct
+return post.author?.firstName ?? null`}</Code>
+
+        <H>Best practices</H>
+        <List>
+          <li>Create one Sequelize instance and share it.</li>
+          <li>
+            Keep queries inside services. Controllers should not touch models.
+          </li>
+          <li>Validate input before it reaches a model.</li>
+          <li>
+            Cap pagination limits and use <code>distinct: true</code> with
+            included <code>hasMany</code> relations.
+          </li>
+          <li>Pass the transaction to every query inside a transaction.</li>
+          <li>
+            Use migrations in production, not <code>sync()</code>.
+          </li>
+          <li>
+            Handle <code>null</code> on every optional association.
+          </li>
+          <li>Never expose raw database errors to API clients.</li>
+        </List>
+
+        <Note title="Models in, plain data out" type="tip">
+          A Sequelize instance carries methods and internal state. When you
+          return data to clients or put it in a cache, convert it with{" "}
+          <code>user.toJSON()</code> so only plain data leaves the service.
+        </Note>
+      </>
+    ),
+  },
+
+  drizzle: {
+    title: "Drizzle",
+    eyebrow: "DATA",
+    description:
+      "Use Drizzle ORM with LykosJS: a typed schema in TypeScript, a database connection shared through dependency injection, relational queries, transactions and migrations.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>
+          Drizzle is a TypeScript ORM that stays close to SQL. You describe your
+          tables as TypeScript objects, and every query, insert and result is
+          typed from that description. There are no decorators and no model
+          classes.
+        </P>
+        <P>
+          LykosJS does not bundle a database layer, so Drizzle connects through
+          dependency injection. The pattern is simple: define your tables in
+          schema files inside their respective feature modules, wrap the Drizzle
+          connection in a <code>Database</code> class, register that class as a
+          provider, and inject it into the services that need it.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── db/
+│       ├── connect-db.ts       # connection check
+│       ├── drizzle.ts          # pool + Database class
+│       └── migration.ts        # migration runner
+├── modules/
+│   ├── users/
+│   │   ├── schemas/
+│   │   │   └── user.schema.ts # users table + inferred types
+│   │   ├── users.module.ts
+│   │   ├── users.service.ts
+│   │   └── users.controller.ts
+│   └── posts/
+│       ├── schemas/
+│       │   └── post.schema.ts # posts table + inferred types
+│       ├── posts.module.ts
+│       ├── posts.service.ts
+│       └── posts.controller.ts
+├── launch.ts
+└── drizzle/                    # generated SQL migrations
+drizzle.config.ts               # drizzle-kit configuration`}</Code>
+
+        <H>Install</H>
+        <P>
+          This guide uses PostgreSQL through the <code>pg</code> driver. Drizzle
+          supports other dialects with their own drivers.
+        </P>
+        <Code lang="bash">{`bun add drizzle-orm pg
+bun add -d drizzle-kit @types/pg`}</Code>
+        <Note title="Other databases" type="info">
+          For MySQL use <code>drizzle-orm/mysql2</code> with
+          <code> mysql2</code>, and for SQLite use{" "}
+          <code>drizzle-orm/bun-sqlite</code> with Bun's built-in SQLite. The
+          schema helpers come from the matching dialect module, for example{" "}
+          <code>drizzle-orm/mysql-core</code>.
+        </Note>
+
+        <H>Define the schema</H>
+        <P>
+          Tables are plain TypeScript objects created with the dialect's table
+          helper. Keep each schema inside its own feature module instead of
+          maintaining one central schema file. Drizzle infers the row types
+          directly from each table definition.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  boolean,
+  pgEnum,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
+
+import { UserRole } from './enums/user-role'
+
+export const userRoleEnum = pgEnum(
+  'user_role',
+  Object.values(UserRole) as [string, ...string[]],
+)
+
+export const UserSchema = pgTable(
+  'users',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+
+    firstName: varchar('firstName', { length: 50 }).notNull(),
+
+    lastName: varchar('lastName', { length: 50 }).notNull(),
+
+    username: varchar('username', { length: 255 }).notNull(),
+
+    email: varchar('email', { length: 255 }).notNull(),
+
+    password: text('password').notNull(),
+
+    role: userRoleEnum().default(UserRole.USER).notNull(),
+
+    isActive: boolean('isActive').default(true).notNull(),
+
+    lastLoginAt: timestamp('lastLoginAt', {
+      mode: 'date',
+    }),
+
+    refreshToken: text('refreshToken'),
+
+    createdAt: timestamp('createdAt', {
+      mode: 'date',
+    })
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp('updatedAt', {
+      mode: 'date',
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('users_username_unique').on(table.username),
+    uniqueIndex('users_email_unique').on(table.email),
+  ],
+)
+
+export type User = typeof UserSchema.$inferSelect
+export type NewUser = typeof UserSchema.$inferInsert`}</Code>
+        <P>
+          <code>$inferSelect</code> is the type of a row you read, and{" "}
+          <code>$inferInsert</code> is the type you pass when inserting, where
+          columns with defaults are optional.
+        </P>
+        <List>
+          <li>
+            <code>pgTable()</code> defines the PostgreSQL table.
+          </li>
+          <li>
+            <code>pgEnum()</code> creates a PostgreSQL enum from your{" "}
+            <code>UserRole</code> values.
+          </li>
+          <li>
+            <code>uniqueIndex()</code> creates unique indexes for the username
+            and email columns.
+          </li>
+          <li>
+            <code>User</code> represents a selected database row.
+          </li>
+          <li>
+            <code>NewUser</code> represents an insert input, with columns that
+            have defaults being optional.
+          </li>
+        </List>
+        <Note title="Schema files do not need dependency injection" type="info">
+          <code>UserSchema</code> is a Drizzle table object, not a class
+          constructor. Keep it as a normal exported <code>const</code> and
+          import it directly wherever you need it. The DI container only needs
+          to register the <code>Database</code> class.
+        </Note>
+
+        <H>Create the database connection</H>
+        <P>
+          Create one PostgreSQL pool and one Drizzle connection. The{" "}
+          <code>Database</code> class wraps the connection so LykosJS can inject
+          it into services. The schema object passed to Drizzle is assembled
+          from the schema files inside your feature modules. This does not
+          require moving those files into a central directory.
+        </P>
+        <Code lang="ts">{`// src/config/db/drizzle.ts
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { Pool } from 'pg'
+
+import { UserSchema } from '../../modules/users/schemas/users.schema'
+import { PostSchema } from '../../modules/posts/schemas/posts.schema'
+
+// Import other feature schemas here as your application grows.
+const schema = {
+  users: UserSchema,
+  posts: PostSchema,
+}
+
+export const pool = new Pool({
+  host: process.env.DB_HOST || 'localhost',
+  port: Number(process.env.DB_PORT || 5432),
+  database: process.env.DB_NAME!,
+  user: process.env.DB_USERNAME!,
+  password: process.env.DB_PASSWORD!,
+  ssl:
+    process.env.DB_SSL === 'true'
+      ? {
+          rejectUnauthorized: false,
+        }
+      : undefined,
+})
+
+const connection = drizzle(pool, { schema })
+
+export class Database {
+  readonly connection = connection
+
+  async close() {
+    await pool.end()
+  }
+}
+
+export const database = connection`}</Code>
+        <P>
+          The <code>Database</code> class has no constructor dependencies, so
+          LykosJS can register it directly. Every service that injects{" "}
+          <code>Database</code> accesses the same Drizzle connection through{" "}
+          <code>this.db.connection</code>.
+        </P>
+        <Note title="Passing the schema enables relational queries" type="info">
+          The <code>{`{ schema }`}</code> option enables <code>db.query</code>,
+          Drizzle's relational query API. In this example, the tables are
+          registered as <code>users</code> and <code>posts</code>, so you can
+          access them through <code>database.query.users</code> and{" "}
+          <code>database.query.posts</code>. Without the schema option, the
+          regular query builder (<code>select</code>, <code>insert</code>,{" "}
+          <code>update</code>, <code>delete</code>) is still available.
+        </Note>
+
+        <H>Connect to PostgreSQL</H>
+        <P>
+          Check the database connection before starting the application. A
+          simple query verifies that PostgreSQL is reachable.
+        </P>
+        <Code lang="ts">{`// src/config/db/connect-db.ts
+import { pool } from './drizzle'
+
+export async function connectDB(): Promise<void> {
+  try {
+    await pool.query('SELECT 1')
+
+    console.log('Database connected successfully.')
+  } catch (error) {
+    console.error('Failed to connect to database:', error)
+    throw error
+  }
+}`}</Code>
+
+        <H>Run migrations</H>
+        <P>
+          Use Drizzle Kit to generate SQL migration files from your schema files
+          and apply them to the database. Since schemas are distributed across
+          feature modules, configure Drizzle Kit with a glob pattern to discover
+          them all.
+        </P>
+        <Code lang="ts">{`// src/config/db/migration.ts
+import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { database } from './drizzle'
+
+export async function migrateDB() {
+  await migrate(database, {
+    migrationsFolder: './drizzle',
+  })
+
+  console.log('Database migrations completed.')
+}`}</Code>
+
+        <H>Register the database in a module</H>
+        <P>
+          The <code>Database</code> class is a regular provider. You do not need
+          <code> value()</code> or <code>bind()</code> because it has no
+          constructor dependencies. Register it in the feature module and inject
+          it into the services that need database access.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import {
+  AuthMiddleware,
+  bind,
+  defineAuth,
+  DIModule,
+  Lykos,
+} from 'lykosjs'
+
+import { NotificationsModule } from '../notifications/notifications.module'
+import { Database } from '../../config/db/drizzle'
+import { UsersService } from './users.service'
+import { NotificationsService } from '../notifications/notifications.service'
+import { UsersController } from './users.controller'
+import { UsersRouter } from './users.route'
+import { UserActiveMiddleware } from '../../config/middlewares/user-active.middleware'
+import { RolesMiddleware } from '../../config/middlewares/roles.middleware'
+
+export class UsersModule extends DIModule {
+  override imports = [NotificationsModule]
+
+  override providers = [
+    Database,
+    bind(UsersService, Database, NotificationsService),
+    UserActiveMiddleware,
+    RolesMiddleware,
+  ]
+
+  override controllers = [
+    bind(UsersController, UsersService),
+  ]
+
+  override routers = [
+    bind(
+      UsersRouter,
+      Lykos,
+      UsersController,
+      AuthMiddleware,
+      UserActiveMiddleware,
+      RolesMiddleware,
+    ),
+  ]
+
+  override auth = defineAuth({
+    verifier: UsersController,
+    mode: 'cookie',
+    cookieName: 'accessToken',
+  })
+}`}</Code>
+        <P>
+          <code>NotificationsModule</code> must export{" "}
+          <code>NotificationsService</code> so it can be resolved inside{" "}
+          <code>UsersModule</code>.
+        </P>
+        <Note
+          title="Keep providers and exports in the correct scope"
+          type="info"
+        >
+          An imported module only exposes the providers it exports. Make sure{" "}
+          <code>NotificationsModule</code> includes{" "}
+          <code>NotificationsService</code> in its exports.
+        </Note>
+
+        <H>Write queries in a service</H>
+        <P>
+          The service reads and writes through <code>this.db.connection</code>.
+          Because the schema is typed, a wrong column name or a wrong value type
+          is a compile-time error. You can inject other services alongside{" "}
+          <code>Database</code> using <code>bind()</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import {
+  count,
+  desc,
+  eq,
+} from 'drizzle-orm'
+
+import {
+  ConflictException,
+  NotFoundException,
+} from 'lykosjs'
+
+import type { Database } from '../../config/db/drizzle'
+import type { NotificationsService } from '../notifications/notifications.service'
+
+import {
+  UserSchema,
+  type NewUser,
+} from './schemas/users.schema'
+
+import { isUniqueViolation } from '../../config/db/errors'
+
+export class UsersService {
+  constructor(
+    private readonly db: Database,
+    private readonly notificationsService: NotificationsService,
+  ) {}
+
+  private get connection() {
+    return this.db.connection
+  }
+
+  async create(input: NewUser) {
+    try {
+      const [user] = await this.connection
+        .insert(UserSchema)
+        .values(input)
+        .returning()
+
+      return user
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          'A user with this email or username already exists',
+        )
+      }
+
+      throw error
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const [rows, [{ total }]] = await Promise.all([
+      this.connection
+        .select()
+        .from(UserSchema)
+        .orderBy(desc(UserSchema.createdAt))
+        .limit(limit)
+        .offset((page - 1) * limit),
+
+      this.connection
+        .select({ total: count() })
+        .from(UserSchema),
+    ])
+
+    return {
+      users: rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    const [user] = await this.connection
+      .select()
+      .from(UserSchema)
+      .where(eq(UserSchema.id, id))
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: Partial<NewUser>) {
+    const [user] = await this.connection
+      .update(UserSchema)
+      .set(input)
+      .where(eq(UserSchema.id, id))
+      .returning()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async delete(id: string) {
+    const [deleted] = await this.connection
+      .delete(UserSchema)
+      .where(eq(UserSchema.id, id))
+      .returning({ id: UserSchema.id })
+
+    if (!deleted) {
+      throw new NotFoundException('User not found')
+    }
+  }
+}`}</Code>
+        <P>
+          Inserts, updates and deletes return an array of rows when you call{" "}
+          <code>returning()</code>. Destructure the first element, and treat a
+          missing element as "not found".
+        </P>
+        <Note title="Use the actual schema fields" type="info">
+          This example uses the fields defined in <code>UserSchema</code>, such
+          as <code>firstName</code>, <code>lastName</code>,{" "}
+          <code>username</code>, <code>email</code> and <code>role</code>. The
+          inferred <code>NewUser</code> type also includes the database fields
+          with their insert requirements.
+        </Note>
+
+        <H>Dynamic filters</H>
+        <P>
+          <code>and()</code> ignores <code>undefined</code> conditions, which
+          makes optional filters easy to build.
+        </P>
+        <Code lang="ts">{`import { and, eq, ilike } from 'drizzle-orm'
+
+import { UserSchema } from './schemas/users.schema'
+import { UserRole } from './enums/user-role'
+
+async search(filters: {
+  search?: string
+  role?: UserRole
+  isActive?: boolean
+}) {
+  const where = and(
+    filters.search
+      ? ilike(UserSchema.username, '%' + filters.search + '%')
+      : undefined,
+
+    filters.role
+      ? eq(UserSchema.role, filters.role)
+      : undefined,
+
+    filters.isActive !== undefined
+      ? eq(UserSchema.isActive, filters.isActive)
+      : undefined,
+  )
+
+  return this.connection
+    .select()
+    .from(UserSchema)
+    .where(where)
+}`}</Code>
+        <Note title="Values are parameterized" type="info">
+          Drizzle sends values as query parameters, so the search term above is
+          not concatenated into the SQL string. The <code>%</code> wildcards are
+          part of the parameter value.
+        </Note>
+
+        <H>Relational queries</H>
+        <P>
+          With tables and relations registered in the database schema,{" "}
+          <code>db.query</code> loads nested data through Drizzle's relational
+          query API.
+        </P>
+        <P>
+          Keep the table and its relations inside the feature module that owns
+          them. For example, the posts module can define its table and relations
+          using the users schema imported from the users module.
+        </P>
+        <Code lang="ts">{`// src/modules/posts/schemas/post.schema.ts
+import { relations } from 'drizzle-orm'
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core'
+
+import { UserSchema } from '../../users/schemas/users.schema'
+
+export const PostSchema = pgTable('posts', {
+  id: uuid('id').defaultRandom().primaryKey(),
+
+  title: varchar('title', { length: 200 }).notNull(),
+
+  body: text('body').notNull(),
+
+  authorId: uuid('authorId')
+    .notNull()
+    .references(() => UserSchema.id, { onDelete: 'cascade' }),
+
+  createdAt: timestamp('createdAt', {
+    mode: 'date',
+  })
+    .defaultNow()
+    .notNull(),
+})
+
+export const postsRelations = relations(PostSchema, ({ one }) => ({
+  author: one(UserSchema, {
+    fields: [PostSchema.authorId],
+    references: [UserSchema.id],
+  }),
+}))`}</Code>
+        <P>
+          Define the inverse relation in the users schema if you want to query a
+          user's posts through <code>with</code>.
+        </P>
+        <Code lang="ts">{`// Add to src/modules/users/schemas/user.schema.ts
+import { relations } from 'drizzle-orm'
+import { PostSchema } from '../../posts/schemas/posts.schema'
+
+export const usersRelations = relations(UserSchema, ({ many }) => ({
+  posts: many(PostSchema),
+}))`}</Code>
+        <P>
+          Add the posts table and both relation definitions to the schema object
+          passed to <code>drizzle()</code>. The schema object is only an
+          aggregation point for Drizzle's relational API; the actual table
+          definitions remain inside their respective feature modules.
+        </P>
+        <Code lang="ts">{`// src/config/db/drizzle.ts
+import { UserSchema, usersRelations } from '../../modules/users/schemas/users.schema'
+import { PostSchema, postsRelations } from '../../modules/posts/schemas/posts.schema'
+
+const schema = {
+  users: UserSchema,
+  posts: PostSchema,
+  usersRelations,
+  postsRelations,
+}
+
+// Pass this schema object to drizzle(pool, { schema }).`}</Code>
+        <P>You can now query a user together with their posts:</P>
+        <Code lang="ts">{`async findWithPosts(id: string) {
+  const user = await this.connection.query.users.findFirst({
+    where: (table, { eq }) => eq(table.id, id),
+    with: {
+      posts: true,
+    },
+  })
+
+  if (!user) {
+    throw new NotFoundException('User not found')
+  }
+
+  return user
+}`}</Code>
+        <P>
+          Use <code>findMany()</code> for lists and <code>findFirst()</code> for
+          a single row. For queries that need joins or aggregates, use the query
+          builder instead.
+        </P>
+
+        <H>Transactions</H>
+        <P>
+          <code>db.transaction()</code> commits when the callback resolves and
+          rolls back when it throws. Use the <code>tx</code> object, not{" "}
+          <code>this.connection</code>, for every query inside the callback.
+        </P>
+        <Code lang="ts">{`async createWithPost(
+  input: NewUser,
+  title: string,
+  body: string,
+) {
+  return this.connection.transaction(async (tx) => {
+    const [user] = await tx
+      .insert(UserSchema)
+      .values(input)
+      .returning()
+
+    await tx.insert(PostSchema).values({
+      title,
+      body,
+      authorId: user.id,
+    })
+
+    return user
+  })
+}`}</Code>
+        <Note title="Do not mix connection and tx" type="warning">
+          A query that uses <code>this.connection</code> inside a transaction
+          callback runs outside the transaction. It is not rolled back with the
+          rest.
+        </Note>
+
+        <H>Migrations</H>
+        <P>
+          Drizzle Kit compares your schema files with the previous state and
+          generates SQL migration files. Since each feature module owns its
+          schema, use a glob pattern to include all schema files.
+        </P>
+        <Code lang="ts">{`// drizzle.config.ts
+import { defineConfig } from 'drizzle-kit'
+
+export default defineConfig({
+  dialect: 'postgresql',
+  schema: './src/modules/**/schemas/*.schema.ts',
+  out: './drizzle',
+  dbCredentials: {
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 5432),
+    database: process.env.DB_NAME!,
+    user: process.env.DB_USERNAME!,
+    password: process.env.DB_PASSWORD!,
+    ssl:
+      process.env.DB_SSL === 'true'
+        ? {
+            rejectUnauthorized: false,
+          }
+        : undefined,
+  },
+})`}</Code>
+        <Code lang="bash">{`# Generate SQL migrations from schema changes
+bunx drizzle-kit generate
+
+# Apply pending migrations
+bunx drizzle-kit migrate
+
+# Push the schema directly (development only)
+bunx drizzle-kit push
+
+# Browse your data
+bunx drizzle-kit studio`}</Code>
+        <P>
+          You can also apply migrations from your own code, for example during
+          application startup or in a deployment step.
+        </P>
+        <Code lang="ts">{`import { migrate } from 'drizzle-orm/node-postgres/migrator'
+import { database } from './config/db/drizzle'
+
+await migrate(database, {
+  migrationsFolder: './drizzle',
+})`}</Code>
+        <Note title="push is for development" type="warning">
+          <code>drizzle-kit push</code> changes the database directly without a
+          migration file. It is useful for prototyping. For any shared or
+          production database, use <code>generate</code> and{" "}
+          <code>migrate</code> so every change is reviewed and recorded.
+        </Note>
+
+        <H>Start and stop the application</H>
+        <P>
+          Connect to PostgreSQL and run migrations before starting the server.
+          The same <code>Database</code> provider is shared with your feature
+          modules and can be closed during application shutdown.
+        </P>
+        <Code lang="ts">{`// src/modules.ts
+import { UsersModule } from './modules/users/users.module'
+import { PostsModule } from './modules/posts/posts.module'
+
+export const Modules = [
+  UsersModule,
+  PostsModule,
+]`}</Code>
+        <Code lang="ts">{`// src/launch.ts
+import { Lykos } from 'lykosjs'
+
+import { Modules } from './modules'
+import { connectDB } from './config/db/connect-db'
+import { migrateDB } from './config/db/migration'
+import { pool } from './config/db/drizzle'
+
+async function launch() {
+  await connectDB()
+  await migrateDB()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  const server = app.listen(4000, () =>
+    console.log('LykosJS is running at http://localhost:4000'),
+  )
+
+  process.on('SIGTERM', async () => {
+    server.stop()
+    await pool.end()
+    process.exit(0)
+  })
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+        <P>
+          If you prefer to manage the database lifecycle through dependency
+          injection, register the <code>Database</code> provider in a root
+          database module and resolve it for shutdown instead of managing the
+          pool directly.
+        </P>
+
+        <H>Handle database errors</H>
+        <P>
+          Driver errors differ between databases. For PostgreSQL, a unique
+          violation has the code <code>23505</code>. Depending on the driver and
+          error wrapper, the original PostgreSQL error may be available through
+          the thrown error itself or its <code>cause</code>.
+        </P>
+        <Code lang="ts">{`// src/config/db/errors.ts
+function readCode(value: unknown): string | undefined {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'code' in value
+  ) {
+    const code = (value as { code: unknown }).code
+
+    return typeof code === 'string' ? code : undefined
+  }
+
+  return undefined
+}
+
+export function isUniqueViolation(error: unknown): boolean {
+  const cause =
+    typeof error === 'object' &&
+    error !== null &&
+    'cause' in error
+      ? (error as { cause: unknown }).cause
+      : undefined
+
+  return (
+    readCode(error) === '23505' ||
+    readCode(cause) === '23505'
+  )
+}`}</Code>
+        <P>
+          You can use this helper in services to convert database constraint
+          errors into HTTP exceptions such as <code>ConflictException</code>. Do
+          not expose raw database errors to clients.
+        </P>
+
+        <H>Combine with the Validator</H>
+        <P>
+          Drizzle types describe the database. The Validator checks request
+          input at runtime. Validate first, then pass only the validated fields
+          to the service.
+        </P>
+        <Code lang="ts">{`import {
+  defineSchema,
+  Validator,
+} from 'lykosjs'
+
+export const CreateUserRule = defineSchema({
+  firstName: Validator.string(2, 50).required(),
+  lastName: Validator.string(2, 50).required(),
+  username: Validator.string(3, 255).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  password: Validator.string(8, 100).required(),
+})
+
+const result = Validator.validate(body, CreateUserRule)
+
+if (!result.valid) {
+  return reply.UnprocessableContent({
+    errors: result.errors,
+  })
+}
+
+const user = await this.usersService.create(result.data)`}</Code>
+        <Note title="Never insert the raw request body" type="warning">
+          Passing <code>body</code> straight to <code>values()</code> lets a
+          client set columns you did not intend, such as <code>role</code>,{" "}
+          <code>isActive</code> or <code>refreshToken</code>. Insert only
+          validated fields.
+        </Note>
+
+        <H>Testing</H>
+        <P>
+          Drizzle queries are best tested against a real test database, because
+          a mock cannot confirm that the SQL is valid. Point the tests at a
+          separate database and clean the tables before each test.
+        </P>
+        <Code lang="ts">{`import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from 'bun:test'
+
+import { Database } from '../../../config/db/drizzle'
+import { UserSchema } from '../schemas/users.schema'
+import { UsersService } from '../users.service'
+
+const database = new Database()
+
+// Provide a test implementation or mock for NotificationsService.
+const notificationsService = {} as NotificationsService
+
+const service = new UsersService(
+  database,
+  notificationsService,
+)
+
+describe('UsersService', () => {
+  beforeEach(async () => {
+    await database.connection.delete(UserSchema)
+  })
+
+  afterAll(async () => {
+    await database.close()
+  })
+
+  it('creates and reads a user', async () => {
+    const created = await service.create({
+      firstName: 'Zen',
+      lastName: 'Allaham',
+      username: 'zen-test',
+      email: 'zen@example.com',
+      password: 'hashed-password',
+    })
+
+    const found = await service.findOne(created.id)
+
+    expect(found.email).toBe('zen@example.com')
+    expect(found.username).toBe('zen-test')
+  })
+})`}</Code>
+        <P>
+          Use a dedicated test database and a test implementation of{" "}
+          <code>NotificationsService</code> when testing the service. Do not run
+          destructive test cleanup against your development or production
+          database.
+        </P>
+
+        <H>Common mistakes</H>
+        <Code lang="ts">{`// Incorrect: forgetting the schema, so db.query is unavailable
+const db = drizzle(pool)
+
+// Correct
+const db = drizzle(pool, {
+  schema: {
+    users: UserSchema,
+    posts: PostSchema,
+  },
+})
+
+// Incorrect: registering the table object as a provider
+override providers = [UserSchema]
+
+// Correct: register the Database class
+override providers = [Database]
+
+// Incorrect: passing the Drizzle client as a DI token
+bind(UsersService, database)
+
+// Correct: inject the Database class
+bind(UsersService, Database)
+
+// Incorrect: update without where changes every row
+await this.connection
+  .update(UserSchema)
+  .set({ role: UserRole.ADMIN })
+
+// Correct
+await this.connection
+  .update(UserSchema)
+  .set({ role: UserRole.ADMIN })
+  .where(eq(UserSchema.id, id))
+
+// Incorrect: using the connection inside a transaction
+await this.connection.transaction(async (tx) => {
+  await this.connection.insert(UserSchema).values(input)
+})
+
+// Correct
+await this.connection.transaction(async (tx) => {
+  await tx.insert(UserSchema).values(input)
+})
+
+// Incorrect: assuming a row exists
+const [user] = await this.connection
+  .select()
+  .from(UserSchema)
+  .where(eq(UserSchema.id, id))
+
+return user.email
+
+// Correct
+if (!user) {
+  throw new NotFoundException('User not found')
+}`}</Code>
+
+        <H>Best practices</H>
+        <List>
+          <li>
+            Keep one PostgreSQL pool and one Drizzle connection for the whole
+            application.
+          </li>
+          <li>
+            Define tables in separate schema files inside their respective
+            feature modules and export inferred types from them.
+          </li>
+          <li>
+            Inject the <code>Database</code> class instead of injecting the
+            Drizzle client or table objects directly.
+          </li>
+          <li>
+            Keep the schema aggregation object in your database configuration
+            for relational queries; do not move feature schemas into a central
+            schema file.
+          </li>
+          <li>
+            Always add a <code>where</code> clause to updates and deletes.
+          </li>
+          <li>
+            Treat the first element of a result array as possibly missing.
+          </li>
+          <li>Use migrations for every shared database.</li>
+          <li>Insert only validated fields, never the raw request body.</li>
+          <li>Close the pool during application shutdown.</li>
+        </List>
+
+        <Note title="Types come from the schema" type="tip">
+          Change a column in <code>user.schema.ts</code> and TypeScript
+          immediately points to every query that no longer matches. Treat your
+          feature schema files as the single source of truth for your data.
+        </Note>
+      </>
+    ),
+  },
+
+  mongoose: {
+    title: "Mongoose",
+    eyebrow: "DATA",
+    description:
+      "Use MongoDB with LykosJS through Mongoose: schemas and models, dependency-injected services, error mapping, population, transactions and testing.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>
+          Mongoose is an object modeling library for MongoDB. You describe the
+          shape of your documents in a schema, and Mongoose turns it into a
+          model with validation, defaults, indexes and query helpers.
+        </P>
+        <P>
+          LykosJS does not include a database layer, so Mongoose is connected
+          through dependency injection. You open one connection at startup,
+          register each model with <code>value()</code>, and inject it into the
+          services that use it.
+        </P>
+        <Code lang="text">{`src/
+├── config/
+│   └── database.ts            # connection helper
+├── launch.ts
+└── modules/
+    └── users/
+        ├── schemas/
+        │   └── user.schema.ts # schema + model
+        ├── users.service.ts
+        ├── users.controller.ts
+        └── users.module.ts`}</Code>
+
+        <H>Install</H>
+        <Code lang="bash">{`bun add mongoose`}</Code>
+        <P>
+          You need a running MongoDB server, either local or hosted (for example
+          MongoDB Atlas). Store its connection string in an environment
+          variable.
+        </P>
+        <Code lang="env">{`MONGODB_URI=mongodb://localhost:27017/my_app`}</Code>
+
+        <H>Connect to MongoDB</H>
+        <P>
+          Mongoose keeps a single default connection. Open it once, before the
+          server starts, and log connection events so problems are visible.
+        </P>
+        <Code lang="ts">{`// src/config/database.ts
+import mongoose from 'mongoose'
+
+export async function connectDB() {
+  mongoose.connection.on('error', (error) => {
+    console.error('[MongoDB] Connection error:', error)
+  })
+
+  mongoose.connection.on('disconnected', () => {
+    console.warn('[MongoDB] Disconnected')
+  })
+
+  await mongoose.connect(process.env.MONGODB_URI!, {
+    serverSelectionTimeoutMS: 5000,
+  })
+
+  console.log('[MongoDB] Connected')
+}`}</Code>
+        <P>
+          <code>serverSelectionTimeoutMS</code> makes the application fail fast
+          when MongoDB is unreachable instead of waiting for the default
+          timeout.
+        </P>
+        <Code lang="ts">{`// src/launch.ts
+import mongoose from 'mongoose'
+import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
+import { connectDB } from './config/database'
+
+async function launch() {
+  await connectDB()
+
+  const app = new Lykos()
+
+  app.modules(Modules)
+
+  app.listen(4000, () => console.log('LykosJS is running at http://localhost:4000'))
+
+  process.on('SIGTERM', async () => {
+    await mongoose.disconnect()
+    process.exit(0)
+  })
+}
+
+launch().catch((error: unknown) => {
+  console.error('[LykosJS] Failed to start application:', error)
+  process.exit(1)
+})`}</Code>
+
+        <H>Define a schema and model</H>
+        <P>
+          A schema describes the fields, their types and their rules. The model
+          created from it is the object you query. Since LykosJS DI requires
+          class constructors as injection tokens, the compiled Mongoose model is
+          extended by a class named <code>UserSchema</code>.
+        </P>
+        <Code lang="ts">{`// src/modules/users/schemas/user.schema.ts
+import { Schema, model, type InferSchemaType } from 'mongoose'
+
+const userSchema = new Schema(
+  {
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 50,
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+    password: {
+      type: String,
+      required: true,
+      select: false,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+    toJSON: { virtuals: true },
+  },
+)
+
+export type User = InferSchemaType<typeof userSchema>
+
+const BaseUserModel = model('User', userSchema)
+
+export class UserSchema extends BaseUserModel {}`}</Code>
+        <List>
+          <li>
+            <code>timestamps</code> adds <code>createdAt</code> and{" "}
+            <code>updatedAt</code> automatically.
+          </li>
+          <li>
+            <code>select: false</code> hides <code>password</code> from queries
+            unless you ask for it with <code>select('+password')</code>.
+          </li>
+          <li>
+            <code>InferSchemaType</code> derives a TypeScript type from the
+            schema, so you do not maintain a separate interface.
+          </li>
+          <li>
+            <code>unique: true</code> creates a unique index. It is not a
+            validator, so a duplicate fails when MongoDB rejects the write.
+          </li>
+        </List>
+
+        <H>Register the model in a module</H>
+        <P>
+          Register the model class with <code>value()</code>, then describe the
+          service constructor with <code>bind()</code>. The container injects
+          the model class itself, not a new instance.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+import { UsersController } from './users.controller'
+
+export class UsersModule extends DIModule {
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema),
+  ]
+
+  override controllers = [bind(UsersController, UsersService)]
+}`}</Code>
+
+        <H>Write the service</H>
+        <P>
+          The service performs the queries and converts failures into HTTP
+          exceptions. Check that an id is a valid ObjectId before you query with
+          it.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { isValidObjectId } from 'mongoose'
+import { NotFoundException } from 'lykosjs'
+
+import type { User, UserSchema } from './schemas/user.schema'
+import { toHttpException } from '../../utilities/mongoose-errors'
+
+export interface CreateUserInput {
+  email: string
+  name: string
+  password: string
+}
+
+export type UpdateUserInput = Partial<Omit<CreateUserInput, 'password'>>
+
+export class UsersService {
+  constructor(private readonly userModel: typeof UserSchema) {}
+
+  async create(input: CreateUserInput) {
+    try {
+      const user = await this.userModel.create(input)
+
+      return user.toJSON()
+    } catch (error) {
+      throw toHttpException(error)
+    }
+  }
+
+  async findAll(page = 1, limit = 10) {
+    const [users, total] = await Promise.all([
+      this.userModel
+        .find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.userModel.countDocuments(),
+    ])
+
+    return {
+      users,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    }
+  }
+
+  async findOne(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    const user = await this.userModel.findById(id).lean()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+
+  async update(id: string, input: UpdateUserInput) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    try {
+      const user = await this.userModel
+        .findByIdAndUpdate(id, input, { new: true, runValidators: true })
+        .lean()
+
+      if (!user) {
+        throw new NotFoundException('User not found')
+      }
+
+      return user
+    } catch (error) {
+      throw toHttpException(error)
+    }
+  }
+
+  async delete(id: string) {
+    if (!isValidObjectId(id)) {
+      throw new NotFoundException('User not found')
+    }
+
+    const user = await this.userModel.findByIdAndDelete(id).lean()
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+  }
+}`}</Code>
+        <Note title="Update validators are off by default" type="warning">
+          Query helpers such as <code>findByIdAndUpdate()</code> do not run
+          schema validators unless you pass{" "}
+          <code>{`{ runValidators: true }`}</code>. Without it, an update can
+          store a value that <code>create()</code> would have rejected. Also
+          pass <code>{`{ new: true }`}</code> to receive the updated document
+          instead of the old one.
+        </Note>
+
+        <H>lean() and documents</H>
+        <P>
+          A normal query returns Mongoose documents. They carry change tracking,
+          virtuals, methods and <code>save()</code>, which makes them heavier.
+          Add <code>lean()</code> to receive plain JavaScript objects instead.
+        </P>
+        <List>
+          <li>
+            Use <code>lean()</code> for read-only endpoints. It is faster and
+            uses less memory.
+          </li>
+          <li>
+            Use documents when you need to modify and call <code>save()</code>,
+            or when you rely on virtuals and instance methods.
+          </li>
+        </List>
+        <P>
+          A lean result is a plain object, so it is already safe to serialize,
+          cache and return to clients.
+        </P>
+
+        <H>Use it from a controller</H>
+        <P>
+          Validate the request body with the Validator, call the service and
+          return the response.
+        </P>
+        <Code lang="ts">{`import { defineSchema, Validator, type ContextHandler } from 'lykosjs'
+import type { UsersService } from './users.service'
+
+export const CreateUserRule = defineSchema({
+  name: Validator.string(2, 50).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  password: Validator.string(8, 100).required(),
+})
+
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  readonly create: ContextHandler = async (ctx, reply) => {
+    const body = await ctx.json<{
+    name: string,
+    email: string,
+    password: string
+    }>()
+
+    const result = Validator.validate(body, CreateUserRule)
+
+    if (!result.valid) {
+      return reply.UnprocessableContent({
+        message: 'Validation failed',
+        errors: result.errors,
+      })
+    }
+
+    const user = await this.usersService.create(result.data)
+
+    return reply.Created({ data: user })
+  }
+
+  readonly findOne: ContextHandler = async (ctx, reply) => {
+    return reply.OK({ data: await this.usersService.findOne(ctx.params.id) })
+  }
+}`}</Code>
+        <Note title="Hash passwords before saving" type="warning">
+          The schema stores whatever string you give it. Hash passwords with a
+          dedicated password hashing function before calling{" "}
+          <code>create()</code>, and never return the field in a response.
+        </Note>
+
+        <H>Map Mongoose errors to HTTP errors</H>
+        <P>
+          Mongoose and the MongoDB driver throw their own errors. Convert the
+          ones that describe a client problem and let everything else propagate.
+        </P>
+        <Code lang="ts">{`// src/utilities/mongoose-errors.ts
+import { Error as MongooseError } from 'mongoose'
+import {
+  BadRequestException,
+  ConflictException,
+  UnprocessableEntityException,
+} from 'lykosjs'
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 11000
+  )
+}
+
+export function toHttpException(error: unknown): unknown {
+  if (error instanceof MongooseError.ValidationError) {
+    const errors = Object.fromEntries(
+      Object.entries(error.errors).map(([path, item]) => [
+        path,
+        [item.message],
+      ]),
+    )
+
+    return new UnprocessableEntityException({
+      message: 'Validation failed',
+      errors,
+    })
+  }
+
+  if (error instanceof MongooseError.CastError) {
+    return new BadRequestException('Invalid value for ' + error.path)
+  }
+
+  if (isDuplicateKeyError(error)) {
+    return new ConflictException('Resource already exists')
+  }
+
+  return error
+}`}</Code>
+        <P>
+          MongoDB reports a duplicate value in a unique index with the error
+          code <code>11000</code>.
+        </P>
+
+        <H>Relations and populate</H>
+        <P>
+          MongoDB does not join collections for you. Store a reference with{" "}
+          <code>ref</code>, and ask Mongoose to load the referenced document
+          with <code>populate()</code>.
+        </P>
+        <Code lang="ts">{`import { Schema, model, type Types } from 'mongoose'
+
+const postSchema = new Schema(
+  {
+    title: { type: String, required: true },
+    author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  },
+  { timestamps: true },
+)
+
+export const PostModel = model('Post', postSchema)
+
+// Load posts together with a few author fields
+const posts = await this.postModel
+  .find()
+  .populate('author', 'name email')
+  .lean()`}</Code>
+        <P>
+          Select only the fields you need in <code>populate()</code>. If the
+          referenced document was deleted, the populated field is{" "}
+          <code>null</code>, so check it before reading from it.
+        </P>
+
+        <H>Transactions</H>
+        <P>
+          Multi-document transactions require a replica set. MongoDB Atlas
+          provides one, and a local server must be started as a single-node
+          replica set. Pass the session to every operation inside the
+          transaction.
+        </P>
+        <Code lang="ts">{`import mongoose from 'mongoose'
+
+async createWithPost(input: CreateUserInput, title: string) {
+  const session = await mongoose.startSession()
+
+  try {
+    let created: User | undefined
+
+    await session.withTransaction(async () => {
+      const [user] = await this.userModel.create([input], { session })
+
+      await this.postModel.create(
+        [{ title, author: user._id }],
+        { session },
+      )
+
+      created = user.toJSON()
+    })
+
+    return created
+  } finally {
+    await session.endSession()
+  }
+}`}</Code>
+        <Note title="Pass the session to every query" type="warning">
+          An operation without <code>{`{ session }`}</code> runs outside the
+          transaction. When you create documents inside a transaction, pass an
+          array to <code>create()</code> so you can provide the options object.
+        </Note>
+
+        <H>Indexes</H>
+        <P>
+          Declare indexes on the schema for the fields you filter and sort by.
+        </P>
+        <Code lang="ts">{`userSchema.index({ role: 1, createdAt: -1 })`}</Code>
+        <P>
+          By default Mongoose builds missing indexes when the application
+          starts. On a large collection this can slow startup. In production,
+          disable automatic index creation and build indexes in a deployment
+          step instead.
+        </P>
+        <Code lang="ts">{`const userSchema = new Schema(definition, {
+  autoIndex: process.env.NODE_ENV !== 'production',
+})
+
+// In a deployment script
+await UserSchema.syncIndexes()`}</Code>
+
+        <H>Testing</H>
+        <P>
+          Test services against an in-memory MongoDB server. It runs a real
+          MongoDB engine, so queries, validators and indexes behave as in
+          production, without a separate database.
+        </P>
+        <Code lang="bash">{`bun add -d mongodb-memory-server`}</Code>
+        <Code lang="ts">{`import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
+import mongoose from 'mongoose'
+import { MongoMemoryServer } from 'mongodb-memory-server'
+import { NotFoundException } from 'lykosjs'
+
+import { UserSchema } from '../schemas/user.schema'
+import { UsersService } from '../users.service'
+
+let server: MongoMemoryServer
+const service = new UsersService(UserSchema)
+
+describe('UsersService', () => {
+  beforeAll(async () => {
+    server = await MongoMemoryServer.create()
+    await mongoose.connect(server.getUri())
+  })
+
+  afterAll(async () => {
+    await mongoose.disconnect()
+    await server.stop()
+  })
+
+  beforeEach(async () => {
+    await UserSchema.deleteMany({})
+  })
+
+  it('creates and reads a user', async () => {
+    const created = await service.create({
+      name: 'Zen',
+      email: 'ZEN@example.com',
+      password: 'hashed-password',
+    })
+
+    const found = await service.findOne(String(created._id))
+
+    expect(found.email).toBe('zen@example.com')
+  })
+
+  it('throws NotFoundException for an invalid id', async () => {
+    await expect(service.findOne('not-an-id')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+  })
+})`}</Code>
+        <P>The first run downloads a MongoDB binary, so it can take a while.</P>
+
+        <H>Common mistakes</H>
+        <Code lang="ts">{`// Incorrect: querying with an id that is not a valid ObjectId
+await this.userModel.findById('abc') // throws a CastError
+
+// Correct
+if (!isValidObjectId(id)) throw new NotFoundException('User not found')
+
+// Incorrect: update validators never run
+await this.userModel.findByIdAndUpdate(id, input)
+
+// Correct
+await this.userModel.findByIdAndUpdate(id, input, {
+  new: true,
+  runValidators: true,
+})
+
+// Incorrect: returning documents that contain secrets
+const user = await this.userModel.findOne({ email }).select('+password')
+return user
+
+// Correct: never return the password field
+const user = await this.userModel.findOne({ email }).lean()
+
+// Incorrect: registering an instance
+override providers = [value(new UserSchema())]
+
+// Correct: register the model class
+override providers = [value(UserSchema)]
+
+// Incorrect: reading a populated field that may be null
+return post.author.name
+
+// Correct
+return post.author?.name ?? null`}</Code>
+
+        <H>Best practices</H>
+        <List>
+          <li>Open the connection before the server starts listening.</li>
+          <li>Keep queries in services, not in controllers.</li>
+          <li>
+            Validate request input with the Validator, and rely on the schema as
+            a second line of defense.
+          </li>
+          <li>
+            Use <code>lean()</code> for read paths and always run update
+            validators.
+          </li>
+          <li>
+            Check ids with <code>isValidObjectId()</code> before querying.
+          </li>
+          <li>
+            Hide sensitive fields with <code>select: false</code>.
+          </li>
+          <li>Turn off automatic index creation in production.</li>
+          <li>Disconnect during shutdown.</li>
+        </List>
+
+        <Note title="The schema is not your API" type="tip">
+          Keep the database shape and the response shape separate. Pick the
+          fields you return explicitly instead of sending whole documents, so a
+          new field in the schema never leaks to clients by accident.
+        </Note>
+      </>
+    ),
+  },
+
+  caching: {
+    title: "Caching",
+    eyebrow: "DATA",
+    description:
+      "Speed up your API with an in-memory or Redis cache, read-through helpers, cache invalidation, HTTP cache headers, ETags and a response cache middleware.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>
+          Caching stores the result of expensive work so the next request can
+          reuse it. A good cache lowers database load and response time. A bad
+          one serves stale or private data, so it helps to be deliberate about
+          what you cache and for how long.
+        </P>
+        <P>
+          LykosJS v1.0.0 does not ship a cache package. This page builds a small
+          cache from the framework's own primitives: a provider registered with
+          dependency injection, route middleware, and the standard Response
+          object. You can use the same design with an in-memory store or Redis.
+        </P>
+        <P>There are three layers you can combine:</P>
+        <List>
+          <li>
+            <b>Application cache:</b> your services store query results in
+            memory or in Redis.
+          </li>
+          <li>
+            <b>Response cache:</b> a middleware stores entire responses for
+            public GET routes.
+          </li>
+          <li>
+            <b>HTTP caching:</b> headers and ETags let browsers and CDNs reuse
+            responses without calling your server.
+          </li>
+        </List>
+
+        <H>Design the cache</H>
+        <P>
+          Start with a small abstract class that describes where entries live.
+          The rest of the application depends on this contract, so you can swap
+          the store without touching your services.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.store.ts
+export abstract class CacheStore {
+  abstract get<T>(key: string): Promise<T | undefined>
+  abstract set(key: string, value: unknown, ttlSeconds: number): Promise<void>
+  abstract delete(...keys: string[]): Promise<void>
+  abstract deleteByPrefix(prefix: string): Promise<void>
+}`}</Code>
+
+        <H>In-memory store</H>
+        <P>
+          The memory store keeps entries in a <code>Map</code> inside the
+          process. It expires entries lazily when they are read, sweeps expired
+          entries periodically, and evicts the least recently used entry when it
+          reaches its size limit.
+        </P>
+        <Code lang="ts">{`// src/cache/memory-cache.store.ts
+import { CacheStore } from './cache.store'
+
+interface Entry {
+  value: unknown
+  expiresAt: number
+}
+
+export class MemoryCacheStore extends CacheStore {
+  private readonly entries = new Map<string, Entry>()
+  private readonly maxEntries = 1000
+  private readonly sweeper: ReturnType<typeof setInterval>
+
+  constructor() {
+    super()
+
+    this.sweeper = setInterval(() => this.sweep(), 60_000)
+    this.sweeper.unref()
+  }
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const entry = this.entries.get(key)
+
+    if (!entry) return undefined
+
+    if (entry.expiresAt <= Date.now()) {
+      this.entries.delete(key)
+      return undefined
+    }
+
+    // Move the entry to the end so it counts as recently used.
+    this.entries.delete(key)
+    this.entries.set(key, entry)
+
+    return entry.value as T
+  }
+
+  async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    this.entries.delete(key)
+    this.entries.set(key, {
+      value,
+      expiresAt: Date.now() + ttlSeconds * 1000,
+    })
+
+    while (this.entries.size > this.maxEntries) {
+      const oldest = this.entries.keys().next().value
+
+      if (oldest === undefined) break
+
+      this.entries.delete(oldest)
+    }
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    for (const key of keys) this.entries.delete(key)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    for (const key of this.entries.keys()) {
+      if (key.startsWith(prefix)) this.entries.delete(key)
+    }
+  }
+
+  dispose() {
+    clearInterval(this.sweeper)
+    this.entries.clear()
+  }
+
+  private sweep() {
+    const now = Date.now()
+
+    for (const [key, entry] of this.entries) {
+      if (entry.expiresAt <= now) this.entries.delete(key)
+    }
+  }
+}`}</Code>
+        <Note title="Memory is per process" type="warning">
+          Each application instance has its own memory cache. If you run several
+          instances, a write that invalidates the cache in one instance does not
+          reach the others. Use Redis when more than one instance serves
+          traffic.
+        </Note>
+
+        <H>The cache service</H>
+        <P>
+          <code>CacheService</code> is what your code uses. It adds the most
+          useful helper, <code>remember()</code>: return the cached value when
+          it exists, otherwise run a loader, store its result and return it.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.service.ts
+import type { CacheStore } from './cache.store'
+
+interface Envelope<T> {
+  v: T
+}
+
+export class CacheService {
+  private readonly pending = new Map<string, Promise<unknown>>()
+
+  constructor(private readonly store: CacheStore) {}
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const entry = await this.store.get<Envelope<T>>(key)
+
+    return entry === undefined ? undefined : entry.v
+  }
+
+  async set<T>(key: string, value: T, ttlSeconds: number): Promise<void> {
+    await this.store.set(key, { v: value }, ttlSeconds)
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    await this.store.delete(...keys)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    await this.store.deleteByPrefix(prefix)
+  }
+
+  async remember<T>(
+    key: string,
+    ttlSeconds: number,
+    loader: () => Promise<T>,
+  ): Promise<T> {
+    const hit = await this.store.get<Envelope<T>>(key)
+
+    if (hit !== undefined) return hit.v
+
+    // Share one in-flight load between concurrent callers.
+    const running = this.pending.get(key) as Promise<T> | undefined
+
+    if (running) return running
+
+    const task = (async () => {
+      const value = await loader()
+
+      if (value !== undefined) {
+        await this.store.set(key, { v: value }, ttlSeconds)
+      }
+
+      return value
+    })().finally(() => this.pending.delete(key))
+
+    this.pending.set(key, task)
+
+    return task
+  }
+}`}</Code>
+        <P>Two details make this safer:</P>
+        <List>
+          <li>
+            Values are wrapped in an envelope. That way a cached{" "}
+            <code>null</code> is a hit, and only a missing entry is a miss.
+          </li>
+          <li>
+            Concurrent calls for the same key share one loader. Without this,
+            when a popular entry expires, many requests hit the database at the
+            same time (a cache stampede).
+          </li>
+        </List>
+        <P>
+          If the loader throws, nothing is stored and the pending entry is
+          cleared, so the next call tries again.
+        </P>
+
+        <H>Register the cache as a module</H>
+        <P>
+          Create a module that provides the store and the service, and exports
+          the service. Because the service constructor takes a{" "}
+          <code>CacheStore</code>, you choose the implementation in one line.
+        </P>
+        <Code lang="ts">{`// src/cache/cache.module.ts
+import { bind, DIModule } from 'lykosjs'
+
+import { CacheService } from './cache.service'
+import { MemoryCacheStore } from './memory-cache.store'
+
+export class CacheModule extends DIModule {
+  override providers = [
+    MemoryCacheStore,
+    bind(CacheService, MemoryCacheStore),
+  ]
+
+  override exports = [CacheService]
+}`}</Code>
+        <P>
+          Import the module in every feature module that needs caching, and
+          inject <code>CacheService</code> next to your other dependencies.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.module.ts
+import { bind, DIModule, value } from 'lykosjs'
+
+import { CacheModule } from '../../cache/cache.module'
+import { CacheService } from '../../cache/cache.service'
+import { UserSchema } from './schemas/user.schema'
+import { UsersService } from './users.service'
+
+export class UsersModule extends DIModule {
+  override imports = [CacheModule]
+
+  override providers = [
+    value(UserSchema),
+    bind(UsersService, UserSchema, CacheService),
+  ]
+}`}</Code>
+
+        <H>Cache in a service</H>
+        <P>
+          Wrap the expensive read in <code>remember()</code>, and delete the
+          affected keys whenever the data changes.
+        </P>
+        <Code lang="ts">{`// src/modules/users/users.service.ts
+import { NotFoundException } from 'lykosjs'
+import type { CacheService } from '../../cache/cache.service'
+import type { UserSchema } from './schemas/user.schema'
+
+const TTL = 60
+
+const keys = {
+  one: (id: string) => 'users:one:' + id,
+  list: (page: number, limit: number) => 'users:list:' + page + ':' + limit,
+  listPrefix: 'users:list:',
+}
+
+export class UsersService {
+  constructor(
+    private readonly userSchema: typeof UserSchema,
+    private readonly cache: CacheService,
+  ) {}
+
+  async findOne(id: string) {
+    return this.cache.remember(keys.one(id), TTL, async () => {
+      const user = await this.userSchema.findByPk(id)
+
+      if (!user) {
+        throw new NotFoundException('User not found')
+      }
+
+      // Cache plain data, not a model instance.
+      return user.toJSON()
+    })
+  }
+
+  async findAll(page: number, limit: number) {
+    return this.cache.remember(keys.list(page, limit), TTL, async () => {
+      const { count, rows } = await this.userSchema.findAndCountAll({
+        limit,
+        offset: (page - 1) * limit,
+      })
+
+      return { total: count, users: rows.map((row) => row.toJSON()) }
+    })
+  }
+
+  async update(id: string, input: Record<string, unknown>) {
+    const user = await this.userSchema.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    await user.update(input)
+
+    // The record changed, so drop the entry and every cached list.
+    await this.cache.delete(keys.one(id))
+    await this.cache.deleteByPrefix(keys.listPrefix)
+
+    return user.toJSON()
+  }
+}`}</Code>
+        <Note title="Cache plain data" type="tip">
+          Store the result of <code>toJSON()</code> or <code>lean()</code>, not
+          an ORM instance. Instances carry connections and internal state that
+          do not belong in a cache, and they cannot be serialized into Redis.
+        </Note>
+
+        <H>Name keys carefully</H>
+        <P>
+          A key must identify exactly one piece of data. Build keys in one
+          place, as in the <code>keys</code> object above, and follow a
+          consistent shape.
+        </P>
+        <List>
+          <li>
+            Start with a namespace, such as <code>users:</code>, so you can
+            delete a whole group by prefix.
+          </li>
+          <li>
+            Include every input that changes the result: id, page, limit,
+            filters and sort order.
+          </li>
+          <li>
+            Add a version to the namespace, for example <code>users:v2:</code>,
+            when the shape of the cached data changes. Old entries then stop
+            matching and expire on their own.
+          </li>
+        </List>
+
+        <H>Use Redis for multiple instances</H>
+        <P>
+          A Redis store shares one cache between all application instances. This
+          example uses <code>ioredis</code>, which runs on Bun. Values are
+          stored as JSON.
+        </P>
+        <Code lang="bash">{`bun add ioredis`}</Code>
+        <Code lang="ts">{`// src/cache/redis-cache.store.ts
+import Redis from 'ioredis'
+import { CacheStore } from './cache.store'
+
+export class RedisCacheStore extends CacheStore {
+  private readonly redis = new Redis(process.env.REDIS_URL!)
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const raw = await this.redis.get(key)
+
+    return raw === null ? undefined : (JSON.parse(raw) as T)
+  }
+
+  async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    await this.redis.set(key, JSON.stringify(value), 'EX', ttlSeconds)
+  }
+
+  async delete(...keys: string[]): Promise<void> {
+    if (keys.length > 0) await this.redis.del(...keys)
+  }
+
+  async deleteByPrefix(prefix: string): Promise<void> {
+    const stream = this.redis.scanStream({ match: prefix + '*', count: 100 })
+
+    for await (const keys of stream as AsyncIterable<string[]>) {
+      if (keys.length > 0) await this.redis.del(...keys)
+    }
+  }
+
+  async close() {
+    await this.redis.quit()
+  }
+}`}</Code>
+        <Code lang="env">{`REDIS_URL=redis://localhost:6379`}</Code>
+        <P>Switching stores is a one-line change in the cache module:</P>
+        <Code lang="ts">{`override providers = [
+  RedisCacheStore,
+  bind(CacheService, RedisCacheStore),
+]`}</Code>
+        <Note title="JSON changes some types" type="warning">
+          Redis stores text, so a <code>Date</code> comes back as an ISO string
+          and <code>undefined</code> values disappear. Keep cached values
+          simple, or convert fields when you read them. The memory store returns
+          objects as they were stored, so test with the store you use in
+          production.
+        </Note>
+        <Note title="Use SCAN, not KEYS" type="info">
+          <code>deleteByPrefix</code> uses <code>scanStream</code>, which
+          iterates in small batches. The <code>KEYS</code> command blocks Redis
+          while it scans the whole keyspace and should not be used in
+          production.
+        </Note>
+
+        <H>HTTP cache headers</H>
+        <P>
+          For public data that rarely changes, let browsers and CDNs cache the
+          response. Set <code>Cache-Control</code> with{" "}
+          <code>reply.header()</code> before the response helper.
+        </P>
+        <Code lang="ts">{`app.GET('/api/countries', async (ctx, reply) => {
+  const countries = await countriesService.findAll()
+
+  return reply
+    .header('cache-control', 'public, max-age=3600')
+    .OK({ data: countries })
+})`}</Code>
+        <P>Pick the directive that matches the data:</P>
+        <List>
+          <li>
+            <code>public, max-age=3600</code>: any cache may store it for an
+            hour.
+          </li>
+          <li>
+            <code>private, max-age=60</code>: only the user's own browser may
+            store it.
+          </li>
+          <li>
+            <code>no-store</code>: nothing may store it. Use it for sensitive
+            responses.
+          </li>
+        </List>
+        <Code lang="ts">{`return reply
+  .header('cache-control', 'no-store')
+  .OK({ data: profile })`}</Code>
+        <Note title="Personal data must not be public" type="warning">
+          Never mark a response that depends on the logged-in user as{" "}
+          <code>public</code>. A shared cache or CDN could serve one user's data
+          to another.
+        </Note>
+
+        <H>ETags and conditional requests</H>
+        <P>
+          An ETag is a fingerprint of the response body. The client sends it
+          back in <code>If-None-Match</code>, and when nothing changed you
+          answer with an empty <code>304 Not Modified</code>, which saves
+          bandwidth.
+        </P>
+        <Code lang="ts">{`// src/cache/etag.ts
+import type { Context } from 'lykosjs'
+
+export function jsonWithETag(ctx: Context, data: unknown): Response {
+  const body = JSON.stringify(data)
+
+  const etag =
+    '"' + new Bun.CryptoHasher('sha1').update(body).digest('hex') + '"'
+
+  const headers = {
+    etag,
+    'cache-control': 'private, max-age=0, must-revalidate',
+  }
+
+  if (ctx.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers })
+  }
+
+  return new Response(body, {
+    status: 200,
+    headers: { ...headers, 'content-type': 'application/json; charset=utf-8' },
+  })
+}`}</Code>
+        <Code lang="ts">{`app.GET('/api/settings', async (ctx) => {
+  const settings = await settingsService.read()
+
+  return jsonWithETag(ctx, { data: settings })
+})`}</Code>
+        <P>
+          The handler still builds the body, so you save transfer time, not
+          server work. This helper compares one exact ETag. It does not handle
+          weak validators or a list of several ETags in the header.
+        </P>
+
+        <H>Response cache middleware</H>
+        <P>
+          For public, read-only routes, a middleware can store the whole
+          response and replay it without running the handler. The route's
+          middleware pipeline lets you attach it to a single route or a group.
+        </P>
+        <Code lang="ts">{`// src/cache/cache-response.middleware.ts
+import type { ContextMiddleware } from 'lykosjs'
+import type { CacheService } from './cache.service'
+
+interface CachedResponse {
+  status: number
+  contentType: string
+  body: string
+}
+
+export function cacheResponse(
+  cache: CacheService,
+  options: { ttl: number },
+): ContextMiddleware {
+  return async (ctx, reply, next) => {
+    const cacheable =
+      ctx.method === 'GET' &&
+      !ctx.headers.has('authorization') &&
+      !ctx.headers.has('cookie')
+
+    if (!cacheable) return next()
+
+    const key = 'http:' + ctx.path + ctx.url.search
+    const hit = await cache.get<CachedResponse>(key)
+
+    if (hit) {
+      return new Response(hit.body, {
+        status: hit.status,
+        headers: {
+          'content-type': hit.contentType,
+          'x-cache': 'HIT',
+        },
+      })
+    }
+
+    const response = await next()
+
+    if (response.status === 200) {
+      await cache.set<CachedResponse>(
+        key,
+        {
+          status: response.status,
+          contentType:
+            response.headers.get('content-type') ?? 'application/json',
+          body: await response.clone().text(),
+        },
+        options.ttl,
+      )
+    }
+
+    return response
+  }
+}`}</Code>
+        <P>
+          Attach it where the router is defined. The router receives{" "}
+          <code>CacheService</code> through its constructor like any other
+          dependency.
+        </P>
+        <Code lang="ts">{`this.app.group('/api/countries', (group) => {
+  group.GET('/', this.controller.findAll)
+  group.GET('/:code', this.controller.findOne)
+}, cacheResponse(this.cache, { ttl: 300 }))`}</Code>
+        <Note
+          title="Only cache responses that are the same for everyone"
+          type="warning"
+        >
+          The middleware skips requests that carry credentials, but it cannot
+          know what else changes your response, such as a language header. Use
+          it for genuinely public data, and include any varying input in the
+          key.
+        </Note>
+        <Note title="Query strings create many keys" type="info">
+          The key includes the query string, so a client can create endless
+          entries by changing a parameter. The memory store's size limit
+          protects memory, but set a short TTL and consider normalizing or
+          allowing only known parameters.
+        </Note>
+
+        <H>Invalidation strategies</H>
+        <P>
+          Invalidation is the hard part of caching. Choose the simplest strategy
+          that keeps your data correct enough.
+        </P>
+        <List>
+          <li>
+            <b>Time to live:</b> let entries expire. Simple and safe, but data
+            can be stale until the TTL ends.
+          </li>
+          <li>
+            <b>Delete on write:</b> remove the affected keys right after a
+            successful create, update or delete, as the service above does.
+          </li>
+          <li>
+            <b>Prefix deletion:</b> remove every list that could contain the
+            changed record with <code>deleteByPrefix()</code>.
+          </li>
+          <li>
+            <b>Versioned namespaces:</b> bump the version in the key prefix to
+            make every old entry unreachable at once.
+          </li>
+        </List>
+        <P>
+          Delete after the write succeeds, not before. If you delete first and
+          the write fails, you evict a perfectly good entry for nothing, and a
+          concurrent read can store the old value again.
+        </P>
+        <Note title="Add a little jitter to long TTLs" type="tip">
+          If many entries are created together with the same TTL, they also
+          expire together and your database receives a burst of queries. Add a
+          small random amount to the TTL when you cache many similar entries.
+        </Note>
+
+        <H>Test the cache</H>
+        <P>
+          Bun's <code>setSystemTime()</code> moves the clock, so you can test
+          expiration without waiting.
+        </P>
+        <Code lang="ts">{`import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime } from 'bun:test'
+import { CacheService } from '../cache.service'
+import { MemoryCacheStore } from '../memory-cache.store'
+
+describe('CacheService', () => {
+  let store: MemoryCacheStore
+  let cache: CacheService
+
+  beforeEach(() => {
+    setSystemTime(new Date('2026-01-01T00:00:00Z'))
+    store = new MemoryCacheStore()
+    cache = new CacheService(store)
+  })
+
+  afterEach(() => {
+    store.dispose()
+    setSystemTime()
+  })
+
+  it('runs the loader once while the entry is fresh', async () => {
+    const loader = mock(async () => 'value')
+
+    await cache.remember('key', 60, loader)
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('reloads after the entry expires', async () => {
+    const loader = mock(async () => 'value')
+
+    await cache.remember('key', 60, loader)
+
+    setSystemTime(new Date('2026-01-01T00:01:01Z'))
+
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(2)
+  })
+
+  it('shares one load between concurrent callers', async () => {
+    const loader = mock(async () => 'value')
+
+    await Promise.all([
+      cache.remember('key', 60, loader),
+      cache.remember('key', 60, loader),
+      cache.remember('key', 60, loader),
+    ])
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+
+  it('caches null as a real value', async () => {
+    const loader = mock(async () => null)
+
+    await cache.remember('key', 60, loader)
+    await cache.remember('key', 60, loader)
+
+    expect(loader).toHaveBeenCalledTimes(1)
+  })
+})`}</Code>
+
+        <H>Common mistakes</H>
+        <Code lang="ts">{`// Incorrect: caching a user-specific response under a shared key
+await cache.remember('profile', 60, () => loadProfile(ctx.user.id))
+
+// Correct: include the user in the key
+await cache.remember('profile:' + ctx.user.id, 60, () => loadProfile(ctx.user.id))
+
+// Incorrect: forgetting to invalidate after a write
+await user.update(input)
+return user
+
+// Correct
+await user.update(input)
+await this.cache.delete(keys.one(id))
+await this.cache.deleteByPrefix(keys.listPrefix)
+
+// Incorrect: caching a model instance
+return this.cache.remember(key, 60, () => this.userSchema.findByPk(id))
+
+// Correct
+return this.cache.remember(key, 60, async () => {
+  const user = await this.userSchema.findByPk(id)
+  return user ? user.toJSON() : null
+})
+
+// Incorrect: no expiry
+await cache.set(key, value, 0)
+
+// Correct: always choose a TTL that matches how fresh the data must be
+await cache.set(key, value, 60)
+
+// Incorrect: using KEYS to find entries in Redis
+await redis.keys('users:*')
+
+// Correct: iterate with SCAN
+redis.scanStream({ match: 'users:*', count: 100 })`}</Code>
+
+        <H>Best practices</H>
+        <List>
+          <li>
+            Measure first. Cache the queries that are slow or frequent, not
+            everything.
+          </li>
+          <li>
+            Keep a TTL on every entry, and choose it from how stale the data may
+            be.
+          </li>
+          <li>
+            Build keys in one place and include every input that changes the
+            result.
+          </li>
+          <li>Cache plain, serializable data.</li>
+          <li>
+            Invalidate after a write succeeds, and remove cached lists with a
+            prefix.
+          </li>
+          <li>Use Redis as soon as more than one application instance runs.</li>
+          <li>
+            Never cache secrets, tokens or personal data in a shared or public
+            cache.
+          </li>
+          <li>
+            Treat the cache as optional. If it is empty or unavailable, the
+            application must still return correct data from the source.
+          </li>
+        </List>
+
+        <Note title="A cache is an optimization, not a data store" type="tip">
+          Anything you put in the cache can disappear at any moment because of
+          expiry, eviction or a restart. Keep the source of truth in your
+          database and write code that works, only slower, without the cache.
+        </Note>
       </>
     ),
   },
@@ -12857,6 +15860,2049 @@ bun run build`}</Code>
     ),
   },
 
+  testing: {
+    title: "Testing",
+    eyebrow: "PRODUCTION",
+    description:
+      "Test LykosJS applications with Bun's built-in test runner: unit tests, validation, middleware, authentication, GraphQL, real HTTP integration tests, databases and WebSockets.",
+    body: (
+      <>
+        <H>Introduction</H>
+        <P>
+          Tests tell you whether your application still behaves correctly after
+          every change. They catch regressions early, document the expected
+          behavior of your code, and make refactoring safe.
+        </P>
+        <P>
+          LykosJS applications are tested with Bun's built-in test runner. You
+          do not need Jest or Vitest: <code>bun:test</code> provides{" "}
+          <code>describe</code>, <code>test</code>, <code>expect</code>,
+          lifecycle hooks, mocks, spies, fake timers and coverage out of the
+          box, with native TypeScript support.
+        </P>
+        <P>
+          This guide follows the structure that the official REST and GraphQL
+          starters generate, and shows how to test each layer of a LykosJS
+          application.
+        </P>
+
+        <div className="docs-feature-grid">
+          <article>
+            <b>01 / Unit tests</b>
+            <p>
+              Services, resolvers, validators and middleware in isolation, with
+              dependencies replaced by mocks.
+            </p>
+          </article>
+          <article>
+            <b>02 / Integration tests</b>
+            <p>
+              A real LykosJS server on a local port, called with the standard
+              fetch API.
+            </p>
+          </article>
+          <article>
+            <b>03 / Data tests</b>
+            <p>
+              Queries, constraints and transactions against an isolated test
+              database.
+            </p>
+          </article>
+        </div>
+
+        <H>Setup</H>
+        <P>
+          Bun discovers every file whose name ends with <code>.test.ts</code>,{" "}
+          <code>_test_.ts</code>, <code>.spec.ts</code> or{" "}
+          <code>_spec_.ts</code>. Nothing needs to be installed or configured.
+        </P>
+        <P>
+          The generated starters keep each feature's tests in a{" "}
+          <code>tests/</code> folder beside the feature. Keep this convention so
+          tests stay close to the code they verify.
+        </P>
+        <Code lang="text">{`src/
+├── launch.ts
+├── modules.ts
+└── modules/
+    ├── users/
+    │   ├── tests/
+    │   │   ├── users.controller.test.ts
+    │   │   └── users.service.test.ts
+    │   ├── users.controller.ts
+    │   ├── users.module.ts
+    │   ├── users.route.ts
+    │   └── users.service.ts
+    └── customers/
+        ├── tests/
+        │   └── customers.service.test.ts
+        └── customers.service.ts`}</Code>
+        <Note title="Generated tests" type="info">
+          The CLI generates basic structure tests: they check that the class can
+          be created and exposes its methods. They are a starting point, not a
+          replacement for tests of real behavior.
+        </Note>
+
+        <H>Run your tests</H>
+        <Code lang="bash">{`# Run every test file
+bun test
+
+# Run one file or one folder
+bun test src/modules/users/tests/users.service.test.ts
+bun test src/modules/users
+
+# Run only tests whose name matches a pattern
+bun test --test-name-pattern "should create"
+
+# Re-run on every change
+bun test --watch
+
+# Print a coverage report
+bun test --coverage`}</Code>
+        <P>
+          Add scripts to your package.json so the whole team uses the same
+          commands:
+        </P>
+        <Code lang="json">{`{
+  "scripts": {
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage"
+  }
+}`}</Code>
+
+        <H>Write your first test</H>
+        <P>
+          <code>describe</code> groups related tests, <code>test</code> (or its
+          alias <code>it</code>) defines one case, and <code>expect</code>{" "}
+          checks the result.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, test } from 'bun:test'
+import { CustomersService } from '../customers.service'
+
+describe('CustomersService', () => {
+  const service = new CustomersService()
+
+  test('should build the full name', () => {
+    expect(service.getDisplayName('Zen', 'Allaham')).toBe('Zen Allaham')
+  })
+
+  test('should reject an underage customer', () => {
+    expect(service.isAdult(16)).toBe(false)
+  })
+})`}</Code>
+
+        <H>Lifecycle hooks</H>
+        <P>
+          Hooks prepare and clean up state around your tests. Create fresh
+          objects in <code>beforeEach</code> so no test depends on another.
+        </P>
+        <Code lang="typescript">{`import { afterAll, afterEach, beforeAll, beforeEach, describe, test } from 'bun:test'
+
+describe('lifecycle', () => {
+  beforeAll(() => {
+    // Once, before the first test (open a connection, start a server)
+  })
+
+  beforeEach(() => {
+    // Before every test (create a fresh service, reset mocks)
+  })
+
+  afterEach(() => {
+    // After every test (restore spies, clear data)
+  })
+
+  afterAll(() => {
+    // Once, after the last test (close connections, stop the server)
+  })
+
+  test('runs between the hooks', () => {})
+})`}</Code>
+        <Note title="Keep tests independent" type="warning">
+          A test must pass when it runs alone and in any order. Do not share
+          mutable data between tests, and reset mocks and database rows in the
+          hooks.
+        </Note>
+
+        <H>Unit test a service</H>
+        <P>
+          A service receives its dependencies through the constructor, so a test
+          can pass a small fake instead of a real database. The service below
+          reads a user through an injected model.
+        </P>
+        <Code lang="typescript">{`// src/modules/users/users.service.ts
+import { NotFoundException } from 'lykosjs'
+
+export interface UserRecord {
+  id: string
+  email: string
+}
+
+export interface UsersStore {
+  findByPk(id: string): Promise<UserRecord | null>
+}
+
+export class UsersService {
+  constructor(private readonly users: UsersStore) {}
+
+  async findOne(id: string) {
+    const user = await this.users.findByPk(id)
+
+    if (!user) {
+      throw new NotFoundException('User not found')
+    }
+
+    return user
+  }
+}`}</Code>
+        <Code lang="typescript">{`// src/modules/users/tests/users.service.test.ts
+import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { NotFoundException } from 'lykosjs'
+import { UsersService, type UserRecord } from '../users.service'
+
+const user: UserRecord = { id: 'user-1', email: 'zen@example.com' }
+
+describe('UsersService', () => {
+  const findByPk = mock(async (id: string): Promise<UserRecord | null> =>
+    id === user.id ? user : null,
+  )
+
+  let service: UsersService
+
+  beforeEach(() => {
+    findByPk.mockClear()
+    service = new UsersService({ findByPk })
+  })
+
+  test('returns an existing user', async () => {
+    await expect(service.findOne('user-1')).resolves.toEqual(user)
+    expect(findByPk).toHaveBeenCalledWith('user-1')
+  })
+
+  test('throws NotFoundException for a missing user', async () => {
+    await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    )
+  })
+})`}</Code>
+        <Note title="Describe the dependency by what you use" type="tip">
+          Typing the dependency with a small interface (like{" "}
+          <code>UsersStore</code>) lets a test pass a plain object. When the
+          real type is a large class, use{" "}
+          <code>{"fake as unknown as RealType"}</code> once, at the single place
+          where you build the service. Never use <code>any</code>.
+        </Note>
+
+        <H>Async code and errors</H>
+        <P>
+          Return or await every promise inside a test. Use <code>resolves</code>{" "}
+          and <code>rejects</code> to assert on promises, and{" "}
+          <code>toBeInstanceOf</code> to check the exception class.
+        </P>
+        <Code lang="typescript">{`test('rejects with a conflict', async () => {
+  await expect(service.create(input)).rejects.toBeInstanceOf(ConflictException)
+})
+
+test('rejects with a message', async () => {
+  await expect(service.findOne('missing')).rejects.toThrow('User not found')
+})`}</Code>
+        <Note title="Always await async assertions" type="warning">
+          Without <code>await</code>, the test can finish before the assertion
+          runs and pass even though the code is wrong.
+        </Note>
+
+        <H>Mocks and spies</H>
+        <P>
+          <code>mock()</code> creates a function that records its calls, and{" "}
+          <code>spyOn()</code> wraps an existing method. Restore spies after
+          each test so they do not leak.
+        </P>
+        <Code lang="typescript">{`import { afterEach, expect, mock, spyOn, test } from 'bun:test'
+
+test('records calls and arguments', async () => {
+  const send = mock(async (to: string) => ({ delivered: true, to }))
+
+  const result = await send('zen@example.com')
+
+  expect(result.delivered).toBe(true)
+  expect(send).toHaveBeenCalledTimes(1)
+  expect(send).toHaveBeenCalledWith('zen@example.com')
+})
+
+test('silences expected console errors', () => {
+  const spy = spyOn(console, 'error').mockImplementation(() => {})
+
+  console.error('expected failure')
+
+  expect(spy).toHaveBeenCalled()
+  spy.mockRestore()
+})`}</Code>
+        <ul className="docs-list">
+          <li>
+            <code>mockClear()</code> — resets recorded calls.
+          </li>
+          <li>
+            <code>mockReset()</code> — resets calls and the implementation.
+          </li>
+          <li>
+            <code>mockResolvedValue(value)</code> /{" "}
+            <code>mockRejectedValue(error)</code> — fix the result of an async
+            mock.
+          </li>
+          <li>
+            <code>mockRestore()</code> — puts the original method back after{" "}
+            <code>spyOn()</code>.
+          </li>
+        </ul>
+        <Note title="Mock the boundaries" type="info">
+          Replace databases, mail providers and external APIs. Do not mock the
+          behavior that the test exists to verify.
+        </Note>
+
+        <H>Control time</H>
+        <P>
+          Tests that depend on the clock (expiry, TTL, token lifetime) should
+          not wait for real time. <code>setSystemTime()</code> moves the clock
+          instantly.
+        </P>
+        <Code lang="typescript">{`import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test'
+
+beforeEach(() => {
+  setSystemTime(new Date('2026-01-01T00:00:00Z'))
+})
+
+afterEach(() => {
+  setSystemTime() // back to the real clock
+})
+
+test('an entry expires after its TTL', async () => {
+  await cache.set('key', 'value', 60)
+
+  setSystemTime(new Date('2026-01-01T00:01:01Z'))
+
+  expect(await cache.get('key')).toBeUndefined()
+})`}</Code>
+
+        <H>Test validation</H>
+        <P>
+          Validation is the boundary between untrusted input and your logic.
+          Test valid data, every required field, and every rule that can fail.
+          Always narrow the result with <code>result.valid</code> before reading{" "}
+          <code>result.data</code>.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, test } from 'bun:test'
+import { defineSchema, Validator } from 'lykosjs'
+
+const CreateCustomerRule = defineSchema({
+  name: Validator.string(2, 100).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+  age: Validator.number(18, 120).optional(),
+})
+
+describe('CreateCustomerRule', () => {
+  test('accepts valid data and normalizes it', () => {
+    const result = Validator.validate(
+      { name: 'Zen', email: '  ZEN@Example.com ', age: 25 },
+      CreateCustomerRule,
+    )
+
+    expect(result.valid).toBe(true)
+
+    if (result.valid) {
+      expect(result.data.email).toBe('zen@example.com')
+    }
+  })
+
+  test('reports every failing field', () => {
+    const result = Validator.validate(
+      { name: 'Z', email: 'not-an-email' },
+      CreateCustomerRule,
+    )
+
+    expect(result.valid).toBe(false)
+
+    if (!result.valid) {
+      expect(Object.keys(result.errors)).toEqual(['name', 'email'])
+      expect(result.errors.email).toContain('email must be a valid email')
+    }
+  })
+
+  test('rejects a missing required field', () => {
+    const result = Validator.validate({ email: 'zen@example.com' }, CreateCustomerRule)
+
+    expect(result.valid).toBe(false)
+
+    if (!result.valid) {
+      expect(result.errors.name).toContain('name is required')
+    }
+  })
+})`}</Code>
+        <Note title="Boundaries to cover" type="info">
+          Check the minimum and maximum of every limit, blank strings, the{" "}
+          <code>null</code> case for nullable fields, and nested object paths
+          such as <code>address.city</code>.
+        </Note>
+
+        <H>Test middleware</H>
+        <P>
+          A middleware is a plain function <code>(ctx, reply, next)</code>, so
+          you can call it directly with a minimal context and a mocked{" "}
+          <code>next</code>. Build the fakes once in a small helper.
+        </P>
+        <Code lang="typescript">{`// src/testing/fakes.ts
+import type { Context, Reply } from 'lykosjs'
+
+export function fakeContext(partial: Partial<Context> = {}): Context {
+  return { method: 'GET', path: '/', ...partial } as unknown as Context
+}
+
+export function fakeReply(): Reply {
+  return {} as unknown as Reply
+}`}</Code>
+        <Code lang="typescript">{`import { describe, expect, mock, test } from 'bun:test'
+import type { ContextMiddleware } from 'lykosjs'
+import { fakeContext, fakeReply } from '../../testing/fakes'
+
+const maintenance: ContextMiddleware = async (ctx, reply, next) => {
+  if (process.env.MAINTENANCE === 'true') {
+    return new Response('Service unavailable', { status: 503 })
+  }
+
+  return next()
+}
+
+describe('maintenance middleware', () => {
+  test('continues the pipeline when maintenance is off', async () => {
+    process.env.MAINTENANCE = 'false'
+
+    const next = mock(async () => new Response('ok'))
+    const response = await maintenance(fakeContext(), fakeReply(), next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(response.status).toBe(200)
+  })
+
+  test('short-circuits when maintenance is on', async () => {
+    process.env.MAINTENANCE = 'true'
+
+    const next = mock(async () => new Response('ok'))
+    const response = await maintenance(fakeContext(), fakeReply(), next)
+
+    expect(next).not.toHaveBeenCalled()
+    expect(response.status).toBe(503)
+
+    process.env.MAINTENANCE = 'false'
+  })
+})`}</Code>
+        <P>
+          Cover three paths for every middleware: it lets the request through,
+          it stops the request, and it behaves correctly when{" "}
+          <code>next()</code> throws. Also test the order of several middlewares
+          through a real request, because the order changes the result.
+        </P>
+
+        <H>Integration tests with a real server</H>
+        <P>
+          An integration test starts the application on a local port and calls
+          it with <code>fetch</code>. This verifies routing, middleware, body
+          parsing and responses together. <code>app.listen()</code> returns the
+          Bun server, so you can stop it when the suite ends.
+        </P>
+        <Code lang="typescript">{`// src/testing/test-server.ts
+import { Lykos } from 'lykosjs'
+
+export function startTestServer(configure: (app: Lykos) => void, port: number) {
+  const app = new Lykos()
+
+  configure(app)
+
+  const server = app.listen(port)
+
+  return {
+    baseUrl: 'http://localhost:' + port,
+    stop: () => server.stop(true),
+  }
+}`}</Code>
+        <Code lang="typescript">{`import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { startTestServer } from '../../testing/test-server'
+
+interface CustomersBody {
+  success: boolean
+  data: { id: number; name: string }[]
+}
+
+describe('GET /customers', () => {
+  const server = startTestServer((app) => {
+    app.GET('/customers', async (ctx, reply) =>
+      reply.json({ success: true, data: [{ id: 1, name: 'Zen' }] }),
+    )
+  }, 4101)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  test('returns the customers', async () => {
+    const response = await fetch(server.baseUrl + '/customers')
+    const body = (await response.json()) as CustomersBody
+
+    expect(response.status).toBe(200)
+    expect(body.data).toHaveLength(1)
+    expect(body.data[0]?.name).toBe('Zen')
+  })
+})`}</Code>
+        <Note title="One port per test file" type="warning">
+          Bun can run test files in the same process. Give every file that
+          starts a server its own port, and always stop the server in{" "}
+          <code>afterAll</code>, or the next run fails with an address already
+          in use error.
+        </Note>
+
+        <H>Test request bodies and methods</H>
+        <P>
+          Send the right <code>Content-Type</code> and check both the success
+          and the failure responses. The handler below validates the body and
+          returns <code>422</code> when it is invalid.
+        </P>
+        <Code lang="typescript">{`import { afterAll, describe, expect, test } from 'bun:test'
+import { defineSchema, Validator } from 'lykosjs'
+import { startTestServer } from '../../testing/test-server'
+
+const CreateCustomerRule = defineSchema({
+  name: Validator.string(2, 100).required(),
+  email: Validator.text().trim().lowercase().email().required(),
+})
+
+describe('POST /customers', () => {
+  const server = startTestServer((app) => {
+    app.POST('/customers', async (ctx, reply) => {
+      const body = await ctx.json<Record<string, unknown>>()
+      const result = Validator.validate(body, CreateCustomerRule)
+
+      if (!result.valid) {
+        return reply.UnprocessableContent({ errors: result.errors })
+      }
+
+      return reply.Created({ data: result.data })
+    })
+  }, 4102)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  const post = (payload: unknown) =>
+    fetch(server.baseUrl + '/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+  test('creates a customer', async () => {
+    const response = await post({ name: 'Zen', email: 'zen@example.com' })
+
+    expect(response.status).toBe(201)
+  })
+
+  test('rejects invalid data with 422', async () => {
+    const response = await post({ name: '', email: 'invalid' })
+
+    expect(response.status).toBe(422)
+  })
+
+  test('rejects malformed JSON with 400', async () => {
+    const response = await fetch(server.baseUrl + '/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{ not json',
+    })
+
+    expect(response.status).toBe(400)
+  })
+})`}</Code>
+        <P>
+          Do the same for every method you expose: missing resources return{" "}
+          <code>404</code>, a wrong method returns <code>405</code>, and a body
+          that is too large returns <code>413</code>.
+        </P>
+
+        <H>Test authentication</H>
+        <P>
+          Protected routes must reject requests without valid credentials and
+          accept requests with them. Build an <code>AuthMiddleware</code> with a
+          fake verifier so the test does not need real tokens.
+        </P>
+        <Code lang="typescript">{`import { afterAll, describe, expect, test } from 'bun:test'
+import { AuthMiddleware } from 'lykosjs'
+import { startTestServer } from '../../testing/test-server'
+
+const auth = new AuthMiddleware(
+  async (token) => (token === 'valid-token' ? { id: 'user-1' } : null),
+  { mode: 'bearer' },
+)
+
+describe('protected route', () => {
+  const server = startTestServer((app) => {
+    app.GET(
+      '/profile',
+      async (ctx, reply) => reply.OK({ id: ctx.user?.id }),
+      auth.middleware,
+    )
+  }, 4103)
+
+  afterAll(() => {
+    server.stop()
+  })
+
+  const get = (headers: Record<string, string> = {}) =>
+    fetch(server.baseUrl + '/profile', { headers })
+
+  test('rejects a request without a token', async () => {
+    expect((await get()).status).toBe(401)
+  })
+
+  test('rejects a malformed Authorization header', async () => {
+    expect((await get({ authorization: 'Basic abc' })).status).toBe(401)
+  })
+
+  test('rejects an invalid token', async () => {
+    expect((await get({ authorization: 'Bearer wrong' })).status).toBe(401)
+  })
+
+  test('accepts a valid token and exposes the user', async () => {
+    const response = await get({ authorization: 'Bearer valid-token' })
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ id: 'user-1' })
+  })
+})`}</Code>
+        <Note title="Use test credentials only" type="warning">
+          Never put real tokens, secrets or production users in a test. Use
+          fixed fake values, and cover expired tokens and users without the
+          required role as well.
+        </Note>
+
+        <H>Test error handling</H>
+        <P>
+          Services throw HTTP exceptions, so assert on the exception class in a
+          unit test. For the HTTP status, test the actual response of the
+          running application.
+        </P>
+        <Code lang="typescript">{`import { expect, test } from 'bun:test'
+import { ConflictException } from 'lykosjs'
+
+test('exposes the status code and code of the exception', () => {
+  const error = new ConflictException({ message: 'Email already exists', field: 'email' })
+
+  expect(error.statusCode).toBe(409)
+  expect(error.code).toBe('CONFLICT')
+  expect(error.toJSON()).toMatchObject({ message: 'Email already exists', field: 'email' })
+})
+
+test('does not leak details of a 5xx exception', () => {
+  const error = new InternalServerErrorException({ message: 'db password is hunter2' })
+
+  expect(error.toJSON().message).toBe('Internal Server Error')
+})`}</Code>
+        <Note title="Check what your error handler really does" type="warning">
+          The built-in <code>ErrorHandler</code> recognizes{" "}
+          <code>HttpError</code>. Write an HTTP test for the status you expect
+          from a thrown <code>HttpException</code> so you notice immediately if
+          it produces a <code>500</code> instead.
+        </Note>
+
+        <H>Test GraphQL resolvers</H>
+        <P>
+          Resolvers are plain classes, so test them without running a GraphQL
+          server. Mock the service, call the resolver method with its argument
+          object, and verify the delegation. These tests live in{" "}
+          <code>tests/users.resolver.test.ts</code>.
+        </P>
+        <Code lang="typescript">{`import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { UsersResolver } from '../users.resolver'
+import type { UsersService } from '../users.service'
+
+const user = { id: 'user-1', name: 'Zen', email: 'zen@example.com' }
+
+describe('UsersResolver', () => {
+  const usersService = {
+    findAll: mock(async () => [user]),
+    findOne: mock(async (id: string) => (id === user.id ? user : undefined)),
+    create: mock(async () => user),
+  }
+
+  let resolver: UsersResolver
+
+  beforeEach(() => {
+    usersService.findAll.mockClear()
+    usersService.findOne.mockClear()
+    usersService.create.mockClear()
+
+    resolver = new UsersResolver(usersService as unknown as UsersService)
+  })
+
+  test('users returns the list from the service', async () => {
+    await expect(resolver.users()).resolves.toEqual([user])
+    expect(usersService.findAll).toHaveBeenCalledTimes(1)
+  })
+
+  test('user passes the id to the service', async () => {
+    await resolver.user({ id: 'user-1' })
+
+    expect(usersService.findOne).toHaveBeenCalledWith('user-1')
+  })
+
+  test('createUser passes the input to the service', async () => {
+    const input = { name: 'Zen', email: 'zen@example.com', password: 'password123' }
+
+    await resolver.createUser({ input })
+
+    expect(usersService.create).toHaveBeenCalledWith(input)
+  })
+
+  test('propagates service errors', async () => {
+    usersService.findAll.mockRejectedValueOnce(new Error('database down'))
+
+    await expect(resolver.users()).rejects.toThrow('database down')
+  })
+})`}</Code>
+        <P>
+          The request handler is also easy to test alone: give it a mocked
+          executor and check how it treats an empty query.
+        </P>
+        <Code lang="typescript">{`import { describe, expect, mock, test } from 'bun:test'
+import { GraphQLHandler } from '../../../graphql/graphql.handler'
+import type { GraphQLExecutor } from '../../../graphql/graphql.executor'
+
+describe('GraphQLHandler', () => {
+  const execute = mock(async () => ({ data: { users: [] } }))
+  const handler = new GraphQLHandler({ execute } as unknown as GraphQLExecutor)
+
+  test('rejects an empty query without calling the executor', async () => {
+    const result = await handler.handle({ query: '   ' })
+
+    expect(result).toEqual({ errors: [{ message: 'GraphQL query is required' }] })
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  test('forwards the query and variables', async () => {
+    await handler.handle({ query: 'query { users { id } }', variables: { page: 1 } })
+
+    expect(execute).toHaveBeenCalledWith('query { users { id } }', { page: 1 })
+  })
+})`}</Code>
+        <Note title="Keep resolver and service names aligned" type="info">
+          The examples follow the generated starter: the service exposes{" "}
+          <code>findAll</code>, <code>findOne</code>, <code>create</code>,{" "}
+          <code>update</code> and <code>delete</code>. Adjust the names if your
+          service differs.
+        </Note>
+
+        <H>What to verify in a resolver test</H>
+        <List>
+          <li>
+            <b>Arguments:</b> the resolver forwards its arguments to the correct
+            service method.
+          </li>
+          <li>
+            <b>Return value:</b> the service result is returned unchanged.
+          </li>
+          <li>
+            <b>Errors:</b> a failing service rejects the resolver call.
+          </li>
+          <li>
+            <b>Boundaries:</b> test the full endpoint separately with an
+            integration test against <code>POST /graphql</code>.
+          </li>
+        </List>
+
+        <H>Test database operations</H>
+        <P>
+          A mock cannot tell you whether a query is valid, so test the data
+          layer against a real but isolated database: a dedicated test database,
+          an in-memory MongoDB server, or SQLite.
+        </P>
+        <Code lang="typescript">{`import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { database, pool } from '../../../config/db/drizzle'
+import { UserSchema } from '../schemas/user.schema'
+
+describe('users table', () => {
+  beforeAll(async () => {
+    // Run migrations against the TEST database here
+  })
+
+  beforeEach(async () => {
+    await database.delete(UserSchema) // start every test from an empty table
+  })
+
+  afterAll(async () => {
+    await pool.end()
+  })
+
+  test('enforces a unique email', async () => {
+    const row = { firstName: 'Zen', lastName: 'Allaham', username: 'zen', email: 'zen@example.com', password: 'hash' }
+
+    await database.insert(UserSchema).values(row)
+
+    await expect(
+      database.insert(UserSchema).values({ ...row, username: 'zen-2' }),
+    ).rejects.toThrow()
+  })
+})`}</Code>
+        <ul className="docs-list">
+          <li>Verify create, read, update and delete.</li>
+          <li>Verify constraints and invalid operations.</li>
+          <li>Verify that a failed transaction rolls everything back.</li>
+          <li>Clean the data before each test, not only after the suite.</li>
+        </ul>
+        <Note title="Never test against production" type="warning">
+          Point the tests at a dedicated database through a separate environment
+          variable, and make destructive cleanup impossible to run elsewhere.
+        </Note>
+
+        <H>Test WebSockets</H>
+        <P>
+          Start the server with Socket.IO, connect a real client, and wait for
+          the event with a promise. Always disconnect the client and stop the
+          server at the end.
+        </P>
+        <Code lang="bash">{`bun add -d socket.io-client`}</Code>
+        <Code lang="typescript">{`import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { io as connect, type Socket } from 'socket.io-client'
+import { Lykos } from 'lykosjs'
+
+describe('socket events', () => {
+  const app = new Lykos()
+  const server = (() => {
+    const socketServer = app.socketIO()
+
+    socketServer.on('connection', (socket) => {
+      socket.emit('ready', { ok: true })
+    })
+
+    return app.listen(4104)
+  })()
+
+  let client: Socket
+
+  beforeAll(() => {
+    client = connect('http://localhost:4104', { transports: ['websocket'] })
+  })
+
+  afterAll(() => {
+    client.disconnect()
+    server.stop(true)
+  })
+
+  test('receives the ready event after connecting', async () => {
+    const payload = await new Promise<{ ok: boolean }>((resolve) => {
+      client.on('ready', resolve)
+    })
+
+    expect(payload.ok).toBe(true)
+  })
+})`}</Code>
+        <P>
+          Also test rejected connections when authentication is required,
+          broadcasts to the right room, and cleanup after a client disconnects.
+        </P>
+
+        <H>Coverage</H>
+        <P>Bun reports which lines and functions your tests execute:</P>
+        <Code lang="bash">{`bun test --coverage`}</Code>
+        <P>
+          Use the report to find code that no test reaches, especially error
+          branches. A high percentage does not prove correctness, so write tests
+          for behavior and edge cases rather than for the number.
+        </P>
+
+        <H>Continuous integration</H>
+        <P>
+          Run the suite on every push and pull request so regressions are caught
+          before merging.
+        </P>
+        <Code lang="yaml">{`name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test --coverage`}</Code>
+
+        <H>Troubleshooting</H>
+        <ul className="docs-list">
+          <li>
+            <b>Address already in use:</b> a previous test did not stop its
+            server, or two files share a port. Stop servers in{" "}
+            <code>afterAll</code> and give each file its own port.
+          </li>
+          <li>
+            <b>The test passes but should fail:</b> an assertion on a promise
+            was not awaited.
+          </li>
+          <li>
+            <b>The process never exits:</b> an open database connection, timer
+            or socket. Close it in <code>afterAll</code>, or call{" "}
+            <code>unref()</code> on timers.
+          </li>
+          <li>
+            <b>A mock keeps old calls:</b> call <code>mockClear()</code> in{" "}
+            <code>beforeEach</code>.
+          </li>
+          <li>
+            <b>Handler returns 500 in a test:</b> the handler did not return a{" "}
+            <code>Response</code>. Return the result of the reply helper.
+          </li>
+        </ul>
+
+        <H>Best practices</H>
+        <List>
+          <li>Test behavior and results, not internal implementation.</li>
+          <li>Give tests names that describe the expected behavior.</li>
+          <li>Create fresh objects in beforeEach to keep tests independent.</li>
+          <li>
+            Cover failures as carefully as successes: invalid input, missing
+            resources, unauthorized users, unexpected errors.
+          </li>
+          <li>
+            Mock external boundaries, and use real databases for data tests.
+          </li>
+          <li>Close servers, connections and timers after the suite.</li>
+          <li>Never use production data, credentials or databases.</li>
+          <li>Run the suite in CI on every pull request.</li>
+        </List>
+
+        <Note title="Start with what matters most" type="tip">
+          Begin with business logic in services, validation rules and
+          authentication. Then add integration tests for your critical
+          endpoints. A small, reliable suite is worth more than a large one that
+          nobody trusts.
+        </Note>
+      </>
+    ),
+  },
+
+  devtools: {
+  title: "Overview",
+  eyebrow: "DEVELOPER TOOLS",
+  description:
+    "Explore the tools and automation workflows that support LykosJS development, maintain project quality, and simplify contributions.",
+  body: (
+    <>
+      <H>Tools That Support Development</H>
+      <P>
+        Developing LykosJS goes beyond writing code. It involves a set of
+        tools and workflows designed to organize development, verify code
+        quality, and make collaboration and contributions easier.
+      </P>
+
+      <P>
+        The project provides a foundation for development tooling and
+        automation, including GitHub integrations that help manage
+        development workflows and validate changes consistently.
+      </P>
+
+      <H>What This Section Covers</H>
+      <div className="docs-feature-grid">
+        <div>
+          <b>Development Workflow</b>
+          <p>
+            Organizing development processes and tools that support everyday
+            work.
+          </p>
+        </div>
+        <div>
+          <b>Automation</b>
+          <p>
+            Using automation to reduce manual tasks and improve development
+            workflow reliability.
+          </p>
+        </div>
+        <div>
+          <b>Code Quality</b>
+          <p>
+            Maintaining code quality and validating changes before they are
+            merged.
+          </p>
+        </div>
+        <div>
+          <b>CI/CD Integration</b>
+          <p>
+            Exploring GitHub Actions and continuous integration and
+            deployment workflows.
+          </p>
+        </div>
+      </div>
+
+      <H>Explore the Tooling</H>
+      <P>
+        Continue to the GitHub Actions & CI/CD page to learn about the
+        automation setup and workflows used in LykosJS development.
+      </P>
+
+      <Note title="Built for Reliable Development">
+        These tools aim to make contributing to LykosJS more organized
+        while maintaining project quality as the framework evolves.
+      </Note>
+    </>
+  ),
+},
+
+
+"github-actions": {
+  title: "GitHub Actions & CI/CD",
+  eyebrow: "DEVELOPER TOOLS",
+  description:
+    "Automate testing and builds with GitHub Actions. Learn how LykosJS uses continuous integration, customize workflows, and prepare your project for automated deployment.",
+  body: (
+    <>
+      <H>Introduction</H>
+      <P>
+        GitHub Actions is an automation platform that allows you to run
+        workflows directly from your GitHub repository. It helps automate
+        development tasks such as running tests, building applications,
+        checking code quality, and deploying projects.
+      </P>
+      <P>
+        LykosJS includes a preconfigured GitHub Actions workflow at
+        <Code>{".github/workflows/ci.yml"}</Code>. It provides a starting
+        point for Continuous Integration (CI), automatically running tests
+        and building the project whenever changes are pushed to the main
+        branch or a pull request targets it.
+      </P>
+
+      <Note title="Continuous Integration vs. Continuous Deployment">
+        CI automatically verifies code changes through tests and builds.
+        CD extends this process by automatically delivering or deploying
+        verified changes. The default LykosJS workflow currently provides
+        CI; deployment can be added separately.
+      </Note>
+
+      <H>How the LykosJS Workflow Works</H>
+      <P>
+        The default workflow is defined in
+        <Code>{".github/workflows/ci.yml"}</Code>. GitHub detects this file
+        and executes its instructions whenever one of its configured
+        events occurs.
+      </P>
+
+      <Code>{`# .github/workflows/ci.yml
+
+# GitHub Actions workflow for running tests and building the project on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build project
+        run: bun run build`}</Code>
+
+      <H>Workflow Breakdown</H>
+      <P>
+        Let's understand each part of the workflow and how it contributes
+        to the CI process.
+      </P>
+
+      <H>1. Workflow Name</H>
+      <Code>{`name: CI`}</Code>
+      <P>
+        Defines the workflow name displayed in the GitHub Actions interface.
+        In this example, the workflow is named <Code>CI</Code>.
+      </P>
+
+      <H>2. Workflow Triggers</H>
+      <Code>{`on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]`}</Code>
+      <P>
+        The <Code>on</Code> property defines when GitHub should execute
+        the workflow.
+      </P>
+      <List>
+        <li>
+          <b>push:</b> Runs the workflow when commits are pushed to
+          the <Code>main</Code> branch.
+        </li>
+        <li>
+          <b>pull_request:</b> Runs the workflow when a pull request
+          targets the <Code>main</Code> branch.
+        </li>
+      </List>
+      <Note title="Important">
+        The branch specified under <Code>pull_request</Code> is the
+        destination branch of the pull request, not necessarily the branch
+        where the changes were originally created.
+      </Note>
+
+      <H>3. Jobs and Runner</H>
+      <Code>{`jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest`}</Code>
+      <P>
+        A workflow contains one or more jobs. The default LykosJS workflow
+        defines a job named <Code>test</Code>, displayed as
+        <Code>Test & Build</Code>.
+      </P>
+      <P>
+        <Code>runs-on: ubuntu-latest</Code> instructs GitHub to execute
+        the job on a GitHub-hosted runner using the latest Ubuntu image.
+        Each job runs in its own runner environment.
+      </P>
+
+      <H>4. Workflow Steps</H>
+      <P>
+        Steps are executed sequentially within a job. If a required step
+        fails, subsequent steps are normally skipped.
+      </P>
+
+      <H>Checkout Repository</H>
+      <Code>{`- name: Checkout repository
+  uses: actions/checkout@v4`}</Code>
+      <P>
+        Checks out your repository into the runner workspace, making
+        the project's source code available to subsequent steps.
+      </P>
+
+      <H>Setup Bun</H>
+      <Code>{`- name: Setup Bun
+  uses: oven-sh/setup-bun@v2`}</Code>
+      <P>
+        Installs and configures Bun in the runner environment so the
+        workflow can execute Bun commands.
+      </P>
+
+      <H>Install Dependencies</H>
+      <Code>{`- name: Install dependencies
+  run: bun install --frozen-lockfile`}</Code>
+      <P>
+        Installs the project's dependencies using Bun.
+        The <Code>--frozen-lockfile</Code> option prevents the lockfile
+        from being modified during installation and helps ensure that
+        CI uses the dependency versions recorded in the lockfile.
+      </P>
+
+      <H>Run Tests</H>
+      <Code>{`- name: Run tests
+  run: bun test`}</Code>
+      <P>
+        Executes the project's test suite using Bun's built-in test runner.
+        If a test fails, the step exits with a non-zero status and the
+        workflow is marked as failed.
+      </P>
+
+      <H>Build Project</H>
+      <Code>{`- name: Build project
+  run: bun run build`}</Code>
+      <P>
+        Executes the <Code>build</Code> script defined in the project's
+        <Code>package.json</Code>. This verifies that the project can
+        complete its configured build process successfully.
+      </P>
+      <Note title="Build Script Requirement">
+        Your project must define a <Code>build</Code> script in
+        <Code>package.json</Code>. Otherwise, this step will fail.
+      </Note>
+
+      <H>Understanding the CI Execution Flow</H>
+      <P>
+        The workflow follows a straightforward sequence:
+      </P>
+      <Code>{`Push / Pull Request
+        |
+        v
+Checkout Repository
+        |
+        v
+Setup Bun
+        |
+        v
+Install Dependencies
+        |
+        v
+Run Tests
+        |
+        v
+Build Project
+        |
+        v
+Workflow Success`}</Code>
+      <P>
+        GitHub reports the result of each step and the overall job status.
+        A successful workflow means all configured steps completed
+        successfully.
+      </P>
+
+      <H>Customizing Your Workflow</H>
+      <P>
+        The default workflow is intentionally simple. As your application
+        grows, you can extend it with additional checks and development
+        tasks.
+      </P>
+
+      <H>Testing Multiple Bun Versions</H>
+      <P>
+        You can use a matrix strategy to test your project against multiple
+        Bun versions. This is useful when maintaining compatibility across
+        supported runtime versions.
+      </P>
+      <Code>{`jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        bun-version: ["1.2.0", "latest"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: \${{ matrix.bun-version }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build project
+        run: bun run build`}</Code>
+      <Note title="Version Compatibility">
+        Replace the example versions with the Bun versions your project
+        officially supports. Avoid testing unsupported versions.
+      </Note>
+
+      <H>Adding Additional Checks</H>
+      <P>
+        You can extend the workflow to run additional validation commands
+        before building the project.
+      </P>
+      <Code>{`- name: Type Check
+  run: bun run typecheck
+
+- name: Lint
+  run: bun run lint`}</Code>
+      <P>
+        These commands are examples. Add them only if the corresponding
+        scripts exist in your <Code>package.json</Code>.
+      </P>
+
+      <H>Continuous Deployment (CD)</H>
+      <P>
+        Continuous Deployment extends CI by automatically deploying an
+        application after the required checks pass. For example, you can
+        configure a separate deployment job that depends on the successful
+        completion of your test and build job.
+      </P>
+      <Code>{`jobs:
+  deploy:
+    name: Deploy
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy application
+        run: echo "Configure your deployment command here"`}</Code>
+      <P>
+        The example demonstrates the job dependency and branch condition.
+        Replace the placeholder with the deployment command or action
+        provided by your hosting platform.
+      </P>
+      <Note title="Deployment Is Optional">
+        LykosJS does not require a specific hosting provider or deployment
+        platform. Choose a deployment integration that matches your
+        application's infrastructure.
+      </Note>
+
+      <H>Secrets and Environment Variables</H>
+      <P>
+        Workflows often need credentials to access external services,
+        deployment platforms, or private resources. GitHub Secrets provides
+        a secure way to store sensitive values without hardcoding them
+        in workflow files.
+      </P>
+      <P>
+        To add a secret, open your repository:
+      </P>
+      <List>
+        <li>Navigate to Settings.</li>
+        <li>Open Secrets and variables, then Actions.</li>
+        <li>Select New repository secret.</li>
+        <li>Enter the secret name and its value.</li>
+      </List>
+      <P>
+        You can then reference the secret inside a workflow:
+      </P>
+      <Code>{`- name: Deploy application
+  env:
+    DEPLOY_TOKEN: \${{ secrets.DEPLOY_TOKEN }}
+  run: ./deploy.sh`}</Code>
+      <Note title="Security">
+        Never commit API keys, passwords, access tokens, or other sensitive
+        credentials to your repository. Avoid printing secrets in workflow
+        logs. Use the minimum permissions required for each workflow.
+      </Note>
+
+      <H>Workflow Permissions</H>
+      <P>
+        GitHub provides a <Code>GITHUB_TOKEN</Code> for interacting with
+        repository resources. You can explicitly define the permissions
+        available to that token.
+      </P>
+      <Code>{`permissions:
+  contents: read`}</Code>
+      <P>
+        For workflows that only check out source code, read-only access
+        is generally sufficient. If a workflow needs to publish packages,
+        create releases, or modify repository resources, grant only the
+        additional permissions it requires.
+      </P>
+
+      <H>Common Errors and Troubleshooting</H>
+      <P>
+        CI failures can happen because of dependency mismatches,
+        configuration problems, missing scripts, or environment
+        differences. Here are some common issues and how to resolve them.
+      </P>
+
+      <H>1. Lockfile Is Missing or Out of Sync</H>
+      <P>
+        <b>Problem:</b> The dependency installation step fails when
+        running <Code>bun install --frozen-lockfile</Code>.
+      </P>
+      <P>
+        <b>Cause:</b> The lockfile is missing, or it does not match the
+        dependency declarations in <Code>package.json</Code>.
+      </P>
+      <P>
+        <b>Solution:</b> Install dependencies locally, verify the generated
+        lockfile, and commit it to the repository.
+      </P>
+      <Code>{`bun install
+git add package.json bun.lock
+git commit -m "chore: update dependency lockfile"`}</Code>
+
+      <H>2. Build Script Not Found</H>
+      <P>
+        <b>Problem:</b> The build step fails because Bun cannot find the
+        <Code>build</Code> script.
+      </P>
+      <P>
+        <b>Cause:</b> The <Code>package.json</Code> file does not define
+        a build script.
+      </P>
+      <P>
+        <b>Solution:</b> Add the appropriate build command to your scripts,
+        or update the workflow to use the correct command.
+      </P>
+      <Code>{`{
+  "scripts": {
+    "build": "your-build-command"
+  }
+}`}</Code>
+
+      <H>3. Tests Pass Locally but Fail in CI</H>
+      <P>
+        <b>Problem:</b> Tests pass on your local machine but fail on the
+        GitHub runner.
+      </P>
+      <P>
+        <b>Possible causes:</b>
+      </P>
+      <List>
+        <li>Differences between local and CI runtime versions.</li>
+        <li>Missing environment variables or configuration.</li>
+        <li>Tests depending on local files or services.</li>
+        <li>Operating system or filesystem differences.</li>
+        <li>Tests that depend on execution order or shared state.</li>
+      </List>
+      <P>
+        <b>Solution:</b> Review the failing test logs, reproduce the
+        environment locally when possible, and make tests independent
+        of machine-specific configuration.
+      </P>
+
+      <H>4. Permission Denied</H>
+      <P>
+        <b>Problem:</b> A workflow cannot access or modify a repository
+        resource.
+      </P>
+      <P>
+        <b>Cause:</b> The workflow token may not have the required
+        permissions, or repository settings may restrict access.
+      </P>
+      <P>
+        <b>Solution:</b> Review the repository's Actions permissions and
+        grant the workflow only the permissions it actually needs.
+      </P>
+
+      <H>5. Workflow Does Not Run</H>
+      <P>
+        <b>Problem:</b> Pushing changes or opening a pull request does
+        not trigger the workflow.
+      </P>
+      <P>
+        <b>Possible causes:</b>
+      </P>
+      <List>
+        <li>The workflow file is not located under <Code>.github/workflows/</Code>.</li>
+        <li>The event targets a branch that is not included in the trigger configuration.</li>
+        <li>The workflow file contains invalid YAML syntax.</li>
+        <li>GitHub Actions is disabled or restricted in repository settings.</li>
+      </List>
+      <P>
+        <b>Solution:</b> Verify the workflow path, branch filters, YAML
+        syntax, and repository Actions settings.
+      </P>
+
+      <H>6. Dependency or Runtime Differences</H>
+      <P>
+        <b>Problem:</b> A package behaves differently in CI than it does
+        locally.
+      </P>
+      <P>
+        <b>Solution:</b> Use a consistent Bun version, commit the lockfile,
+        and ensure your local and CI environments use compatible runtime
+        configurations.
+      </P>
+
+      <H>Debugging Failed Workflows</H>
+      <P>
+        When a workflow fails, GitHub provides detailed logs for each
+        executed step. You can inspect them to identify the exact command
+        and error that caused the failure.
+      </P>
+      <List>
+        <li>Open your repository on GitHub.</li>
+        <li>Navigate to the Actions tab.</li>
+        <li>Select the failed workflow run.</li>
+        <li>Open the failed job and inspect its step logs.</li>
+        <li>Fix the issue and push a new commit to trigger another run.</li>
+      </List>
+
+      <H>Best Practices</H>
+      <List>
+        <li>
+          <b>Commit your lockfile:</b> Keep dependency installation
+          consistent across environments.
+        </li>
+        <li>
+          <b>Use explicit runtime versions:</b> Avoid unexpected
+          differences between local development and CI.
+        </li>
+        <li>
+          <b>Keep workflows focused:</b> Separate unrelated tasks into
+          different jobs when it improves clarity.
+        </li>
+        <li>
+          <b>Protect sensitive information:</b> Store credentials in
+          GitHub Secrets rather than workflow files.
+        </li>
+        <li>
+          <b>Use least-privilege permissions:</b> Give workflows only
+          the access they require.
+        </li>
+        <li>
+          <b>Validate changes before merging:</b> Require successful
+          CI checks for important branches.
+        </li>
+        <li>
+          <b>Keep actions updated:</b> Review action versions and
+          security updates regularly.
+        </li>
+        <li>
+          <b>Review workflow logs:</b> Investigate failures instead
+          of ignoring or bypassing them.
+        </li>
+      </List>
+
+      <H>Conclusion</H>
+      <P>
+        GitHub Actions gives LykosJS projects a practical foundation for
+        automating development workflows. The default CI configuration
+        checks that tests pass and the project builds successfully on
+        pushes and pull requests targeting the main branch.
+      </P>
+      <P>
+        As your project evolves, you can extend this foundation with
+        additional validation, security checks, and deployment workflows
+        to create a development pipeline that fits your application's
+        needs.
+      </P>
+      <Note title="Keep Your Workflow Reliable">
+        A good CI pipeline should provide fast, consistent feedback and
+        help catch problems before they reach production.
+      </Note>
+    </>
+  ),
+},
+
+deployment: {
+  title: "Deployment",
+  eyebrow: "PRODUCTION",
+  description:
+    "Learn how to prepare, build, configure, and deploy your LykosJS application in a production environment.",
+  body: (
+    <>
+      <H>Introduction</H>
+      <P>
+        Deploying a LykosJS application means preparing your project for a
+        production environment, building the application, configuring its
+        runtime settings, and making it accessible to users.
+      </P>
+      <P>
+        LykosJS applications run on Bun, so your production environment must
+        provide a compatible Bun runtime. This guide covers the deployment
+        process, from preparing your project to running and maintaining your
+        application in production.
+      </P>
+
+      <H>Production Requirements</H>
+      <P>
+        Before deploying your application, make sure your environment meets
+        the following requirements:
+      </P>
+      <List>
+        <li>
+          <b>Bun:</b> A compatible Bun runtime must be installed on your
+          production server.
+        </li>
+        <li>
+          <b>Dependencies:</b> All required production dependencies must be
+          installed.
+        </li>
+        <li>
+          <b>Environment Variables:</b> Production configuration and secrets
+          must be provided securely.
+        </li>
+        <li>
+          <b>Network Access:</b> Your application must listen on an accessible
+          host and port.
+        </li>
+        <li>
+          <b>Database and External Services:</b> Any required databases,
+          caches, or external services must be available.
+        </li>
+      </List>
+
+      <H>Preparing Your Application</H>
+      <P>
+        Before building your application, verify that your project is
+        correctly configured for production.
+      </P>
+      <P>
+        A typical LykosJS project includes the following scripts in its
+        <code> package.json</code>:
+      </P>
+      <Code lang="package.json">{`{
+  "scripts": {
+    "dev": "bun run --watch src/launch.ts",
+    "build": "bun build src/launch.ts --outdir dist --target=bun --minify",
+    "start": "bun run dist/launch.js",
+    "typecheck": "tsc --noEmit"
+  }
+}`}</Code>
+      <Note title="Production start command">
+        The <code>start</code> script should execute the generated production
+        entry point instead of running the source file directly. The example
+        above assumes the build generates <code>dist/launch.js</code>.
+      </Note>
+
+      <H>Checking Your Application</H>
+      <P>
+        Run your type checker before building to catch TypeScript errors
+        early.
+      </P>
+      <Code lang="bash">{`bun run typecheck`}</Code>
+      <P>
+        You should also run your test suite before deploying, especially
+        when your application contains authentication, database operations,
+        or other critical business logic.
+      </P>
+      <Code lang="bash">{`bun test`}</Code>
+
+      <H>Building for Production</H>
+      <P>
+        LykosJS projects can use Bun's built-in bundler to generate a
+        production build. The build command bundles your application,
+        targets the Bun runtime, and enables minification.
+      </P>
+      <Code lang="bash">{`bun run build`}</Code>
+      <P>
+        After a successful build, your project will contain a
+        <code> dist</code> directory with the generated application files.
+      </P>
+      <Code lang="text">{`project/
+├── src/
+│   └── launch.ts
+├── dist/
+│   └── launch.js
+├── package.json
+├── bun.lock
+└── tsconfig.json`}</Code>
+      <Note title="Build output">
+        The exact generated files depend on your entry points and Bun build
+        configuration. Make sure your production start command points to the
+        actual generated entry file.
+      </Note>
+
+      <H>Installing Production Dependencies</H>
+      <P>
+        On your production server, install the dependencies required by your
+        application.
+      </P>
+      <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
+      <P>
+        The <code>--frozen-lockfile</code> option ensures that Bun uses the
+        existing lockfile without modifying it. This helps keep dependency
+        versions consistent between development and production.
+      </P>
+      <Note title="Lockfile">
+        Commit your <code>bun.lock</code> file to version control and keep it
+        synchronized with your <code>package.json</code>.
+      </Note>
+
+      <H>Running in Production</H>
+      <P>
+        Once the application has been built and its dependencies are
+        installed, start it using the production script.
+      </P>
+      <Code lang="bash">{`bun run start`}</Code>
+      <P>
+        This command executes the production entry point configured in your
+        <code> package.json</code>.
+      </P>
+      <P>
+        Avoid using the development command in production. The
+        <code> --watch</code> option is intended for development workflows,
+        not for running a production application.
+      </P>
+
+      <H>Environment Variables</H>
+      <P>
+        Production applications commonly require environment variables for
+        database connections, authentication secrets, external services,
+        and server configuration.
+      </P>
+      <P>
+        Keep sensitive values outside your source code and provide them
+        through your hosting platform or server environment.
+      </P>
+      <Code lang="env">{`# Example production environment variables
+
+NODE_ENV=production
+PORT=4000
+DATABASE_URL=your_database_connection
+JWT_SECRET=your_secure_secret`}</Code>
+      <Note title="Application configuration">
+        These are example environment variables, not built-in LykosJS
+        settings. Your application must explicitly read and use the
+        variables it requires.
+      </Note>
+      <P>
+        Never commit production secrets, API keys, or database credentials
+        to your Git repository.
+      </P>
+
+      <H>Configuring the Server Port</H>
+      <P>
+        Many hosting providers assign a port dynamically through the
+        <code> PORT</code> environment variable. Your application should
+        read that value when starting its HTTP server.
+      </P>
+      <Code>{`const port = Number(process.env.PORT ?? 4000);
+
+await app.listen(port);`}</Code>
+      <P>
+        If your hosting provider requires a specific host binding, configure
+        the server to listen on the appropriate network interface according
+        to your deployment environment.
+      </P>
+      <Note title="Important">
+        The example assumes your application uses an <code>app</code>
+        instance with a compatible <code>listen()</code> method. Configure
+        the port in your actual application entry point.
+      </Note>
+
+      <H>Deploying to a VPS</H>
+      <P>
+        A Virtual Private Server (VPS) gives you direct control over your
+        production environment. You can install Bun, configure your
+        application, and manage its runtime independently.
+      </P>
+
+      <H>1. Connect to Your Server</H>
+      <P>
+        Connect to your VPS using SSH:
+      </P>
+      <Code lang="bash">{`ssh username@your-server-ip`}</Code>
+
+      <H>2. Install Bun</H>
+      <P>
+        Install Bun using its official installation instructions, then
+        verify that it is available:
+      </P>
+      <Code lang="bash">{`bun --version`}</Code>
+
+      <H>3. Clone Your Repository</H>
+      <P>
+        Clone your project and navigate to its directory:
+      </P>
+      <Code lang="git">{`git clone https://github.com/username/my-lykosjs-app.git
+cd my-lykosjs-app`}</Code>
+
+      <H>4. Install Dependencies</H>
+      <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
+
+      <H>5. Build the Application</H>
+      <Code lang="bash">{`bun run typecheck
+bun test
+bun run build`}</Code>
+
+      <H>6. Start the Application</H>
+      <Code lang="bash">{`bun run start`}</Code>
+      <P>
+        Your application should now be running on the configured port.
+        Verify that the server starts successfully and that its endpoints
+        are accessible.
+      </P>
+
+      <H>Keeping the Application Running</H>
+      <P>
+        A production application should continue running even after an SSH
+        session is closed. Use a process manager or a system service to
+        manage the application lifecycle.
+      </P>
+      <P>
+        For example, you can use <code>systemd</code> on Linux to start your
+        application automatically and restart it if the process exits.
+      </P>
+      <Code lang="text">{`[Unit]
+Description=LykosJS Application
+After=network.target
+
+[Service]
+Type=simple
+User=app
+WorkingDirectory=/var/www/my-lykosjs-app
+ExecStart=/home/app/.bun/bin/bun run start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=4000
+
+[Install]
+WantedBy=multi-user.target`}</Code>
+      <P>
+        Save the configuration as a service file, for example:
+        <code> /etc/systemd/system/lykosjs.service</code>.
+      </P>
+      <Code lang="bash">{`sudo systemctl daemon-reload
+sudo systemctl enable lykosjs
+sudo systemctl start lykosjs
+sudo systemctl status lykosjs`}</Code>
+      <P>
+        You can inspect application logs using:
+      </P>
+      <Code lang="bash">{`sudo journalctl -u lykosjs -f`}</Code>
+      <Note title="Adjust the service configuration">
+        Update the working directory, service user, Bun executable path,
+        and environment variables to match your server.
+      </Note>
+
+      <H>Reverse Proxy and HTTPS</H>
+      <P>
+        In a typical VPS deployment, a reverse proxy such as Nginx sits in
+        front of your LykosJS application.
+      </P>
+      <P>
+        The reverse proxy receives public HTTP and HTTPS traffic and
+        forwards requests to the application running on its internal port.
+        It can also handle TLS termination and domain-based routing.
+      </P>
+      <Code lang="text">{`server {
+    listen 80;
+    server_name api.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}`}</Code>
+      <P>
+        Configure HTTPS using a trusted TLS certificate and redirect
+        incoming HTTP traffic to HTTPS.
+      </P>
+      <Note title="WebSocket connections">
+        If your application uses Socket.IO, configure your reverse proxy
+        to support WebSocket upgrades. Otherwise, real-time connections
+        may fail when requests pass through the proxy.
+      </Note>
+
+      <H>Deploying with Docker</H>
+      <P>
+        Docker is another option for packaging your LykosJS application
+        together with its runtime environment. This makes deployments
+        more consistent across different machines.
+      </P>
+      <P>
+        The following is an example Dockerfile for a project that builds
+        its application using Bun:
+      </P>
+      <Code lang="text">{`FROM oven/bun:1 AS builder
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+COPY . .
+RUN bun run build
+
+FROM oven/bun:1
+
+WORKDIR /app
+
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+COPY --from=builder /app/dist ./dist
+
+ENV NODE_ENV=production
+
+EXPOSE 4000
+
+CMD ["bun", "run", "dist/launch.js"]`}</Code>
+      <P>
+        Build the Docker image and run a container:
+      </P>
+      <Code lang="docker">{`docker build -t my-lykosjs-app .
+docker run -d \
+  --name my-lykosjs-app \
+  -p 4000:4000 \
+  --env-file .env \
+  my-lykosjs-app`}</Code>
+      <Note title="Docker build configuration">
+        This example assumes your application is bundled into
+        <code> dist/launch.js</code> and that all required runtime
+        dependencies are available in the production image. Adjust the
+        Dockerfile if your application requires additional files or
+        runtime assets.
+      </Note>
+      <P>
+        Do not copy your local <code>.env</code> file into the Docker image.
+        Supply production secrets at runtime instead.
+      </P>
+
+      <H>Deploying GraphQL Applications</H>
+      <P>
+        If your project uses the GraphQL template, deployment follows the
+        same process as any other LykosJS application.
+      </P>
+      <P>
+        Make sure your GraphQL endpoint is reachable through your public
+        domain and that your production environment has the required
+        database and service configuration.
+      </P>
+      <P>
+        If you use WebSocket-based GraphQL subscriptions, verify that your
+        hosting environment and reverse proxy support the required
+        WebSocket connections.
+      </P>
+
+      <H>Continuous Deployment</H>
+      <P>
+        Continuous Deployment (CD) automates the process of releasing
+        application updates after changes are pushed to your repository.
+        It can be added to your existing GitHub Actions workflow.
+      </P>
+      <P>
+        A typical deployment pipeline may include:
+      </P>
+      <List>
+        <li>Check out the repository.</li>
+        <li>Set up the required Bun version.</li>
+        <li>Install dependencies.</li>
+        <li>Run type checks and tests.</li>
+        <li>Build the production application.</li>
+        <li>Deploy the generated application to your hosting environment.</li>
+        <li>Restart the production service when necessary.</li>
+      </List>
+      <Note title="Deployment is not enabled by default">
+        The default LykosJS CI workflow checks and builds the project.
+        It does not automatically deploy your application. You must
+        configure a deployment provider and add the required deployment
+        steps and credentials yourself.
+      </Note>
+
+      <H>Production Security</H>
+      <P>
+        Before making your application publicly accessible, review the
+        following production security practices:
+      </P>
+      <List>
+        <li>Use HTTPS for all public application traffic.</li>
+        <li>Store secrets in secure environment variables.</li>
+        <li>Never expose database credentials or private API keys.</li>
+        <li>Use a dedicated, non-root user to run your application.</li>
+        <li>Keep Bun and project dependencies updated.</li>
+        <li>Restrict public access to internal services and database ports.</li>
+        <li>Configure appropriate CORS and authentication policies.</li>
+        <li>Keep production logs free of sensitive information.</li>
+        <li>Back up important application data regularly.</li>
+      </List>
+
+      <H>Monitoring and Maintenance</H>
+      <P>
+        Deployment does not end when your application starts. Production
+        applications require ongoing monitoring and maintenance to remain
+        reliable.
+      </P>
+      <List>
+        <li>
+          <b>Application Logs:</b> Monitor errors, warnings, and unexpected
+          application behavior.
+        </li>
+        <li>
+          <b>Resource Usage:</b> Monitor CPU, memory, and server resource
+          consumption.
+        </li>
+        <li>
+          <b>Availability:</b> Monitor whether your application is reachable
+          and responding correctly.
+        </li>
+        <li>
+          <b>Dependencies:</b> Regularly review dependency updates and
+          security advisories.
+        </li>
+        <li>
+          <b>Backups:</b> Maintain reliable backups of critical production
+          data.
+        </li>
+      </List>
+
+      <H>Troubleshooting</H>
+
+      <H>Application Does Not Start</H>
+      <P>
+        If the application fails to start, verify that Bun is installed,
+        dependencies are available, and the production entry point exists.
+      </P>
+      <Code lang="bash">{`bun --version
+bun install --frozen-lockfile
+bun run build
+bun run start`}</Code>
+
+      <H>Build Output Cannot Be Found</H>
+      <P>
+        Make sure the build command completed successfully and that your
+        start script points to the generated entry file.
+      </P>
+
+      <H>Port Already in Use</H>
+      <P>
+        Another process may already be listening on the configured port.
+        Check the port configuration and ensure that your application
+        uses the port provided by your hosting environment when required.
+      </P>
+
+      <H>Application Works Locally but Fails in Production</H>
+      <P>
+        Differences between local and production environments can cause
+        unexpected failures. Check environment variables, dependency
+        versions, filesystem permissions, network access, and external
+        service availability.
+      </P>
+
+      <H>WebSocket Connections Fail</H>
+      <P>
+        If Socket.IO connections fail after deployment, verify that your
+        reverse proxy supports WebSocket upgrades and that your hosting
+        provider allows persistent connections.
+      </P>
+
+      <H>Deployment Best Practices</H>
+      <List>
+        <li>Always build and test your application before deployment.</li>
+        <li>Use the same Bun version across development and production.</li>
+        <li>Keep your lockfile committed and synchronized.</li>
+        <li>Use production-specific environment variables.</li>
+        <li>Run your application with a process manager.</li>
+        <li>Use a reverse proxy and HTTPS for public deployments.</li>
+        <li>Automate testing and deployment where appropriate.</li>
+        <li>Monitor your application after every release.</li>
+        <li>Keep a reliable rollback strategy for production updates.</li>
+      </List>
+
+      <H>Conclusion</H>
+      <P>
+        Deploying a LykosJS application is straightforward when your
+        production environment is properly configured. Use Bun to install
+        dependencies and build your application, configure the required
+        environment variables, and run the generated production entry point.
+      </P>
+      <P>
+        By combining reliable deployment practices, process management,
+        secure configuration, and continuous monitoring, you can run your
+        LykosJS application confidently in production.
+      </P>
+    </>
+  ),
+},
+
+
+
+
   "mit-license": {
     title: "MIT License",
     eyebrow: "COMMUNITY",
@@ -13422,6 +18468,126 @@ Update auth middleware to throw HttpError`}
       </>
     ),
   },
+
+
+ developer: {
+  title: "About the Developer",
+  eyebrow: "The Creator",
+  description:
+    "Get to know the developer behind LykosJS, their technical background, and their journey in software development.",
+  body: (
+    <div>
+      <>
+        <H>The Developer</H>
+        <div className="developer-profile">
+          <img
+            src="/images/image.png"
+            alt="Zen Allaham"
+            className="w-full max-w-md aspect-square rounded-2xl object-cover"
+          />
+          <H>Zen Allaham</H>
+          <P>Backend Engineer</P>
+          <P>Age: 18</P>
+        </div>
+
+        <H>About Me</H>
+        <P>
+          I am Zen Eddin Allaham, an 18-year-old Backend Engineer from Syria,
+          currently based in Türkiye. I focus on systems engineering and
+          designing scalable, reliable software architectures. My work
+          involves building comprehensive backend systems, including REST
+          APIs, Multi-Tenant Architecture, real-time systems, authentication,
+          and asynchronous task processing. I am the creator of **LykosJS**,
+          an open-source Backend framework built from scratch using Bun and
+          TypeScript. It aims to combine performance, resource efficiency,
+          and engineering flexibility while providing a comprehensive
+          environment for building real-world, scalable applications.
+          Alongside systems engineering, I am passionate about sharing
+          technical knowledge and experience in Backend Development,
+          Node.js, TypeScript, PHP, and Laravel, with a continuous focus
+          on software architecture and quality.
+        </P>
+
+        <H>My Development Journey</H>
+        <P>
+          Read my full story on my{" "}
+          <a href="https://zenallaham.com/my-story">personal website</a>.
+        </P>
+
+        <H>Technical Interests</H>
+        <ul>
+          <li>Backend Engineering.</li>
+          <li>System Design and Architecture.</li>
+          <li>Open-Source Development.</li>
+          <li>Performance and Scalability.</li>
+          <li>Distributed Systems and Real-Time Applications.</li>
+        </ul>
+
+        <H>Connect With Me</H>
+        <ul>
+          <li>
+            <a
+              href="https://github.com/ZenZN99"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.linkedin.com/in/zen-allaham/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://x.com/zen_allaham"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              X
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://youtube.com/@zen011s"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              YouTube
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://zenallaham.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Personal Website
+            </a>
+          </li>
+        </ul>
+
+        <Note type="tip" title="Developer's Vision">
+          LykosJS was created to solve the problem of having to choose between
+          multiple backend frameworks just to get different advantages. It
+          brings four philosophies together in one framework: **NestJS
+          organization, Express flexibility, Elysia-level performance, and
+          Laravel's comprehensive built-in tools.** But the vision goes
+          further. LykosJS is designed to be AI-friendly and ready for the
+          future of software development, where developers, tools, and AI
+          agents work together.
+
+          **One framework. Four philosophies. Built for Developers. Ready for AI.**
+        </Note>
+      </>
+    </div>
+  ),
+},
 };
 
 export function getDocSlugs() {
