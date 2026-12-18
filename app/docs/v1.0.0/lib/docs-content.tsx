@@ -17258,64 +17258,47 @@ updates:
     ),
   },
 
-deployment: {
-  title: "Deployment",
-  eyebrow: "PRODUCTION",
-  description:
-    "Learn how to prepare, build, configure, and deploy your LykosJS application in a production environment.",
-  body: (
-    <>
-      <H>Introduction</H>
-      <P>
-        Deploying a LykosJS application means preparing your project for a
-        production environment, building the application, configuring its
-        runtime settings, and making it accessible to users.
-      </P>
-      <P>
-        LykosJS applications run on Bun, so your production environment must
-        provide a compatible Bun runtime. This guide covers the deployment
-        process, from preparing your project to running and maintaining your
-        application in production.
-      </P>
+  deployment: {
+    title: "Deployment",
+    eyebrow: "PRODUCTION",
+    description:
+      "Build a LykosJS application and run it in production on a VPS or in Docker, with environment variables, a reverse proxy, HTTPS and monitoring.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>
+          LykosJS applications run on Bun, so deploying one comes down to three
+          things: building the application, providing its configuration through
+          environment variables, and running it under a process manager that
+          restarts it when it stops.
+        </P>
+        <P>
+          This guide covers those steps on a VPS and in Docker, followed by
+          security, monitoring and common problems.
+        </P>
 
-      <H>Production Requirements</H>
-      <P>
-        Before deploying your application, make sure your environment meets
-        the following requirements:
-      </P>
-      <List>
-        <li>
-          <b>Bun:</b> A compatible Bun runtime must be installed on your
-          production server.
-        </li>
-        <li>
-          <b>Dependencies:</b> All required production dependencies must be
-          installed.
-        </li>
-        <li>
-          <b>Environment Variables:</b> Production configuration and secrets
-          must be provided securely.
-        </li>
-        <li>
-          <b>Network Access:</b> Your application must listen on an accessible
-          host and port.
-        </li>
-        <li>
-          <b>Database and External Services:</b> Any required databases,
-          caches, or external services must be available.
-        </li>
-      </List>
+        <H>Before you deploy</H>
+        <P>Make sure the production environment provides:</P>
+        <List>
+          <li>
+            <b>Bun:</b> the same version you use in development.
+          </li>
+          <li>
+            <b>Environment variables:</b> every secret and setting your
+            application reads.
+          </li>
+          <li>
+            <b>External services:</b> your database, Redis and anything else the
+            application depends on, reachable from the server.
+          </li>
+          <li>
+            <b>An available port:</b> the one the application listens on. Do not
+            expose it directly to the internet when you use a reverse proxy.
+          </li>
+        </List>
 
-      <H>Preparing Your Application</H>
-      <P>
-        Before building your application, verify that your project is
-        correctly configured for production.
-      </P>
-      <P>
-        A typical LykosJS project includes the following scripts in its
-        <code> package.json</code>:
-      </P>
-      <Code lang="package.json">{`{
+        <H>Configure project scripts</H>
+        <Code lang="json">{`{
   "scripts": {
     "dev": "bun run --watch src/launch.ts",
     "build": "bun build src/launch.ts --outdir dist --target=bun --minify",
@@ -17323,182 +17306,108 @@ deployment: {
     "typecheck": "tsc --noEmit"
   }
 }`}</Code>
-      <Note title="Production start command">
-        The <code>start</code> script should execute the generated production
-        entry point instead of running the source file directly. The example
-        above assumes the build generates <code>dist/launch.js</code>.
-      </Note>
+        <P>
+          <code>build</code> bundles the application together with its
+          dependencies into <code>dist/launch.js</code>, and <code>start</code>{" "}
+          runs that file. <code>dev</code> is for development only. Never use{" "}
+          <code>--watch</code> in production.
+        </P>
+        <Note title="Build output path" type="info">
+          The name of the generated entry file follows your source file and
+          build options. If you change either, update the <code>start</code>{" "}
+          script to point to the correct file.
+        </Note>
 
-      <H>Checking Your Application</H>
-      <P>
-        Run your type checker before building to catch TypeScript errors
-        early.
-      </P>
-      <Code lang="bash">{`bun run typecheck`}</Code>
-      <P>
-        You should also run your test suite before deploying, especially
-        when your application contains authentication, database operations,
-        or other critical business logic.
-      </P>
-      <Code lang="bash">{`bun test`}</Code>
-
-      <H>Building for Production</H>
-      <P>
-        LykosJS projects can use Bun's built-in bundler to generate a
-        production build. The build command bundles your application,
-        targets the Bun runtime, and enables minification.
-      </P>
-      <Code lang="bash">{`bun run build`}</Code>
-      <P>
-        After a successful build, your project will contain a
-        <code> dist</code> directory with the generated application files.
-      </P>
-      <Code lang="text">{`project/
-├── src/
-│   └── launch.ts
-├── dist/
-│   └── launch.js
-├── package.json
-├── bun.lock
-└── tsconfig.json`}</Code>
-      <Note title="Build output">
-        The exact generated files depend on your entry points and Bun build
-        configuration. Make sure your production start command points to the
-        actual generated entry file.
-      </Note>
-
-      <H>Installing Production Dependencies</H>
-      <P>
-        On your production server, install the dependencies required by your
-        application.
-      </P>
-      <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
-      <P>
-        The <code>--frozen-lockfile</code> option ensures that Bun uses the
-        existing lockfile without modifying it. This helps keep dependency
-        versions consistent between development and production.
-      </P>
-      <Note title="Lockfile">
-        Commit your <code>bun.lock</code> file to version control and keep it
-        synchronized with your <code>package.json</code>.
-      </Note>
-
-      <H>Running in Production</H>
-      <P>
-        Once the application has been built and its dependencies are
-        installed, start it using the production script.
-      </P>
-      <Code lang="bash">{`bun run start`}</Code>
-      <P>
-        This command executes the production entry point configured in your
-        <code> package.json</code>.
-      </P>
-      <P>
-        Avoid using the development command in production. The
-        <code> --watch</code> option is intended for development workflows,
-        not for running a production application.
-      </P>
-
-      <H>Environment Variables</H>
-      <P>
-        Production applications commonly require environment variables for
-        database connections, authentication secrets, external services,
-        and server configuration.
-      </P>
-      <P>
-        Keep sensitive values outside your source code and provide them
-        through your hosting platform or server environment.
-      </P>
-      <Code lang="env">{`# Example production environment variables
-
-NODE_ENV=production
-PORT=4000
-DATABASE_URL=your_database_connection
-JWT_SECRET=your_secure_secret`}</Code>
-      <Note title="Application configuration">
-        These are example environment variables, not built-in LykosJS
-        settings. Your application must explicitly read and use the
-        variables it requires.
-      </Note>
-      <P>
-        Never commit production secrets, API keys, or database credentials
-        to your Git repository.
-      </P>
-
-      <H>Configuring the Server Port</H>
-      <P>
-        Many hosting providers assign a port dynamically through the
-        <code> PORT</code> environment variable. Your application should
-        read that value when starting its HTTP server.
-      </P>
-      <Code>{`const port = Number(process.env.PORT ?? 4000);
-
-await app.listen(port);`}</Code>
-      <P>
-        If your hosting provider requires a specific host binding, configure
-        the server to listen on the appropriate network interface according
-        to your deployment environment.
-      </P>
-      <Note title="Important">
-        The example assumes your application uses an <code>app</code>
-        instance with a compatible <code>listen()</code> method. Configure
-        the port in your actual application entry point.
-      </Note>
-
-      <H>Deploying to a VPS</H>
-      <P>
-        A Virtual Private Server (VPS) gives you direct control over your
-        production environment. You can install Bun, configure your
-        application, and manage its runtime independently.
-      </P>
-
-      <H>1. Connect to Your Server</H>
-      <P>
-        Connect to your VPS using SSH:
-      </P>
-      <Code lang="bash">{`ssh username@your-server-ip`}</Code>
-
-      <H>2. Install Bun</H>
-      <P>
-        Install Bun using its official installation instructions, then
-        verify that it is available:
-      </P>
-      <Code lang="bash">{`bun --version`}</Code>
-
-      <H>3. Clone Your Repository</H>
-      <P>
-        Clone your project and navigate to its directory:
-      </P>
-      <Code lang="git">{`git clone https://github.com/username/my-lykosjs-app.git
-cd my-lykosjs-app`}</Code>
-
-      <H>4. Install Dependencies</H>
-      <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
-
-      <H>5. Build the Application</H>
-      <Code lang="bash">{`bun run typecheck
+        <H>Verify and build</H>
+        <P>Run these commands in order. If one fails, stop and do not deploy.</P>
+        <Code lang="bash">{`bun install --frozen-lockfile
+bun run typecheck
 bun test
 bun run build`}</Code>
+        <P>
+          <code>--frozen-lockfile</code> prevents Bun from modifying the
+          lockfile, so production installs exactly the versions you tested.
+          Commit <code>bun.lock</code> and keep it in sync with{" "}
+          <code>package.json</code>.
+        </P>
 
-      <H>6. Start the Application</H>
-      <Code lang="bash">{`bun run start`}</Code>
-      <P>
-        Your application should now be running on the configured port.
-        Verify that the server starts successfully and that its endpoints
-        are accessible.
-      </P>
+        <H>Environment variables</H>
+        <P>
+          LykosJS does not read environment variables on its own. Your
+          application reads and uses them. These are common examples:
+        </P>
+        <Code lang="env">{`NODE_ENV=production
+PORT=4000
+DATABASE_URL=postgres://user:password@db-host:5432/app
+ACCESS_SECRET=replace-with-a-long-random-value
+REFRESH_SECRET=replace-with-a-different-long-random-value`}</Code>
+        <P>
+          Store the values in your hosting platform or in a file on the server,
+          outside the repository. Never commit a <code>.env</code> file to Git.
+        </P>
 
-      <H>Keeping the Application Running</H>
-      <P>
-        A production application should continue running even after an SSH
-        session is closed. Use a process manager or a system service to
-        manage the application lifecycle.
-      </P>
-      <P>
-        For example, you can use <code>systemd</code> on Linux to start your
-        application automatically and restart it if the process exits.
-      </P>
-      <Code lang="text">{`[Unit]
+        <H>The server port</H>
+        <P>
+          Most platforms assign the port through the <code>PORT</code>{" "}
+          variable, so read it when you start the server. <code>listen()</code>{" "}
+          returns the Bun server, which you need to shut the application down
+          cleanly.
+        </P>
+        <Code lang="ts">{`import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
+
+const app = new Lykos()
+
+app.modules(Modules)
+
+app.GET('/health', async (ctx, reply) => reply.OK({ status: 'ok' }))
+
+const port = Number(process.env.PORT ?? 4000)
+
+const server = app.listen(port, () => {
+  console.log('LykosJS is running on port ' + port)
+})
+
+// Stop accepting new connections and let running requests finish.
+process.on('SIGTERM', () => {
+  server.stop()
+  process.exit(0)
+})`}</Code>
+        <P>
+          A <code>/health</code> route is useful because container platforms and
+          monitoring tools can call it to confirm the application is alive.
+        </P>
+
+        <H>Deploy to a VPS</H>
+        <P>
+          A VPS gives you full control of the environment. You install Bun and
+          manage the process and the network yourself.
+        </P>
+
+        <H>1. Prepare the server</H>
+        <Code lang="bash">{`ssh username@your-server-ip
+
+# Verify that Bun is installed
+bun --version`}</Code>
+        <P>
+          Install Bun by following its official instructions if it is missing.
+          Create a dedicated user for the application instead of running it as{" "}
+          <code>root</code>.
+        </P>
+
+        <H>2. Fetch and build the project</H>
+        <Code lang="bash">{`git clone https://github.com/username/my-lykosjs-app.git
+cd my-lykosjs-app
+
+bun install --frozen-lockfile
+bun run build`}</Code>
+
+        <H>3. Run it as a systemd service</H>
+        <P>
+          A systemd service starts the application on boot and restarts it if it
+          exits. Create <code>/etc/systemd/system/lykosjs.service</code>:
+        </P>
+        <Code lang="ini">{`[Unit]
 Description=LykosJS Application
 After=network.target
 
@@ -17506,42 +17415,35 @@ After=network.target
 Type=simple
 User=app
 WorkingDirectory=/var/www/my-lykosjs-app
+EnvironmentFile=/etc/lykosjs/app.env
 ExecStart=/home/app/.bun/bin/bun run start
 Restart=always
 RestartSec=5
-Environment=NODE_ENV=production
-Environment=PORT=4000
 
 [Install]
 WantedBy=multi-user.target`}</Code>
-      <P>
-        Save the configuration as a service file, for example:
-        <code> /etc/systemd/system/lykosjs.service</code>.
-      </P>
-      <Code lang="bash">{`sudo systemctl daemon-reload
-sudo systemctl enable lykosjs
-sudo systemctl start lykosjs
-sudo systemctl status lykosjs`}</Code>
-      <P>
-        You can inspect application logs using:
-      </P>
-      <Code lang="bash">{`sudo journalctl -u lykosjs -f`}</Code>
-      <Note title="Adjust the service configuration">
-        Update the working directory, service user, Bun executable path,
-        and environment variables to match your server.
-      </Note>
+        <P>
+          <code>EnvironmentFile</code> loads the variables from a file outside
+          the project. Restrict its permissions, for example with{" "}
+          <code>chmod 600</code>.
+        </P>
+        <Code lang="bash">{`sudo systemctl daemon-reload
+sudo systemctl enable --now lykosjs
 
-      <H>Reverse Proxy and HTTPS</H>
-      <P>
-        In a typical VPS deployment, a reverse proxy such as Nginx sits in
-        front of your LykosJS application.
-      </P>
-      <P>
-        The reverse proxy receives public HTTP and HTTPS traffic and
-        forwards requests to the application running on its internal port.
-        It can also handle TLS termination and domain-based routing.
-      </P>
-      <Code lang="text">{`server {
+sudo systemctl status lykosjs
+sudo journalctl -u lykosjs -f`}</Code>
+        <Note title="Adjust the values to your server" type="info">
+          Change the user, working directory and Bun path to match your setup.
+          Find the Bun path with <code>which bun</code>.
+        </Note>
+
+        <H>Reverse proxy and HTTPS</H>
+        <P>
+          Do not expose the application directly to the internet. Put Nginx in
+          front of it to handle HTTPS and domain routing and to forward requests
+          to the application's internal port.
+        </P>
+        <Code lang="nginx">{`server {
     listen 80;
     server_name api.example.com;
 
@@ -17553,29 +17455,26 @@ sudo systemctl status lykosjs`}</Code>
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Required for Socket.IO / WebSocket
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
     }
 }`}</Code>
-      <P>
-        Configure HTTPS using a trusted TLS certificate and redirect
-        incoming HTTP traffic to HTTPS.
-      </P>
-      <Note title="WebSocket connections">
-        If your application uses Socket.IO, configure your reverse proxy
-        to support WebSocket upgrades. Otherwise, real-time connections
-        may fail when requests pass through the proxy.
-      </Note>
+        <P>
+          Then obtain a TLS certificate, for example with Certbot, and redirect
+          HTTP to HTTPS. If your application does not use WebSockets, you can
+          remove the <code>Upgrade</code> and <code>Connection</code> lines.
+        </P>
 
-      <H>Deploying with Docker</H>
-      <P>
-        Docker is another option for packaging your LykosJS application
-        together with its runtime environment. This makes deployments
-        more consistent across different machines.
-      </P>
-      <P>
-        The following is an example Dockerfile for a project that builds
-        its application using Bun:
-      </P>
-      <Code lang="text">{`FROM oven/bun:1 AS builder
+        <H>Deploy with Docker</H>
+        <P>
+          Docker makes the application run in the same environment on any
+          machine. This example uses a two-stage build: the first stage builds
+          the application and the second carries only the output, which keeps
+          the final image small.
+        </P>
+        <Code lang="dockerfile">{`FROM oven/bun:1 AS builder
 
 WORKDIR /app
 
@@ -17585,12 +17484,9 @@ RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1
+FROM oven/bun:1-slim
 
 WORKDIR /app
-
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile --production
 
 COPY --from=builder /app/dist ./dist
 
@@ -17599,182 +17495,157 @@ ENV NODE_ENV=production
 EXPOSE 4000
 
 CMD ["bun", "run", "dist/launch.js"]`}</Code>
-      <P>
-        Build the Docker image and run a container:
-      </P>
-      <Code lang="docker">{`docker build -t my-lykosjs-app .
-docker run -d \
-  --name my-lykosjs-app \
-  -p 4000:4000 \
-  --env-file .env \
+        <P>
+          The file produced by <code>bun build</code> already includes your
+          dependencies, so the final image does not need{" "}
+          <code>node_modules</code>. If you exclude packages from the bundle
+          with <code>--external</code>, install them in this stage as well.
+        </P>
+        <Code lang="bash">{`docker build -t my-lykosjs-app .
+
+docker run -d \\
+  --name my-lykosjs-app \\
+  --restart unless-stopped \\
+  -p 4000:4000 \\
+  --env-file .env \\
   my-lykosjs-app`}</Code>
-      <Note title="Docker build configuration">
-        This example assumes your application is bundled into
-        <code> dist/launch.js</code> and that all required runtime
-        dependencies are available in the production image. Adjust the
-        Dockerfile if your application requires additional files or
-        runtime assets.
-      </Note>
-      <P>
-        Do not copy your local <code>.env</code> file into the Docker image.
-        Supply production secrets at runtime instead.
-      </P>
+        <Note title="Secrets" type="warning">
+          Do not copy your <code>.env</code> file into the image. Add it to{" "}
+          <code>.dockerignore</code> and pass the values at runtime with{" "}
+          <code>--env-file</code> or your platform's secret manager.
+        </Note>
 
-      <H>Deploying GraphQL Applications</H>
-      <P>
-        If your project uses the GraphQL template, deployment follows the
-        same process as any other LykosJS application.
-      </P>
-      <P>
-        Make sure your GraphQL endpoint is reachable through your public
-        domain and that your production environment has the required
-        database and service configuration.
-      </P>
-      <P>
-        If you use WebSocket-based GraphQL subscriptions, verify that your
-        hosting environment and reverse proxy support the required
-        WebSocket connections.
-      </P>
+        <H>Deploy GraphQL applications</H>
+        <P>
+          The process is the same, with one important difference. The schema
+          builder reads the <code>.graphql</code> files from disk at startup,
+          and <code>bun build</code> does not include them in the output bundle.
+        </P>
+        <Note title="Schema files in production" type="warning">
+          If you run <code>dist/launch.js</code>, the application will not find
+          its <code>.graphql</code> files in the expected location. The simplest
+          fix is to run the source directly with{" "}
+          <code>bun run src/launch.ts</code>, since Bun executes TypeScript
+          without a build step. Alternatively, copy the <code>src/modules</code>{" "}
+          folder so that the <code>../modules</code> path, relative to the
+          bundled file, exists.
+        </Note>
+        <P>
+          After deploying, verify that <code>POST /graphql</code> responds
+          through your public domain.
+        </P>
 
-      <H>Continuous Deployment</H>
-      <P>
-        Continuous Deployment (CD) automates the process of releasing
-        application updates after changes are pushed to your repository.
-        It can be added to your existing GitHub Actions workflow.
-      </P>
-      <P>
-        A typical deployment pipeline may include:
-      </P>
-      <List>
-        <li>Check out the repository.</li>
-        <li>Set up the required Bun version.</li>
-        <li>Install dependencies.</li>
-        <li>Run type checks and tests.</li>
-        <li>Build the production application.</li>
-        <li>Deploy the generated application to your hosting environment.</li>
-        <li>Restart the production service when necessary.</li>
-      </List>
-      <Note title="Deployment is not enabled by default">
-        The default LykosJS CI workflow checks and builds the project.
-        It does not automatically deploy your application. You must
-        configure a deployment provider and add the required deployment
-        steps and credentials yourself.
-      </Note>
+        <H>Continuous deployment</H>
+        <P>
+          You can automate deployment so it runs on every merge to the main
+          branch. The usual pipeline installs dependencies, runs type checks and
+          tests, builds, then copies the output to the server and restarts the
+          service.
+        </P>
+        <Code lang="yaml">{`name: Deploy
 
-      <H>Production Security</H>
-      <P>
-        Before making your application publicly accessible, review the
-        following production security practices:
-      </P>
-      <List>
-        <li>Use HTTPS for all public application traffic.</li>
-        <li>Store secrets in secure environment variables.</li>
-        <li>Never expose database credentials or private API keys.</li>
-        <li>Use a dedicated, non-root user to run your application.</li>
-        <li>Keep Bun and project dependencies updated.</li>
-        <li>Restrict public access to internal services and database ports.</li>
-        <li>Configure appropriate CORS and authentication policies.</li>
-        <li>Keep production logs free of sensitive information.</li>
-        <li>Back up important application data regularly.</li>
-      </List>
+on:
+  push:
+    branches: [main]
 
-      <H>Monitoring and Maintenance</H>
-      <P>
-        Deployment does not end when your application starts. Production
-        applications require ongoing monitoring and maintenance to remain
-        reliable.
-      </P>
-      <List>
-        <li>
-          <b>Application Logs:</b> Monitor errors, warnings, and unexpected
-          application behavior.
-        </li>
-        <li>
-          <b>Resource Usage:</b> Monitor CPU, memory, and server resource
-          consumption.
-        </li>
-        <li>
-          <b>Availability:</b> Monitor whether your application is reachable
-          and responding correctly.
-        </li>
-        <li>
-          <b>Dependencies:</b> Regularly review dependency updates and
-          security advisories.
-        </li>
-        <li>
-          <b>Backups:</b> Maintain reliable backups of critical production
-          data.
-        </li>
-      </List>
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
 
-      <H>Troubleshooting</H>
+    steps:
+      - uses: actions/checkout@v4
 
-      <H>Application Does Not Start</H>
-      <P>
-        If the application fails to start, verify that Bun is installed,
-        dependencies are available, and the production entry point exists.
-      </P>
-      <Code lang="bash">{`bun --version
-bun install --frozen-lockfile
-bun run build
-bun run start`}</Code>
+      - uses: oven-sh/setup-bun@v2
 
-      <H>Build Output Cannot Be Found</H>
-      <P>
-        Make sure the build command completed successfully and that your
-        start script points to the generated entry file.
-      </P>
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
 
-      <H>Port Already in Use</H>
-      <P>
-        Another process may already be listening on the configured port.
-        Check the port configuration and ensure that your application
-        uses the port provided by your hosting environment when required.
-      </P>
+      # Add your own deployment step here, for example:
+      # copy dist/ to the server, then run: sudo systemctl restart lykosjs`}</Code>
+        <Note title="Deployment is not enabled by default" type="info">
+          The CI workflow that ships with LykosJS only checks and builds the
+          project. The deployment step and its credentials are your
+          responsibility.
+        </Note>
 
-      <H>Application Works Locally but Fails in Production</H>
-      <P>
-        Differences between local and production environments can cause
-        unexpected failures. Check environment variables, dependency
-        versions, filesystem permissions, network access, and external
-        service availability.
-      </P>
+        <H>Security checklist</H>
+        <List>
+          <li>Run the application as a non-root user.</li>
+          <li>Use HTTPS for all public traffic.</li>
+          <li>Keep secrets in environment variables, never in code or Git.</li>
+          <li>
+            Do not expose the application port or the database port to the
+            internet. Allow only ports 80, 443 and SSH.
+          </li>
+          <li>
+            List trusted CORS origins explicitly, and never combine{" "}
+            <code>*</code> with credentials.
+          </li>
+          <li>Never log passwords, tokens or authorization headers.</li>
+          <li>Keep Bun and your dependencies up to date.</li>
+          <li>Back up your database regularly and test the restore process.</li>
+        </List>
 
-      <H>WebSocket Connections Fail</H>
-      <P>
-        If Socket.IO connections fail after deployment, verify that your
-        reverse proxy supports WebSocket upgrades and that your hosting
-        provider allows persistent connections.
-      </P>
+        <H>Monitoring and rollback</H>
+        <P>After every release, check the following:</P>
+        <List>
+          <li>
+            <b>Health:</b> <code>/health</code> responds successfully.
+          </li>
+          <li>
+            <b>Logs:</b> no new errors in <code>journalctl -u lykosjs</code> or{" "}
+            <code>docker logs</code>.
+          </li>
+          <li>
+            <b>Resources:</b> CPU and memory usage are within the usual range.
+          </li>
+        </List>
+        <P>
+          Keep the previous release ready. On a VPS, keep the previous build
+          directory. In Docker, tag images with version numbers instead of{" "}
+          <code>latest</code>, so a rollback means starting the older image.
+        </P>
+        <Code lang="bash">{`docker build -t my-lykosjs-app:1.4.0 .
+docker run -d --name my-lykosjs-app my-lykosjs-app:1.4.0
 
-      <H>Deployment Best Practices</H>
-      <List>
-        <li>Always build and test your application before deployment.</li>
-        <li>Use the same Bun version across development and production.</li>
-        <li>Keep your lockfile committed and synchronized.</li>
-        <li>Use production-specific environment variables.</li>
-        <li>Run your application with a process manager.</li>
-        <li>Use a reverse proxy and HTTPS for public deployments.</li>
-        <li>Automate testing and deployment where appropriate.</li>
-        <li>Monitor your application after every release.</li>
-        <li>Keep a reliable rollback strategy for production updates.</li>
-      </List>
+# Roll back
+docker stop my-lykosjs-app && docker rm my-lykosjs-app
+docker run -d --name my-lykosjs-app my-lykosjs-app:1.3.2`}</Code>
 
-      <H>Conclusion</H>
-      <P>
-        Deploying a LykosJS application is straightforward when your
-        production environment is properly configured. Use Bun to install
-        dependencies and build your application, configure the required
-        environment variables, and run the generated production entry point.
-      </P>
-      <P>
-        By combining reliable deployment practices, process management,
-        secure configuration, and continuous monitoring, you can run your
-        LykosJS application confidently in production.
-      </P>
-    </>
-  ),
-},
+        <H>Troubleshooting</H>
+        <List>
+          <li>
+            <b>The application does not start:</b> read the logs first, then
+            confirm that <code>dist/launch.js</code> exists and that the
+            required environment variables are set.
+          </li>
+          <li>
+            <b>Port already in use:</b> another process listens on the same
+            port. Change <code>PORT</code> or stop the other process.
+          </li>
+          <li>
+            <b>Works locally but fails in production:</b> compare environment
+            variables, Bun version, file permissions and access to the
+            database.
+          </li>
+          <li>
+            <b>502 from Nginx:</b> the application is down or listens on a
+            different port than the one in <code>proxy_pass</code>.
+          </li>
+          <li>
+            <b>Socket.IO connections fail:</b> make sure the proxy sets the{" "}
+            <code>Upgrade</code> and <code>Connection</code> headers.
+          </li>
+          <li>
+            <b>GraphQL cannot find its schema files:</b> see the note in the
+            GraphQL deployment section.
+          </li>
+        </List>
+      </>
+    ),
+  },
 
 
 
