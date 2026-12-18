@@ -16863,44 +16863,24 @@ jobs:
 },
 
 
-"github-actions": {
-  title: "GitHub Actions & CI/CD",
-  eyebrow: "DEVELOPER TOOLS",
-  description:
-    "Automate testing and builds with GitHub Actions. Learn how LykosJS uses continuous integration, customize workflows, and prepare your project for automated deployment.",
-  body: (
-    <>
-      <H>Introduction</H>
-      <P>
-        GitHub Actions is an automation platform that allows you to run
-        workflows directly from your GitHub repository. It helps automate
-        development tasks such as running tests, building applications,
-        checking code quality, and deploying projects.
-      </P>
-      <P>
-        LykosJS includes a preconfigured GitHub Actions workflow at
-        <Code>{".github/workflows/ci.yml"}</Code>. It provides a starting
-        point for Continuous Integration (CI), automatically running tests
-        and building the project whenever changes are pushed to the main
-        branch or a pull request targets it.
-      </P>
 
-      <Note title="Continuous Integration vs. Continuous Deployment">
-        CI automatically verifies code changes through tests and builds.
-        CD extends this process by automatically delivering or deploying
-        verified changes. The default LykosJS workflow currently provides
-        CI; deployment can be added separately.
-      </Note>
+  "github-actions": {
+    title: "GitHub Actions & CI/CD",
+    eyebrow: "DEVELOPER TOOLS",
+    description:
+      "Automate testing and builds with GitHub Actions. Understand the default LykosJS CI workflow, extend it with additional checks, and prepare your project for automated deployment.",
+    body: (
+      <>
+        <H>Overview</H>
+        <P>GitHub Actions is the automation platform built into GitHub. It runs workflows defined in your repository in response to events such as a push or a pull request, and it is commonly used to run tests, build applications, enforce code quality and deploy releases.</P>
+        <P>LykosJS includes a preconfigured workflow at <code>.github/workflows/ci.yml</code>. It is a starting point for Continuous Integration (CI): whenever code is pushed to <code>main</code>, or a pull request targets it, the workflow installs dependencies, runs the test suite and builds the project.</P>
+        <Note title="CI and CD are different stages" type="info">
+          Continuous Integration verifies every change automatically through tests and builds. Continuous Deployment (CD) goes one step further and releases verified changes. The default LykosJS workflow covers CI only. Deployment is added separately, as described later in this page.
+        </Note>
 
-      <H>How the LykosJS Workflow Works</H>
-      <P>
-        The default workflow is defined in
-        <Code>{".github/workflows/ci.yml"}</Code>. GitHub detects this file
-        and executes its instructions whenever one of its configured
-        events occurs.
-      </P>
-
-      <Code>{`# .github/workflows/ci.yml
+        <H>The default workflow</H>
+        <P>GitHub detects every YAML file inside <code>.github/workflows/</code> and runs it whenever one of its configured events occurs. This is the workflow LykosJS provides:</P>
+        <Code lang="yaml">{`# .github/workflows/ci.yml
 
 # GitHub Actions workflow for running tests and building the project on every push and pull request.
 name: CI
@@ -16932,120 +16912,80 @@ jobs:
       - name: Build project
         run: bun run build`}</Code>
 
-      <H>Workflow Breakdown</H>
-      <P>
-        Let's understand each part of the workflow and how it contributes
-        to the CI process.
-      </P>
+        <H>Workflow anatomy</H>
+        <P>The file is made of four building blocks: a name, the events that trigger it, one or more jobs, and the steps that each job executes.</P>
 
-      <H>1. Workflow Name</H>
-      <Code>{`name: CI`}</Code>
-      <P>
-        Defines the workflow name displayed in the GitHub Actions interface.
-        In this example, the workflow is named <Code>CI</Code>.
-      </P>
+        <H>1. Name</H>
+        <Code lang="yaml">{`name: CI`}</Code>
+        <P>The name is what GitHub displays in the Actions tab and in the checks list of a pull request.</P>
 
-      <H>2. Workflow Triggers</H>
-      <Code>{`on:
+        <H>2. Triggers</H>
+        <Code lang="yaml">{`on:
   push:
     branches: [main]
   pull_request:
     branches: [main]`}</Code>
-      <P>
-        The <Code>on</Code> property defines when GitHub should execute
-        the workflow.
-      </P>
-      <List>
-        <li>
-          <b>push:</b> Runs the workflow when commits are pushed to
-          the <Code>main</Code> branch.
-        </li>
-        <li>
-          <b>pull_request:</b> Runs the workflow when a pull request
-          targets the <Code>main</Code> branch.
-        </li>
-      </List>
-      <Note title="Important">
-        The branch specified under <Code>pull_request</Code> is the
-        destination branch of the pull request, not necessarily the branch
-        where the changes were originally created.
-      </Note>
+        <P>The <code>on</code> key defines which events start the workflow.</P>
+        <List>
+          <li><b>push:</b> runs when commits are pushed to <code>main</code>. Pushes to other branches do not trigger the workflow.</li>
+          <li><b>pull_request:</b> runs when a pull request that targets <code>main</code> is opened, or updated with new commits.</li>
+        </List>
+        <Note title="The pull_request branch is the destination" type="info">
+          The branch listed under <code>pull_request</code> is the branch the pull request merges into, not the branch where the changes were written. A feature branch is checked as soon as a pull request to <code>main</code> exists.
+        </Note>
 
-      <H>3. Jobs and Runner</H>
-      <Code>{`jobs:
+        <H>3. Jobs and runners</H>
+        <Code lang="yaml">{`jobs:
   test:
     name: Test & Build
     runs-on: ubuntu-latest`}</Code>
-      <P>
-        A workflow contains one or more jobs. The default LykosJS workflow
-        defines a job named <Code>test</Code>, displayed as
-        <Code>Test & Build</Code>.
-      </P>
-      <P>
-        <Code>runs-on: ubuntu-latest</Code> instructs GitHub to execute
-        the job on a GitHub-hosted runner using the latest Ubuntu image.
-        Each job runs in its own runner environment.
-      </P>
+        <P>A workflow contains one or more jobs. The default workflow defines a single job with the identifier <code>test</code>, displayed as <code>Test &amp; Build</code>. This display name is also the name of the status check that appears on pull requests.</P>
+        <P>The <code>runs-on</code> key selects the machine that executes the job. <code>ubuntu-latest</code> is a GitHub-hosted runner with the latest Ubuntu image. Every job starts on a fresh runner, so nothing is shared between jobs unless you pass it explicitly.</P>
 
-      <H>4. Workflow Steps</H>
-      <P>
-        Steps are executed sequentially within a job. If a required step
-        fails, subsequent steps are normally skipped.
-      </P>
+        <H>4. Steps</H>
+        <P>Steps run sequentially inside a job. If a step fails, the remaining steps are skipped by default and the job is marked as failed.</P>
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Command</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Checkout repository</td>
+              <td><code>actions/checkout@v4</code></td>
+              <td>Downloads the repository source code into the runner workspace so later steps can use it.</td>
+            </tr>
+            <tr>
+              <td>Setup Bun</td>
+              <td><code>oven-sh/setup-bun@v2</code></td>
+              <td>Installs Bun on the runner. You can pin the version with the <code>bun-version</code> input.</td>
+            </tr>
+            <tr>
+              <td>Install dependencies</td>
+              <td><code>bun install --frozen-lockfile</code></td>
+              <td>Installs exactly the versions recorded in the lockfile, and fails if the lockfile and <code>package.json</code> disagree.</td>
+            </tr>
+            <tr>
+              <td>Run tests</td>
+              <td><code>bun test</code></td>
+              <td>Runs the project's test suite with Bun's built-in test runner. A failing test returns a non-zero exit code and fails the workflow.</td>
+            </tr>
+            <tr>
+              <td>Build project</td>
+              <td><code>bun run build</code></td>
+              <td>Runs the <code>build</code> script from <code>package.json</code> to confirm the project builds successfully.</td>
+            </tr>
+          </tbody>
+        </table>
+        <Note title="A build script is required" type="warning">
+          The build step runs the <code>build</code> script of your <code>package.json</code>. If the script does not exist, the step fails. Define it, or remove the step.
+        </Note>
 
-      <H>Checkout Repository</H>
-      <Code>{`- name: Checkout repository
-  uses: actions/checkout@v4`}</Code>
-      <P>
-        Checks out your repository into the runner workspace, making
-        the project's source code available to subsequent steps.
-      </P>
-
-      <H>Setup Bun</H>
-      <Code>{`- name: Setup Bun
-  uses: oven-sh/setup-bun@v2`}</Code>
-      <P>
-        Installs and configures Bun in the runner environment so the
-        workflow can execute Bun commands.
-      </P>
-
-      <H>Install Dependencies</H>
-      <Code>{`- name: Install dependencies
-  run: bun install --frozen-lockfile`}</Code>
-      <P>
-        Installs the project's dependencies using Bun.
-        The <Code>--frozen-lockfile</Code> option prevents the lockfile
-        from being modified during installation and helps ensure that
-        CI uses the dependency versions recorded in the lockfile.
-      </P>
-
-      <H>Run Tests</H>
-      <Code>{`- name: Run tests
-  run: bun test`}</Code>
-      <P>
-        Executes the project's test suite using Bun's built-in test runner.
-        If a test fails, the step exits with a non-zero status and the
-        workflow is marked as failed.
-      </P>
-
-      <H>Build Project</H>
-      <Code>{`- name: Build project
-  run: bun run build`}</Code>
-      <P>
-        Executes the <Code>build</Code> script defined in the project's
-        <Code>package.json</Code>. This verifies that the project can
-        complete its configured build process successfully.
-      </P>
-      <Note title="Build Script Requirement">
-        Your project must define a <Code>build</Code> script in
-        <Code>package.json</Code>. Otherwise, this step will fail.
-      </Note>
-
-      <H>Understanding the CI Execution Flow</H>
-      <P>
-        The workflow follows a straightforward sequence:
-      </P>
-      <Code>{`Push / Pull Request
+        <H>Execution flow</H>
+        <Code lang="text">{`Push / Pull Request
         |
         v
 Checkout Repository
@@ -17064,32 +17004,30 @@ Build Project
         |
         v
 Workflow Success`}</Code>
-      <P>
-        GitHub reports the result of each step and the overall job status.
-        A successful workflow means all configured steps completed
-        successfully.
-      </P>
+        <P>GitHub reports the result of every step and of the job as a whole. A green check means that all steps completed successfully. A failure at any point stops the job and marks the pull request check as failed.</P>
 
-      <H>Customizing Your Workflow</H>
-      <P>
-        The default workflow is intentionally simple. As your application
-        grows, you can extend it with additional checks and development
-        tasks.
-      </P>
+        <H>Extending the workflow</H>
+        <P>The default workflow is intentionally minimal. The following sections describe the most useful additions, from reproducible runtimes to safer defaults.</P>
 
-      <H>Testing Multiple Bun Versions</H>
-      <P>
-        You can use a matrix strategy to test your project against multiple
-        Bun versions. This is useful when maintaining compatibility across
-        supported runtime versions.
-      </P>
-      <Code>{`jobs:
+        <H>Pin the Bun version</H>
+        <P>Without an explicit version, a new Bun release can change CI behavior without any change in your repository. Pin the version your project targets so local development and CI stay aligned.</P>
+        <Code lang="yaml">{`- name: Setup Bun
+  uses: oven-sh/setup-bun@v2
+  with:
+    bun-version: "1.4.0"`}</Code>
+        <P>LykosJS requires Bun 1.4 or newer, so never pin a version below that.</P>
+
+        <H>Test multiple Bun versions</H>
+        <P>A matrix strategy runs the same job once for each value you list. It is useful for verifying compatibility with the minimum supported version and with the latest release.</P>
+        <Code lang="yaml">{`jobs:
   test:
+    name: Test & Build
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        bun-version: ["1.2.0", "latest"]
+        bun-version: ["1.4.0", "latest"]
 
     steps:
       - name: Checkout repository
@@ -17108,279 +17046,217 @@ Workflow Success`}</Code>
 
       - name: Build project
         run: bun run build`}</Code>
-      <Note title="Version Compatibility">
-        Replace the example versions with the Bun versions your project
-        officially supports. Avoid testing unsupported versions.
-      </Note>
+        <P>With <code>fail-fast: false</code>, a failure in one version does not cancel the others, so you see the full compatibility picture in a single run.</P>
+        <Note title="Test only supported versions" type="tip">
+          Replace the example values with the Bun versions your project officially supports. Testing unsupported versions only produces noise.
+        </Note>
 
-      <H>Adding Additional Checks</H>
-      <P>
-        You can extend the workflow to run additional validation commands
-        before building the project.
-      </P>
-      <Code>{`- name: Type Check
+        <H>Add type checking and linting</H>
+        <P>Run additional validation before the build so that problems are reported as early as possible.</P>
+        <Code lang="yaml">{`- name: Type check
   run: bun run typecheck
 
 - name: Lint
   run: bun run lint`}</Code>
-      <P>
-        These commands are examples. Add them only if the corresponding
-        scripts exist in your <Code>package.json</Code>.
-      </P>
+        <P>These commands are examples. Add them only if the matching scripts exist in your <code>package.json</code>.</P>
 
-      <H>Continuous Deployment (CD)</H>
-      <P>
-        Continuous Deployment extends CI by automatically deploying an
-        application after the required checks pass. For example, you can
-        configure a separate deployment job that depends on the successful
-        completion of your test and build job.
-      </P>
-      <Code>{`jobs:
+        <H>Cancel outdated runs and set a time limit</H>
+        <P>When several commits are pushed in a row, older runs are no longer useful. The <code>concurrency</code> key cancels them, and <code>timeout-minutes</code> prevents a stuck job from consuming runner time.</P>
+        <Code lang="yaml">{`concurrency:
+  group: ci-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10`}</Code>
+
+        <H>Require CI before merging</H>
+        <P>A workflow only protects your branch if merging is blocked when it fails. In your repository, open <b>Settings</b>, go to <b>Branches</b> (or <b>Rules</b>), create a rule for <code>main</code>, enable <b>Require status checks to pass before merging</b> and select the <code>Test &amp; Build</code> check.</P>
+        <Note title="The check must have run at least once" type="info">
+          GitHub only offers a status check in this list after the workflow has run in the repository, so open a pull request first and then configure the rule.
+        </Note>
+
+        <H>A recommended baseline</H>
+        <P>This version combines the practices above in a single workflow.</P>
+        <Code lang="yaml">{`name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run tests
+        run: bun test
+
+      - name: Build project
+        run: bun run build`}</Code>
+
+        <H>Continuous deployment</H>
+        <P>Continuous deployment releases your application automatically after the required checks pass. Define it as a separate job that depends on the test job, so a failed test can never reach production.</P>
+        <Code lang="yaml">{`jobs:
   deploy:
     name: Deploy
     needs: test
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Deploy application
-        run: echo "Configure your deployment command here"`}</Code>
-      <P>
-        The example demonstrates the job dependency and branch condition.
-        Replace the placeholder with the deployment command or action
-        provided by your hosting platform.
-      </P>
-      <Note title="Deployment Is Optional">
-        LykosJS does not require a specific hosting provider or deployment
-        platform. Choose a deployment integration that matches your
-        application's infrastructure.
-      </Note>
+        env:
+          DEPLOY_TOKEN: \${{ secrets.DEPLOY_TOKEN }}
+        run: ./scripts/deploy.sh # replace with your platform's deploy command`}</Code>
+        <List>
+          <li><code>needs: test</code> runs the job only after the <code>test</code> job succeeds.</li>
+          <li>The <code>if</code> condition limits deployment to pushes on <code>main</code>, so pull requests never deploy.</li>
+          <li><code>environment: production</code> links the job to a GitHub environment, where you can require manual approval and store environment-specific secrets (<b>Settings</b>, then <b>Environments</b>).</li>
+        </List>
+        <Note title="Deployment is optional and platform-agnostic" type="info">
+          LykosJS does not require a specific hosting provider. Replace the placeholder command with the action or script your platform provides.
+        </Note>
 
-      <H>Secrets and Environment Variables</H>
-      <P>
-        Workflows often need credentials to access external services,
-        deployment platforms, or private resources. GitHub Secrets provides
-        a secure way to store sensitive values without hardcoding them
-        in workflow files.
-      </P>
-      <P>
-        To add a secret, open your repository:
-      </P>
-      <List>
-        <li>Navigate to Settings.</li>
-        <li>Open Secrets and variables, then Actions.</li>
-        <li>Select New repository secret.</li>
-        <li>Enter the secret name and its value.</li>
-      </List>
-      <P>
-        You can then reference the secret inside a workflow:
-      </P>
-      <Code>{`- name: Deploy application
+        <H>Secrets and variables</H>
+        <P>Workflows often need credentials for deployment platforms or external services. Store sensitive values as GitHub Secrets instead of writing them in workflow files.</P>
+        <List>
+          <li>Open your repository and go to <b>Settings</b>.</li>
+          <li>Select <b>Secrets and variables</b>, then <b>Actions</b>.</li>
+          <li>Choose <b>New repository secret</b>, then enter its name and value.</li>
+        </List>
+        <P>Reference the secret through the <code>secrets</code> context. Non-sensitive configuration belongs in <b>Variables</b> on the same page and is read through the <code>vars</code> context.</P>
+        <Code lang="yaml">{`- name: Deploy application
   env:
     DEPLOY_TOKEN: \${{ secrets.DEPLOY_TOKEN }}
-  run: ./deploy.sh`}</Code>
-      <Note title="Security">
-        Never commit API keys, passwords, access tokens, or other sensitive
-        credentials to your repository. Avoid printing secrets in workflow
-        logs. Use the minimum permissions required for each workflow.
-      </Note>
+  run: ./scripts/deploy.sh`}</Code>
+        <Note title="Secrets and forked pull requests" type="warning">
+          For security reasons, workflows triggered by pull requests from forks do not receive repository secrets. Steps that need a secret will fail there, so keep them out of the CI workflow or run them only on trusted events.
+        </Note>
+        <Note title="Protect your credentials" type="warning">
+          Never commit API keys, passwords or access tokens to the repository, and never print them in workflow logs. Grant each credential only the access it needs.
+        </Note>
 
-      <H>Workflow Permissions</H>
-      <P>
-        GitHub provides a <Code>GITHUB_TOKEN</Code> for interacting with
-        repository resources. You can explicitly define the permissions
-        available to that token.
-      </P>
-      <Code>{`permissions:
+        <H>Workflow permissions</H>
+        <P>Every run receives a temporary <code>GITHUB_TOKEN</code> for interacting with your repository. Declare the permissions it needs at the top level of the workflow file, next to <code>on</code> and <code>jobs</code>.</P>
+        <Code lang="yaml">{`permissions:
   contents: read`}</Code>
-      <P>
-        For workflows that only check out source code, read-only access
-        is generally sufficient. If a workflow needs to publish packages,
-        create releases, or modify repository resources, grant only the
-        additional permissions it requires.
-      </P>
+        <P>Read-only access to the contents is enough for a workflow that only checks out code. If a workflow needs to publish packages, create releases or modify repository resources, grant only the additional permission required, for example <code>packages: write</code> or <code>contents: write</code>.</P>
 
-      <H>Common Errors and Troubleshooting</H>
-      <P>
-        CI failures can happen because of dependency mismatches,
-        configuration problems, missing scripts, or environment
-        differences. Here are some common issues and how to resolve them.
-      </P>
+        <H>Keep actions up to date</H>
+        <P>Actions such as <code>actions/checkout</code> and <code>oven-sh/setup-bun</code> are third-party code that runs in your pipeline. Dependabot can open pull requests whenever a newer version is available.</P>
+        <Code lang="yaml">{`# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly`}</Code>
+        <Note title="Stricter supply-chain security" type="tip">
+          Version tags such as <code>@v4</code> can move. For maximum protection, pin third-party actions to a full commit SHA and let Dependabot update it.
+        </Note>
 
-      <H>1. Lockfile Is Missing or Out of Sync</H>
-      <P>
-        <b>Problem:</b> The dependency installation step fails when
-        running <Code>bun install --frozen-lockfile</Code>.
-      </P>
-      <P>
-        <b>Cause:</b> The lockfile is missing, or it does not match the
-        dependency declarations in <Code>package.json</Code>.
-      </P>
-      <P>
-        <b>Solution:</b> Install dependencies locally, verify the generated
-        lockfile, and commit it to the repository.
-      </P>
-      <Code>{`bun install
-git add package.json bun.lock
-git commit -m "chore: update dependency lockfile"`}</Code>
+        <H>Troubleshooting</H>
+        <P>Most CI failures come from lockfile mismatches, missing scripts or differences between your machine and the runner. Use this table to identify the cause quickly.</P>
+        <table>
+          <thead>
+            <tr>
+              <th>Symptom</th>
+              <th>Likely cause</th>
+              <th>Resolution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>bun install --frozen-lockfile</code> fails</td>
+              <td>The lockfile is missing, or it does not match <code>package.json</code>.</td>
+              <td>Run <code>bun install</code> locally and commit the updated <code>bun.lock</code> together with <code>package.json</code>.</td>
+            </tr>
+            <tr>
+              <td>The build step cannot find a script</td>
+              <td><code>package.json</code> does not define <code>build</code>.</td>
+              <td>Add the script, or change the workflow to use the correct command.</td>
+            </tr>
+            <tr>
+              <td>Tests pass locally but fail in CI</td>
+              <td>Different runtime versions, missing environment variables, dependence on local files or services, case-sensitive file names on Linux, or tests that depend on execution order.</td>
+              <td>Read the failing log, pin the Bun version, and make tests independent of machine-specific state.</td>
+            </tr>
+            <tr>
+              <td>Permission denied or HTTP 403</td>
+              <td>The <code>GITHUB_TOKEN</code> lacks a permission, or repository settings restrict it.</td>
+              <td>Declare the minimal required <code>permissions</code> and review <b>Settings</b>, <b>Actions</b>, <b>General</b>.</td>
+            </tr>
+            <tr>
+              <td>The workflow does not run</td>
+              <td>The file is not inside <code>.github/workflows/</code>, the branch filter does not match, the YAML is invalid, or Actions is disabled.</td>
+              <td>Check the path, branch filters and YAML syntax, and confirm Actions is enabled for the repository.</td>
+            </tr>
+            <tr>
+              <td>A package behaves differently than locally</td>
+              <td>Dependency or runtime drift between environments.</td>
+              <td>Commit the lockfile and pin the Bun version.</td>
+            </tr>
+          </tbody>
+        </table>
 
-      <H>2. Build Script Not Found</H>
-      <P>
-        <b>Problem:</b> The build step fails because Bun cannot find the
-        <Code>build</Code> script.
-      </P>
-      <P>
-        <b>Cause:</b> The <Code>package.json</Code> file does not define
-        a build script.
-      </P>
-      <P>
-        <b>Solution:</b> Add the appropriate build command to your scripts,
-        or update the workflow to use the correct command.
-      </P>
-      <Code>{`{
-  "scripts": {
-    "build": "your-build-command"
-  }
-}`}</Code>
+        <H>Debug a failed run</H>
+        <P>GitHub stores a detailed log for every step. Use it to find the exact command and error that caused the failure.</P>
+        <List>
+          <li>Open the repository on GitHub and select the <b>Actions</b> tab.</li>
+          <li>Open the failed workflow run, then the failed job.</li>
+          <li>Expand the failed step and read its log.</li>
+          <li>If the cause is unclear, choose <b>Re-run jobs</b> and enable <b>debug logging</b> for more detail.</li>
+          <li>Fix the issue and push a new commit to trigger another run.</li>
+        </List>
 
-      <H>3. Tests Pass Locally but Fail in CI</H>
-      <P>
-        <b>Problem:</b> Tests pass on your local machine but fail on the
-        GitHub runner.
-      </P>
-      <P>
-        <b>Possible causes:</b>
-      </P>
-      <List>
-        <li>Differences between local and CI runtime versions.</li>
-        <li>Missing environment variables or configuration.</li>
-        <li>Tests depending on local files or services.</li>
-        <li>Operating system or filesystem differences.</li>
-        <li>Tests that depend on execution order or shared state.</li>
-      </List>
-      <P>
-        <b>Solution:</b> Review the failing test logs, reproduce the
-        environment locally when possible, and make tests independent
-        of machine-specific configuration.
-      </P>
+        <H>Best practices</H>
+        <List>
+          <li><b>Commit the lockfile:</b> it keeps dependency versions identical across environments.</li>
+          <li><b>Pin runtime versions:</b> avoid unexpected differences between local development and CI.</li>
+          <li><b>Keep jobs focused:</b> split unrelated tasks into separate jobs when it improves clarity and speed.</li>
+          <li><b>Protect credentials:</b> store them in GitHub Secrets and never print them.</li>
+          <li><b>Apply least privilege:</b> declare the minimal <code>permissions</code> each workflow needs.</li>
+          <li><b>Block merges on failure:</b> require the CI check on important branches.</li>
+          <li><b>Update actions regularly:</b> use Dependabot and review release notes.</li>
+          <li><b>Investigate failures:</b> fix flaky or failing checks instead of bypassing them.</li>
+        </List>
 
-      <H>4. Permission Denied</H>
-      <P>
-        <b>Problem:</b> A workflow cannot access or modify a repository
-        resource.
-      </P>
-      <P>
-        <b>Cause:</b> The workflow token may not have the required
-        permissions, or repository settings may restrict access.
-      </P>
-      <P>
-        <b>Solution:</b> Review the repository's Actions permissions and
-        grant the workflow only the permissions it actually needs.
-      </P>
-
-      <H>5. Workflow Does Not Run</H>
-      <P>
-        <b>Problem:</b> Pushing changes or opening a pull request does
-        not trigger the workflow.
-      </P>
-      <P>
-        <b>Possible causes:</b>
-      </P>
-      <List>
-        <li>The workflow file is not located under <Code>.github/workflows/</Code>.</li>
-        <li>The event targets a branch that is not included in the trigger configuration.</li>
-        <li>The workflow file contains invalid YAML syntax.</li>
-        <li>GitHub Actions is disabled or restricted in repository settings.</li>
-      </List>
-      <P>
-        <b>Solution:</b> Verify the workflow path, branch filters, YAML
-        syntax, and repository Actions settings.
-      </P>
-
-      <H>6. Dependency or Runtime Differences</H>
-      <P>
-        <b>Problem:</b> A package behaves differently in CI than it does
-        locally.
-      </P>
-      <P>
-        <b>Solution:</b> Use a consistent Bun version, commit the lockfile,
-        and ensure your local and CI environments use compatible runtime
-        configurations.
-      </P>
-
-      <H>Debugging Failed Workflows</H>
-      <P>
-        When a workflow fails, GitHub provides detailed logs for each
-        executed step. You can inspect them to identify the exact command
-        and error that caused the failure.
-      </P>
-      <List>
-        <li>Open your repository on GitHub.</li>
-        <li>Navigate to the Actions tab.</li>
-        <li>Select the failed workflow run.</li>
-        <li>Open the failed job and inspect its step logs.</li>
-        <li>Fix the issue and push a new commit to trigger another run.</li>
-      </List>
-
-      <H>Best Practices</H>
-      <List>
-        <li>
-          <b>Commit your lockfile:</b> Keep dependency installation
-          consistent across environments.
-        </li>
-        <li>
-          <b>Use explicit runtime versions:</b> Avoid unexpected
-          differences between local development and CI.
-        </li>
-        <li>
-          <b>Keep workflows focused:</b> Separate unrelated tasks into
-          different jobs when it improves clarity.
-        </li>
-        <li>
-          <b>Protect sensitive information:</b> Store credentials in
-          GitHub Secrets rather than workflow files.
-        </li>
-        <li>
-          <b>Use least-privilege permissions:</b> Give workflows only
-          the access they require.
-        </li>
-        <li>
-          <b>Validate changes before merging:</b> Require successful
-          CI checks for important branches.
-        </li>
-        <li>
-          <b>Keep actions updated:</b> Review action versions and
-          security updates regularly.
-        </li>
-        <li>
-          <b>Review workflow logs:</b> Investigate failures instead
-          of ignoring or bypassing them.
-        </li>
-      </List>
-
-      <H>Conclusion</H>
-      <P>
-        GitHub Actions gives LykosJS projects a practical foundation for
-        automating development workflows. The default CI configuration
-        checks that tests pass and the project builds successfully on
-        pushes and pull requests targeting the main branch.
-      </P>
-      <P>
-        As your project evolves, you can extend this foundation with
-        additional validation, security checks, and deployment workflows
-        to create a development pipeline that fits your application's
-        needs.
-      </P>
-      <Note title="Keep Your Workflow Reliable">
-        A good CI pipeline should provide fast, consistent feedback and
-        help catch problems before they reach production.
-      </Note>
-    </>
-  ),
-},
+        <H>Conclusion</H>
+        <P>The default workflow verifies that tests pass and that the project builds on every push and pull request that targets the main branch. From this foundation you can add type checking, security scans and automated deployment to build a pipeline that fits your application.</P>
+        <Note title="Aim for fast, reliable feedback" type="tip">
+          A good CI pipeline gives quick, consistent results and catches problems before they reach production. If a check is slow or unreliable, developers learn to ignore it, so keep it fast and trustworthy.
+        </Note>
+      </>
+    ),
+  },
 
 deployment: {
   title: "Deployment",
