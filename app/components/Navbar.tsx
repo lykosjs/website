@@ -8,19 +8,7 @@ import { FaGithub } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 
-/* ============================================================
-   Navbar.tsx — LykosJS
-   شريط عائم في المنتصف (Pill): يختفي عند التمرير للأسفل ويعود
-   عند التمرير للأعلى، مع مؤشر hover ينزلق بين الروابط.
-   الموبايل: الشريط يتحول إلى زر قائمة، وتنزل لوحة تحته.
 
-   أسود سينمائي بحافة زرقاء متوهجة، مثل Welcome و Footer.
-   Tailwind فقط: لا <style> ولا keyframes ولا CSS عام.
-   بدون backdrop-blur (مكلف على عنصر ثابت أثناء التمرير).
-   يصدّر images كما كان: import Navbar, { images } from "../Navbar"
-   ============================================================ */
-
-/** مسارات الصور المشتركة (ضمن public). */
 export const images = {
   logo: "/logo.png",
   icon: "/favicon.ico",
@@ -30,7 +18,6 @@ export const images = {
 } as const;
 
 const REPO_URL = "https://github.com/lykosjs/lykos";
-/** غيّر الرابط إلى حساب LykosJS على X */
 const X_URL = "https://x.com/lykosjs";
 
 type NavLink = { label: string; href: string };
