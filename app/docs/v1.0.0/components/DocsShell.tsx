@@ -2,14 +2,38 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  BookOpen,
+  Rocket,
+  Settings2,
+  ShieldCheck,
+  Code2,
+  Layers3,
+  Plug,
+  Terminal,
+  Zap,
+} from "lucide-react";
 import { sectionsAr, LOCALE_COOKIE, type Locale } from "../lib/docs-content-ar";
 import { sections as sectionsEn } from "../lib/docs-content";
 import Footer from "./Footer";
+import CopyPage from "./CopyPage";
 
 const REPO = "https://github.com/lykosjs/lykos";
 const LOGO = "/favicon.ico";
 
 type Heading = { id: string; text: string };
+
+const sectionIcons = [
+  Rocket, // Getting Started
+  BookOpen, // Guides
+  Layers3, // Core
+  ShieldCheck, // Security
+  Settings2, // Configuration
+  Code2, // API
+  Plug, // Integrations
+  Terminal, // CLI
+  Zap, // Advanced
+];
 
 /* ---------- UI strings per locale ---------- */
 const UI = {
@@ -374,7 +398,7 @@ export default function DocsShell({
             title={t.toggleLabel}
           >
             <button className="language-toggle">
-            <GlobeIcon />
+              <GlobeIcon />
               <span>{t.toggleText}</span>
             </button>
           </button>
@@ -463,13 +487,16 @@ export default function DocsShell({
 
       <div className="docs-layout">
         {/* ===================== Sidebar ===================== */}
+
         <aside
           className={`docs-sidebar ${mobileOpen ? "is-open" : ""}`}
           aria-label={t.nav}
         >
           <nav className="docs-sidebar-scroll">
-            {sections.map((section) => {
+            {sections.map((section, index) => {
               const expanded = !!open[section.title];
+              const Icon = sectionIcons[index] || BookOpen;
+
               return (
                 <section className="docs-nav-section" key={section.title}>
                   <button
@@ -484,7 +511,12 @@ export default function DocsShell({
                       }))
                     }
                   >
+                    <span className="docs-section-icon">
+                      <Icon size={15} strokeWidth={1.8} />
+                    </span>
+
                     <span className="docs-section-label">{section.title}</span>
+
                     <b className={expanded ? "expanded" : ""}>
                       <ChevronIcon />
                     </b>
@@ -516,6 +548,10 @@ export default function DocsShell({
         {/* ===================== Article ===================== */}
         <main className="docs-main" id="docs-content" ref={mainRef}>
           <div className="docs-content-wrap">
+            <div className="docs-page-actions">
+              <CopyPage markdown={""} />
+            </div>
+
             {children}
 
             <nav className="docs-page-nav" aria-label={t.pagination}>
