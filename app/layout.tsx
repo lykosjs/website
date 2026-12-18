@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Poppins } from "next/font/google";
-import IntroHook from "./components/IntroHook";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -22,12 +21,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.variable}`}>
-        {/* طبقة bg-bg: مخفية افتراضياً، وتظهر فوق المحيط عندما يكون <html data-bg="plain"> */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10 hidden bg-bg [html[data-bg=plain]_&]:block"
         />
-        <IntroHook />
         {children}
       </body>
     </html>
