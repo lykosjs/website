@@ -39,7 +39,7 @@ const links: NavLink[] = [
   { label: "Docs", href: "/docs" },
   { label: "Installation", href: "/docs/v1.0.0/installation" },
   { label: "Benchmarks", href: "/benchmarks" },
-  { label: "Blogs", href: "/blogs" },
+  { label: "Releases", href: "/releases" },
 ];
 
 const socials = [
