@@ -17893,58 +17893,45 @@ updates:
     ),
   },
 
-  deployment: {
+   deployment: {
     title: "النشر",
     eyebrow: "بيئة الإنتاج",
     description:
-      "تعلّم كيفية تجهيز تطبيق LykosJS وبنائه وإعداده ونشره في بيئة الإنتاج.",
+      "ابنِ تطبيق LykosJS وشغّله في بيئة الإنتاج على VPS أو داخل Docker، مع إعداد المتغيرات والـ Reverse Proxy وHTTPS والمراقبة.",
     body: (
       <>
-        <H>مقدمة</H>
+        <H>نظرة عامة</H>
         <P>
-          يعني نشر تطبيق LykosJS تجهيز مشروعك للعمل في بيئة الإنتاج، وبناء
-          التطبيق، وإعدادات تشغيله، وإتاحته للمستخدمين.
+          تعمل تطبيقات LykosJS على Bun، لذلك يحتاج النشر إلى ثلاث خطوات
+          أساسية: بناء التطبيق، وتوفير إعداداته عبر متغيرات البيئة، وتشغيله
+          تحت إشراف مدير عمليات يعيد تشغيله عند التوقف.
         </P>
         <P>
-          تعمل تطبيقات LykosJS باستخدام Bun، لذلك يجب أن توفر بيئة الإنتاج
-          إصداراً متوافقاً من Bun. يغطي هذا الدليل عملية النشر، بدءاً من تجهيز
-          المشروع وحتى تشغيل التطبيق وصيانته في بيئة الإنتاج.
+          يشرح هذا الدليل هذه الخطوات على خادم VPS وداخل Docker، ثم يتناول
+          الأمان والمراقبة وحل المشكلات الشائعة.
         </P>
 
-        <H>متطلبات بيئة الإنتاج</H>
-        <P>قبل نشر تطبيقك، تأكد من أن بيئتك تستوفي المتطلبات التالية:</P>
+        <H>قبل النشر</H>
+        <P>تأكد من توفر ما يلي في بيئة الإنتاج:</P>
         <List>
           <li>
-            <b>Bun:</b> يجب تثبيت إصدار متوافق من Bun على خادم الإنتاج.
+            <b>Bun:</b> بالإصدار نفسه الذي تستخدمه في التطوير.
           </li>
           <li>
-            <b>Dependencies:</b> يجب تثبيت جميع الاعتماديات المطلوبة لتشغيل
-            التطبيق في بيئة الإنتاج.
+            <b>متغيرات البيئة:</b> جميع الأسرار والإعدادات التي يقرأها تطبيقك.
           </li>
           <li>
-            <b>Environment Variables:</b> يجب توفير إعدادات الإنتاج والأسرار
-            بطريقة آمنة.
+            <b>الخدمات الخارجية:</b> قاعدة البيانات وRedis وأي خدمة يعتمد
+            عليها التطبيق، وأن يكون الوصول إليها مسموحاً من الخادم.
           </li>
           <li>
-            <b>Network Access:</b> يجب أن يستمع التطبيق على عنوان ومَنفذ يمكن
-            الوصول إليهما.
-          </li>
-          <li>
-            <b>Database and External Services:</b> يجب أن تكون قواعد البيانات
-            وذاكرات التخزين المؤقت والخدمات الخارجية المطلوبة متاحة.
+            <b>منفذ متاح:</b> المنفذ الذي سيستمع عليه التطبيق، ولا تفتحه
+            مباشرة للإنترنت إذا كنت تستخدم Reverse Proxy.
           </li>
         </List>
 
-        <H>تجهيز التطبيق</H>
-        <P>
-          قبل بناء التطبيق، تحقق من أن مشروعك مُعدّ بشكل صحيح للعمل في بيئة
-          الإنتاج.
-        </P>
-        <P>
-          يتضمن مشروع LykosJS نموذجي الأوامر التالية داخل ملف
-          <code> package.json</code>:
-        </P>
-        <Code lang="package.json">{`{
+        <H>إعداد سكربتات المشروع</H>
+        <Code lang="json">{`{
   "scripts": {
     "dev": "bun run --watch src/launch.ts",
     "build": "bun build src/launch.ts --outdir dist --target=bun --minify",
@@ -17952,168 +17939,105 @@ updates:
     "typecheck": "tsc --noEmit"
   }
 }`}</Code>
-        <Note title="أمر تشغيل الإنتاج">
-          يجب أن ينفّذ أمر <code>start</code> ملف الدخول الناتج عن عملية البناء
-          بدلاً من تشغيل ملف المصدر مباشرةً. يفترض المثال أعلاه أن عملية البناء
-          تنشئ الملف <code>dist/launch.js</code>.
+        <P>
+          يبني الأمر <code>build</code> التطبيق مع اعتمادياته داخل الملف{" "}
+          <code>dist/launch.js</code>، ويشغّل الأمر <code>start</code> هذا
+          الملف الناتج. أما <code>dev</code> فمخصص للتطوير فقط، ولا تستخدم
+          الخيار <code>--watch</code> في الإنتاج.
+        </P>
+        <Note title="مسار الملف الناتج" type="info">
+          اسم ملف الدخول الناتج يتبع ملف المصدر وإعدادات البناء. إذا غيّرت
+          أحدهما، حدّث الأمر <code>start</code> ليشير إلى الملف الصحيح.
         </Note>
 
-        <H>التحقق من التطبيق</H>
+        <H>التحقق والبناء</H>
+        <P>شغّل هذه الأوامر بالترتيب. إذا فشل أحدها فتوقف ولا تنشر.</P>
+        <Code lang="bash">{`bun install --frozen-lockfile
+bun run typecheck
+bun test
+bun run build`}</Code>
         <P>
-          شغّل أداة فحص الأنواع قبل عملية البناء لاكتشاف أخطاء TypeScript
-          مبكراً.
-        </P>
-        <Code lang="bash">{`bun run typecheck`}</Code>
-        <P>
-          يُنصح أيضاً بتشغيل مجموعة الاختبارات قبل النشر، خصوصاً عندما يحتوي
-          تطبيقك على المصادقة أو عمليات قواعد البيانات أو أي منطق أعمال مهم.
-        </P>
-        <Code lang="bash">{`bun test`}</Code>
-
-        <H>بناء التطبيق لبيئة الإنتاج</H>
-        <P>
-          يمكن لمشاريع LykosJS استخدام أداة البناء المدمجة في Bun لإنشاء نسخة
-          مخصصة للإنتاج. تقوم عملية البناء بتجميع التطبيق، واستهداف بيئة تشغيل
-          Bun، وتفعيل تصغير حجم الملفات.
-        </P>
-        <Code lang="bash">{`bun run build`}</Code>
-        <P>
-          بعد نجاح عملية البناء، سيحتوي مشروعك على مجلد
-          <code> dist</code> الذي يضم الملفات الناتجة عن عملية البناء.
-        </P>
-        <Code lang="text">{`project/
-├── src/
-│   └── launch.ts
-├── dist/
-│   └── launch.js
-├── package.json
-├── bun.lock
-└── tsconfig.json`}</Code>
-        <Note title="مخرجات البناء">
-          تعتمد الملفات الناتجة بدقة على ملفات الدخول وإعدادات البناء في Bun.
-          تأكد من أن أمر تشغيل الإنتاج يشير إلى ملف الدخول الناتج فعلياً.
-        </Note>
-
-        <H>تثبيت اعتماديات الإنتاج</H>
-        <P>على خادم الإنتاج، ثبّت الاعتماديات التي يحتاج إليها تطبيقك.</P>
-        <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
-        <P>
-          يضمن الخيار <code>--frozen-lockfile</code> استخدام ملف القفل الموجود
-          دون تعديله. يساعد ذلك في الحفاظ على اتساق إصدارات الاعتماديات بين
-          بيئتي التطوير والإنتاج.
-        </P>
-        <Note title="ملف القفل">
-          أضف ملف <code>bun.lock</code> إلى نظام التحكم بالإصدارات، واحرص على
-          إبقائه متزامناً مع ملف <code>package.json</code>.
-        </Note>
-
-        <H>تشغيل التطبيق في بيئة الإنتاج</H>
-        <P>
-          بعد الانتهاء من بناء التطبيق وتثبيت اعتمادياته، شغّله باستخدام أمر
-          الإنتاج.
-        </P>
-        <Code lang="bash">{`bun run start`}</Code>
-        <P>
-          ينفّذ هذا الأمر ملف الدخول الخاص بالإنتاج والمحدد في ملف
-          <code> package.json</code>.
-        </P>
-        <P>
-          تجنب استخدام أمر التطوير في بيئة الإنتاج. فالخيار
-          <code> --watch</code> مخصص لسير عمل التطوير، وليس لتشغيل التطبيقات في
-          بيئة الإنتاج.
+          يمنع الخيار <code>--frozen-lockfile</code> تعديل ملف القفل أثناء
+          التثبيت، فتبقى إصدارات الاعتماديات في الإنتاج مطابقة لما اختبرته. أضف{" "}
+          <code>bun.lock</code> إلى Git وأبقِه متزامناً مع{" "}
+          <code>package.json</code>.
         </P>
 
         <H>متغيرات البيئة</H>
         <P>
-          تحتاج تطبيقات الإنتاج عادةً إلى متغيرات البيئة الخاصة باتصالات قواعد
-          البيانات، وأسرار المصادقة، والخدمات الخارجية، وإعدادات الخادم.
+          لا يقرأ LykosJS متغيرات البيئة تلقائياً، فتطبيقك هو من يقرؤها
+          ويستخدمها. المتغيرات التالية أمثلة شائعة:
         </P>
-        <P>
-          احتفظ بالقيم الحساسة خارج الشيفرة المصدرية، ووفّرها من خلال منصة
-          الاستضافة أو بيئة الخادم.
-        </P>
-        <Code lang="env">{`# Example production environment variables
-
-NODE_ENV=production
+        <Code lang="env">{`NODE_ENV=production
 PORT=4000
-DATABASE_URL=your_database_connection
-JWT_SECRET=your_secure_secret`}</Code>
-        <Note title="إعدادات التطبيق">
-          هذه أمثلة على متغيرات البيئة وليست إعدادات مدمجة في LykosJS. يجب على
-          تطبيقك قراءة المتغيرات التي يحتاج إليها واستخدامها بشكل صريح.
-        </Note>
+DATABASE_URL=postgres://user:password@db-host:5432/app
+ACCESS_SECRET=replace-with-a-long-random-value
+REFRESH_SECRET=replace-with-a-different-long-random-value`}</Code>
         <P>
-          لا ترفع أسرار الإنتاج أو مفاتيح API أو بيانات اعتماد قواعد البيانات
-          إلى مستودع Git الخاص بك.
+          احفظ هذه القيم في منصة الاستضافة أو في ملف على الخادم نفسه خارج
+          المستودع. لا ترفع ملف <code>.env</code> إلى Git.
         </P>
 
-        <H>إعداد منفذ الخادم</H>
+        <H>المنفذ</H>
         <P>
-          تحدد العديد من منصات الاستضافة المنفذ بشكل ديناميكي من خلال متغير
-          البيئة <code> PORT</code>. يجب أن يقرأ تطبيقك هذه القيمة عند تشغيل
-          خادم HTTP.
+          تحدد معظم المنصات المنفذ عبر المتغير <code>PORT</code>، لذلك اقرأه
+          عند تشغيل الخادم. تعيد <code>listen()</code> كائن خادم Bun، وتحتاجه
+          لإيقاف التطبيق بشكل سليم.
         </P>
-        <Code>{`const port = Number(process.env.PORT ?? 4000);
+        <Code lang="ts">{`import { Lykos } from 'lykosjs'
+import { Modules } from './modules'
 
-await app.listen(port);`}</Code>
+const app = new Lykos()
+
+app.modules(Modules)
+
+app.GET('/health', async (ctx, reply) => reply.OK({ status: 'ok' }))
+
+const port = Number(process.env.PORT ?? 4000)
+
+const server = app.listen(port, () => {
+  console.log('LykosJS is running on port ' + port)
+})
+
+// Stop accepting new connections and let running requests finish.
+process.on('SIGTERM', () => {
+  server.stop()
+  process.exit(0)
+})`}</Code>
         <P>
-          إذا كانت منصة الاستضافة تتطلب عنوان استماع محدداً، فاضبط الخادم ليستمع
-          على واجهة الشبكة المناسبة وفقاً لبيئة النشر لديك.
+          المسار <code>/health</code> مفيد لأن مدير الحاويات وأدوات المراقبة
+          تستطيع استدعاءه للتأكد من أن التطبيق يعمل.
         </P>
-        <Note title="مهم">
-          يفترض هذا المثال أن تطبيقك يستخدم نسخة <code>app</code> تحتوي على دالة{" "}
-          <code>listen()</code> متوافقة. اضبط المنفذ داخل ملف الدخول الفعلي
-          لتطبيقك.
-        </Note>
 
         <H>النشر على VPS</H>
         <P>
-          يمنحك الخادم الافتراضي الخاص (VPS) تحكماً مباشراً في بيئة الإنتاج.
-          يمكنك تثبيت Bun وإعداد تطبيقك وإدارة عملية تشغيله بشكل مستقل.
+          يمنحك الـ VPS تحكماً كاملاً في البيئة، وتتولى فيه تثبيت Bun وإدارة
+          العملية والشبكة بنفسك.
         </P>
 
-        <H>1. الاتصال بالخادم</H>
-        <P>اتصل بخادم VPS باستخدام SSH:</P>
-        <Code lang="bash">{`ssh username@your-server-ip`}</Code>
+        <H>1. تجهيز الخادم</H>
+        <Code lang="bash">{`ssh username@your-server-ip
 
-        <H>2. تثبيت Bun</H>
+# Verify that Bun is installed
+bun --version`}</Code>
         <P>
-          ثبّت Bun باتباع تعليمات التثبيت الرسمية، ثم تحقق من أنه متاح على
-          الخادم:
+          ثبّت Bun وفق التعليمات الرسمية إن لم يكن موجوداً. ويُفضّل إنشاء
+          مستخدم مخصص للتطبيق بدلاً من تشغيله بحساب <code>root</code>.
         </P>
-        <Code lang="bash">{`bun --version`}</Code>
 
-        <H>3. استنساخ المستودع</H>
-        <P>استنسخ مشروعك وانتقل إلى مجلده:</P>
-        <Code lang="git">{`git clone https://github.com/username/my-lykosjs-app.git
-cd my-lykosjs-app`}</Code>
+        <H>2. جلب المشروع وبناؤه</H>
+        <Code lang="bash">{`git clone https://github.com/username/my-lykosjs-app.git
+cd my-lykosjs-app
 
-        <H>4. تثبيت الاعتماديات</H>
-        <Code lang="bash">{`bun install --frozen-lockfile`}</Code>
-
-        <H>5. بناء التطبيق</H>
-        <Code lang="bash">{`bun run typecheck
-bun test
+bun install --frozen-lockfile
 bun run build`}</Code>
 
-        <H>6. تشغيل التطبيق</H>
-        <Code lang="bash">{`bun run start`}</Code>
+        <H>3. تشغيل التطبيق كخدمة systemd</H>
         <P>
-          يجب أن يكون تطبيقك الآن قيد التشغيل على المنفذ المُعدّ له. تحقق من أن
-          الخادم بدأ العمل بنجاح وأن نقاط النهاية (Endpoints) متاحة ويمكن الوصول
-          إليها.
+          تشغّل خدمة systemd التطبيق عند إقلاع الخادم، وتعيد تشغيله تلقائياً
+          إذا توقف. أنشئ الملف <code>/etc/systemd/system/lykosjs.service</code>:
         </P>
-
-        <H>إبقاء التطبيق قيد التشغيل</H>
-        <P>
-          يجب أن يستمر تطبيق الإنتاج في العمل حتى بعد إغلاق جلسة SSH. استخدم
-          مدير عمليات أو خدمة نظام لإدارة دورة حياة التطبيق.
-        </P>
-        <P>
-          على سبيل المثال، يمكنك استخدام <code>systemd</code> في Linux لتشغيل
-          التطبيق تلقائياً وإعادة تشغيله إذا توقفت العملية.
-        </P>
-        <Code lang="text">{`[Unit]
+        <Code lang="ini">{`[Unit]
 Description=LykosJS Application
 After=network.target
 
@@ -18121,40 +18045,33 @@ After=network.target
 Type=simple
 User=app
 WorkingDirectory=/var/www/my-lykosjs-app
+EnvironmentFile=/etc/lykosjs/app.env
 ExecStart=/home/app/.bun/bin/bun run start
 Restart=always
 RestartSec=5
-Environment=NODE_ENV=production
-Environment=PORT=4000
 
 [Install]
 WantedBy=multi-user.target`}</Code>
         <P>
-          احفظ الإعدادات في ملف خدمة، على سبيل المثال:
-          <code> /etc/systemd/system/lykosjs.service</code>.
+          يحمّل <code>EnvironmentFile</code> المتغيرات من ملف خارج المشروع.
+          اجعل صلاحياته مقيدة، مثلاً <code>chmod 600</code>.
         </P>
         <Code lang="bash">{`sudo systemctl daemon-reload
-sudo systemctl enable lykosjs
-sudo systemctl start lykosjs
-sudo systemctl status lykosjs`}</Code>
-        <P>يمكنك الاطلاع على سجلات التطبيق باستخدام الأمر التالي:</P>
-        <Code lang="bash">{`sudo journalctl -u lykosjs -f`}</Code>
-        <Note title="تعديل إعدادات الخدمة">
-          حدّث مسار مجلد العمل، ومستخدم الخدمة، ومسار ملف Bun التنفيذي، ومتغيرات
-          البيئة لتتوافق مع إعدادات خادمك.
+sudo systemctl enable --now lykosjs
+
+sudo systemctl status lykosjs
+sudo journalctl -u lykosjs -f`}</Code>
+        <Note title="عدّل القيم حسب خادمك" type="info">
+          غيّر المستخدم ومجلد العمل ومسار Bun بما يطابق إعداد خادمك. تعرف مسار
+          Bun بالأمر <code>which bun</code>.
         </Note>
 
         <H>Reverse Proxy وHTTPS</H>
         <P>
-          في عمليات النشر التقليدية على VPS، تعمل خدمة Reverse Proxy مثل Nginx
-          أمام تطبيق LykosJS.
+          لا يُفضّل عرض التطبيق مباشرة على الإنترنت. ضع أمامه Nginx ليتولى
+          HTTPS وتوجيه النطاقات، ويمرر الطلبات إلى المنفذ الداخلي للتطبيق.
         </P>
-        <P>
-          تستقبل خدمة Reverse Proxy حركة مرور HTTP وHTTPS العامة، ثم تحوّل
-          الطلبات إلى التطبيق الذي يعمل على منفذه الداخلي. ويمكنها أيضاً التعامل
-          مع إنهاء اتصالات TLS وتوجيه الطلبات حسب اسم النطاق.
-        </P>
-        <Code lang="text">{`server {
+        <Code lang="nginx">{`server {
     listen 80;
     server_name api.example.com;
 
@@ -18166,26 +18083,25 @@ sudo systemctl status lykosjs`}</Code>
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Required for Socket.IO / WebSocket
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
     }
 }`}</Code>
         <P>
-          أعدّ HTTPS باستخدام شهادة TLS موثوقة، واضبط إعادة توجيه حركة مرور HTTP
-          الواردة إلى HTTPS.
+          احصل بعد ذلك على شهادة TLS، مثلاً عبر Certbot، وفعّل إعادة توجيه HTTP
+          إلى HTTPS. إذا كان تطبيقك لا يستخدم WebSocket فيمكنك حذف سطري{" "}
+          <code>Upgrade</code> و<code>Connection</code>.
         </P>
-        <Note title="اتصالات WebSocket">
-          إذا كان تطبيقك يستخدم Socket.IO، فتأكد من إعداد Reverse Proxy لدعم
-          ترقية اتصالات WebSocket. وإلا فقد تفشل الاتصالات الفورية عند مرور
-          الطلبات عبر الخادم الوسيط.
-        </Note>
 
         <H>النشر باستخدام Docker</H>
         <P>
-          يُعد Docker خياراً آخر لتغليف تطبيق LykosJS مع بيئة التشغيل الخاصة به.
-          يساعد ذلك في جعل عمليات النشر أكثر اتساقاً بين الأجهزة والبيئات
-          المختلفة.
+          يضمن Docker أن يعمل التطبيق بالبيئة نفسها على أي جهاز. يستخدم هذا
+          المثال بناءً على مرحلتين: الأولى تبني التطبيق، والثانية تحمل الناتج
+          فقط، فتبقى الصورة النهائية صغيرة.
         </P>
-        <P>فيما يلي مثال على ملف Dockerfile لمشروع يستخدم Bun لبناء التطبيق:</P>
-        <Code lang="text">{`FROM oven/bun:1 AS builder
+        <Code lang="dockerfile">{`FROM oven/bun:1 AS builder
 
 WORKDIR /app
 
@@ -18195,12 +18111,9 @@ RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1
+FROM oven/bun:1-slim
 
 WORKDIR /app
-
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile --production
 
 COPY --from=builder /app/dist ./dist
 
@@ -18209,166 +18122,149 @@ ENV NODE_ENV=production
 EXPOSE 4000
 
 CMD ["bun", "run", "dist/launch.js"]`}</Code>
-        <P>ابنِ صورة Docker وشغّل حاوية منها:</P>
-        <Code lang="docker">{`docker build -t my-lykosjs-app .
-docker run -d \
-  --name my-lykosjs-app \
-  -p 4000:4000 \
-  --env-file .env \
-  my-lykosjs-app`}</Code>
-        <Note title="إعداد بناء Docker">
-          يفترض هذا المثال أن تطبيقك قد تم تجميعه داخل
-          <code> dist/launch.js</code>، وأن جميع الاعتماديات المطلوبة أثناء
-          التشغيل متوفرة في صورة الإنتاج. عدّل Dockerfile إذا كان تطبيقك يحتاج
-          إلى ملفات إضافية أو موارد أثناء التشغيل.
-        </Note>
         <P>
-          لا تنسخ ملف <code>.env</code> المحلي إلى صورة Docker. وفّر أسرار
-          الإنتاج عند تشغيل الحاوية بدلاً من ذلك.
+          الملف الناتج من <code>bun build</code> يتضمن الاعتماديات، لذلك لا
+          تحتاج الصورة النهائية إلى <code>node_modules</code>. إذا استبعدت
+          بعض الحزم من الـ bundle عبر <code>--external</code> فثبّتها في هذه
+          المرحلة أيضاً.
         </P>
+        <Code lang="bash">{`docker build -t my-lykosjs-app .
+
+docker run -d \\
+  --name my-lykosjs-app \\
+  --restart unless-stopped \\
+  -p 4000:4000 \\
+  --env-file .env \\
+  my-lykosjs-app`}</Code>
+        <Note title="الأسرار" type="warning">
+          لا تنسخ ملف <code>.env</code> إلى الصورة. أضفه إلى{" "}
+          <code>.dockerignore</code>، ومرر القيم وقت التشغيل عبر{" "}
+          <code>--env-file</code> أو من أداة إدارة الأسرار في منصتك.
+        </Note>
 
         <H>نشر تطبيقات GraphQL</H>
         <P>
-          إذا كان مشروعك يستخدم قالب GraphQL، فإن عملية النشر تتبع الخطوات نفسها
-          المستخدمة مع أي تطبيق LykosJS آخر.
+          عملية النشر هي نفسها، لكن هناك فرق مهم. يقرأ منشئ الـ schema ملفات{" "}
+          <code>.graphql</code> من القرص عند الإقلاع، ولا يُضمّنها{" "}
+          <code>bun build</code> في الملف الناتج.
         </P>
+        <Note title="ملفات الـ schema في الإنتاج" type="warning">
+          إذا شغّلت <code>dist/launch.js</code> فلن يجد التطبيق ملفات{" "}
+          <code>.graphql</code> في المكان المتوقع. أسهل حل هو تشغيل المصدر
+          مباشرة بالأمر <code>bun run src/launch.ts</code>، فـ Bun ينفذ
+          TypeScript دون خطوة بناء. بديل آخر هو نسخ مجلد{" "}
+          <code>src/modules</code> بحيث يوجد المسار <code>../modules</code>{" "}
+          بالنسبة لمكان الملف الناتج.
+        </Note>
         <P>
-          تأكد من إمكانية الوصول إلى نقطة نهاية GraphQL عبر نطاقك العام، ومن أن
-          بيئة الإنتاج تحتوي على إعدادات قواعد البيانات والخدمات المطلوبة.
-        </P>
-        <P>
-          إذا كنت تستخدم GraphQL Subscriptions المعتمدة على WebSocket، فتحقق من
-          أن بيئة الاستضافة وReverse Proxy تدعمان اتصالات WebSocket المطلوبة.
+          تحقق بعد النشر من أن <code>POST /graphql</code> يستجيب عبر نطاقك
+          العام.
         </P>
 
-        <H>النشر المستمر (Continuous Deployment)</H>
+        <H>النشر المستمر</H>
         <P>
-          تعمل عملية النشر المستمر (CD) على أتمتة إصدار تحديثات التطبيق بعد رفع
-          التغييرات إلى مستودعك. ويمكن إضافتها إلى سير عمل GitHub Actions
-          الحالي.
+          يمكنك أتمتة النشر بحيث يعمل عند كل دمج في الفرع الرئيسي. يتكون
+          المسار المعتاد من تثبيت الاعتماديات، ثم فحص الأنواع والاختبارات،
+          ثم البناء، ثم نقل الناتج إلى الخادم وإعادة تشغيل الخدمة.
         </P>
-        <P>قد تتضمن عملية النشر النموذجية الخطوات التالية:</P>
-        <List>
-          <li>استنساخ المستودع.</li>
-          <li>إعداد إصدار Bun المطلوب.</li>
-          <li>تثبيت الاعتماديات.</li>
-          <li>تشغيل فحص الأنواع والاختبارات.</li>
-          <li>بناء نسخة الإنتاج من التطبيق.</li>
-          <li>نشر التطبيق الناتج على منصة الاستضافة.</li>
-          <li>إعادة تشغيل خدمة الإنتاج عند الحاجة.</li>
-        </List>
-        <Note title="النشر غير مفعّل افتراضياً">
-          يقوم سير عمل CI الافتراضي في LykosJS بفحص المشروع وبنائه. لكنه لا ينشر
-          التطبيق تلقائياً. يجب عليك إعداد مزود خدمة النشر وإضافة خطوات النشر
-          وبيانات الاعتماد المطلوبة بنفسك.
+        <Code lang="yaml">{`name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+
+      # Add your own deployment step here, for example:
+      # copy dist/ to the server, then run: sudo systemctl restart lykosjs`}</Code>
+        <Note title="النشر ليس مفعّلاً افتراضياً" type="info">
+          مسار CI الذي يأتي مع LykosJS يفحص المشروع ويبنيه فقط. خطوة النشر
+          نفسها وبيانات الاعتماد الخاصة بها من مسؤوليتك.
         </Note>
 
-        <H>أمان بيئة الإنتاج</H>
-        <P>
-          قبل إتاحة تطبيقك للعامة، راجع ممارسات الأمان التالية الخاصة ببيئة
-          الإنتاج:
-        </P>
+        <H>قائمة الأمان</H>
         <List>
-          <li>استخدم HTTPS لجميع اتصالات التطبيق العامة.</li>
-          <li>خزّن الأسرار داخل متغيرات بيئة آمنة.</li>
-          <li>لا تكشف بيانات اعتماد قواعد البيانات أو مفاتيح API الخاصة.</li>
-          <li>استخدم مستخدماً مخصصاً غير root لتشغيل التطبيق.</li>
-          <li>حافظ على تحديث Bun واعتماديات المشروع.</li>
-          <li>قيّد الوصول العام إلى الخدمات الداخلية ومنافذ قواعد البيانات.</li>
-          <li>اضبط سياسات CORS والمصادقة المناسبة.</li>
-          <li>تجنب تسجيل المعلومات الحساسة في سجلات الإنتاج.</li>
-          <li>أنشئ نسخاً احتياطية من بيانات التطبيق المهمة بشكل منتظم.</li>
+          <li>شغّل التطبيق بمستخدم غير root.</li>
+          <li>استخدم HTTPS لكل الاتصالات العامة.</li>
+          <li>خزّن الأسرار في متغيرات بيئة، ولا تضعها في الشيفرة أو Git.</li>
+          <li>
+            لا تفتح منفذ التطبيق ولا منفذ قاعدة البيانات للإنترنت. اسمح فقط
+            بالمنافذ 80 و443 وSSH.
+          </li>
+          <li>
+            حدد أصول CORS الموثوقة صراحة، ولا تستخدم <code>*</code> مع
+            credentials.
+          </li>
+          <li>لا تسجل كلمات المرور أو التوكنات أو ترويسات المصادقة في السجلات.</li>
+          <li>حدّث Bun والاعتماديات بانتظام.</li>
+          <li>خذ نسخاً احتياطية دورية من قاعدة البيانات، وجرّب استعادتها.</li>
         </List>
 
-        <H>المراقبة والصيانة</H>
-        <P>
-          لا تنتهي عملية النشر بمجرد تشغيل التطبيق. تحتاج تطبيقات الإنتاج إلى
-          مراقبة وصيانة مستمرتين للحفاظ على موثوقيتها.
-        </P>
+        <H>المراقبة والتراجع</H>
+        <P>بعد كل إصدار، تحقق من الأمور التالية:</P>
         <List>
           <li>
-            <b>سجلات التطبيق:</b> راقب الأخطاء والتحذيرات والسلوك غير المتوقع
-            للتطبيق.
+            <b>الصحة:</b> أن المسار <code>/health</code> يرد بنجاح.
           </li>
           <li>
-            <b>استهلاك الموارد:</b> راقب استهلاك المعالج والذاكرة وموارد الخادم.
+            <b>السجلات:</b> لا توجد أخطاء جديدة في{" "}
+            <code>journalctl -u lykosjs</code> أو <code>docker logs</code>.
           </li>
           <li>
-            <b>التوافر:</b> تحقق من إمكانية الوصول إلى التطبيق واستجابته للطلبات
-            بشكل صحيح.
-          </li>
-          <li>
-            <b>الاعتماديات:</b> راجع تحديثات الاعتماديات والتنبيهات الأمنية بشكل
-            منتظم.
-          </li>
-          <li>
-            <b>النسخ الاحتياطية:</b> احتفظ بنسخ احتياطية موثوقة من بيانات
-            الإنتاج المهمة.
+            <b>الموارد:</b> استهلاك المعالج والذاكرة ضمن المعتاد.
           </li>
         </List>
-
-        <H>استكشاف الأخطاء وإصلاحها</H>
-
-        <H>التطبيق لا يبدأ التشغيل</H>
         <P>
-          إذا فشل التطبيق في بدء التشغيل، فتحقق من تثبيت Bun، وتوفر الاعتماديات،
-          ووجود ملف الدخول الخاص بالإنتاج.
+          احتفظ بالإصدار السابق جاهزاً. على VPS احتفظ بمجلد البناء السابق، وفي
+          Docker استخدم وسوماً للإصدارات بدلاً من <code>latest</code>، فيكون
+          التراجع بإعادة تشغيل الإصدار الأقدم.
         </P>
-        <Code lang="bash">{`bun --version
-bun install --frozen-lockfile
-bun run build
-bun run start`}</Code>
+        <Code lang="bash">{`docker build -t my-lykosjs-app:1.4.0 .
+docker run -d --name my-lykosjs-app my-lykosjs-app:1.4.0
 
-        <H>تعذّر العثور على مخرجات البناء</H>
-        <P>
-          تأكد من اكتمال عملية البناء بنجاح، ومن أن أمر التشغيل يشير إلى ملف
-          الدخول الناتج.
-        </P>
+# Roll back
+docker stop my-lykosjs-app && docker rm my-lykosjs-app
+docker run -d --name my-lykosjs-app my-lykosjs-app:1.3.2`}</Code>
 
-        <H>المنفذ مستخدم بالفعل</H>
-        <P>
-          قد تكون هناك عملية أخرى تستمع بالفعل على المنفذ المُعدّ. تحقق من
-          إعدادات المنفذ، وتأكد من أن تطبيقك يستخدم المنفذ الذي توفره منصة
-          الاستضافة عند الحاجة.
-        </P>
-
-        <H>التطبيق يعمل محلياً لكنه يفشل في الإنتاج</H>
-        <P>
-          قد تؤدي الاختلافات بين بيئتي التطوير والإنتاج إلى حدوث أخطاء غير
-          متوقعة. تحقق من متغيرات البيئة، وإصدارات الاعتماديات، وصلاحيات
-          الملفات، والوصول إلى الشبكة، وتوفر الخدمات الخارجية.
-        </P>
-
-        <H>فشل اتصالات WebSocket</H>
-        <P>
-          إذا فشلت اتصالات Socket.IO بعد النشر، فتحقق من أن Reverse Proxy يدعم
-          ترقية اتصالات WebSocket، وأن منصة الاستضافة تسمح بالاتصالات المستمرة.
-        </P>
-
-        <H>أفضل ممارسات النشر</H>
+        <H>استكشاف الأخطاء</H>
         <List>
-          <li>احرص دائماً على بناء التطبيق واختباره قبل النشر.</li>
-          <li>استخدم إصدار Bun نفسه في بيئتي التطوير والإنتاج.</li>
-          <li>حافظ على وجود ملف القفل وتزامنه مع الاعتماديات.</li>
-          <li>استخدم متغيرات بيئة مخصصة للإنتاج.</li>
-          <li>شغّل تطبيقك باستخدام مدير عمليات.</li>
-          <li>استخدم Reverse Proxy وHTTPS لعمليات النشر العامة.</li>
-          <li>أتمت عمليات الاختبار والنشر عند الحاجة.</li>
-          <li>راقب تطبيقك بعد كل عملية إصدار.</li>
-          <li>احتفظ بخطة موثوقة للتراجع عن تحديثات الإنتاج.</li>
+          <li>
+            <b>التطبيق لا يبدأ:</b> افحص السجلات أولاً، ثم تأكد من وجود{" "}
+            <code>dist/launch.js</code> ومن أن متغيرات البيئة المطلوبة معرّفة.
+          </li>
+          <li>
+            <b>المنفذ مستخدم:</b> عملية أخرى تستمع على المنفذ نفسه. غيّر{" "}
+            <code>PORT</code> أو أوقف العملية الأخرى.
+          </li>
+          <li>
+            <b>يعمل محلياً وينهار في الإنتاج:</b> قارن متغيرات البيئة وإصدار
+            Bun وصلاحيات الملفات وإمكانية الوصول إلى قاعدة البيانات.
+          </li>
+          <li>
+            <b>خطأ 502 من Nginx:</b> التطبيق متوقف أو يستمع على منفذ مختلف عن
+            الموجود في <code>proxy_pass</code>.
+          </li>
+          <li>
+            <b>تفشل اتصالات Socket.IO:</b> تأكد من وجود ترويسات{" "}
+            <code>Upgrade</code> و<code>Connection</code> في إعداد الـ proxy.
+          </li>
+          <li>
+            <b>لا يجد GraphQL ملفات الـ schema:</b> راجع الملاحظة في قسم نشر
+            تطبيقات GraphQL.
+          </li>
         </List>
-
-        <H>الخلاصة</H>
-        <P>
-          يصبح نشر تطبيق LykosJS أمراً مباشراً عندما تكون بيئة الإنتاج مُعدّة
-          بشكل صحيح. استخدم Bun لتثبيت الاعتماديات وبناء التطبيق، واضبط متغيرات
-          البيئة المطلوبة، ثم شغّل ملف الدخول الناتج عن عملية البناء.
-        </P>
-        <P>
-          من خلال الجمع بين ممارسات النشر الموثوقة وإدارة العمليات والإعدادات
-          الآمنة والمراقبة المستمرة، يمكنك تشغيل تطبيق LykosJS بثقة في بيئة
-          الإنتاج.
-        </P>
       </>
     ),
   },
