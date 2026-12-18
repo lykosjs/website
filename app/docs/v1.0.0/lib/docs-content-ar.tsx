@@ -95,7 +95,6 @@ export const sectionsAr: DocSection[] = [
     title: "بيئة الإنتاج",
     items: [
       { title: "الاختبارات", slug: "testing" },
-      { title: "الإعدادات ومتغيرات البيئة", slug: "configuration" },
       { title: "النشر", slug: "deployment" },
     ],
   },
