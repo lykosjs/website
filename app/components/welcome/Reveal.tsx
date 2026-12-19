@@ -11,9 +11,7 @@ import {
 type RevealProps = {
   children: ReactNode;
   className?: string;
-  /** تأخير بالمللي ثانية (للتتابع Stagger) */
   delay?: number;
-  /** اتجاه الدخول */
   from?: "up" | "down" | "left" | "right" | "scale";
   as?: ElementType;
 };
@@ -26,7 +24,6 @@ const hidden: Record<NonNullable<RevealProps["from"]>, string> = {
   scale: "scale-90",
 };
 
-/** يظهر العنصر بحركة ناعمة عند دخوله الشاشة أثناء التمرير */
 export function Reveal({
   children,
   className = "",
@@ -57,7 +54,7 @@ export function Reveal({
     <Tag
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none ${
+      className={`transition-all duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:translate-x-0 motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none ${
         shown
           ? "translate-x-0 translate-y-0 scale-100 opacity-100"
           : `opacity-0 ${hidden[from]}`
@@ -68,7 +65,6 @@ export function Reveal({
   );
 }
 
-/** Parallax خفيف: يتحرك العنصر بسرعة مختلفة عن التمرير */
 export function Parallax({
   children,
   className = "",
