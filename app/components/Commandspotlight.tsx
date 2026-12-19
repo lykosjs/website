@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
-import { Sora } from "next/font/google";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
+import { Manrope } from "next/font/google";
 import { Reveal } from "./welcome/Reveal";
+import Label from "./Label";
 
-/* ===========================================================
-   CommandSpotlight.tsx — LykosJS
-   Cinematic black and blue, matching Welcome / Footer.
-   Two eyes in the dark follow the pointer across the command.
-   =========================================================== */
 
-const sora = Sora({ subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap" });
+
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")`;
 
 const segments = [
   { text: "bun", note: "Runtime" },
@@ -20,46 +18,39 @@ const segments = [
   { text: "my-app", note: "Your project" },
 ] as const;
 
-const EYE = "M16 24 Q86 10 150 76 Q78 80 16 24 Z";
-const MIRROR = "translate(400 0) scale(-1 1)";
+const offsets = segments.reduce<number[]>((list, segment, i) => {
+  list.push(i === 0 ? 0 : list[i - 1] + segments[i - 1].text.length);
+  return list;
+}, []);
+
+const REST = 0.5;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
+
+const gradientText =
+  "bg-gradient-to-b from-white via-[#9fd0ff] to-[#3d8dff] bg-clip-text text-transparent";
+
+const letterStyle: CSSProperties = {
+  color:
+    "color-mix(in srgb, #a9d6ff calc(var(--l, 0) * 100%), rgba(255, 255, 255, .13))",
+  textShadow:
+    "0 0 calc(var(--l, 0) * 28px) rgba(22, 119, 255, var(--l, 0)), 0 0 calc(var(--l, 0) * 90px) rgba(22, 119, 255, calc(var(--l, 0) * .7))",
+};
 
 const cinematicCss = `
-  @keyframes cs-blink {
-    0%, 93%, 97%, 100% { transform: scaleY(1); }
-    95% { transform: scaleY(.04); }
-  }
   @keyframes cs-breathe {
     0%, 100% { opacity: .55; transform: scale(1); }
     50%      { opacity: 1;   transform: scale(1.08); }
   }
-  @keyframes cs-flicker {
-    0%, 100% { opacity: 1; }
-    46% { opacity: 1; }
-    48% { opacity: .55; }
-    50% { opacity: 1; }
-    53% { opacity: .75; }
-    55% { opacity: 1; }
-  }
-
-  .cs-eyes {
-    transform: translate(calc(var(--ex, 0) * 18px), calc(var(--ey, 0) * 8px));
-    transition: transform .6s cubic-bezier(.16,1,.3,1);
-  }
-  .cs-eye-lid {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: cs-blink 7s ease-in-out 2s infinite;
-  }
   .cs-breathe { animation: cs-breathe 6s ease-in-out infinite; }
-  .cs-flicker { animation: cs-flicker 4.5s linear infinite; }
 
   @media (prefers-reduced-motion: reduce) {
-    .cs-eyes { transition: none; transform: none; }
-    .cs-eye-lid, .cs-breathe, .cs-flicker { animation: none; }
+    .cs-breathe { animation: none; }
+    .cs-letter { transition: none !important; }
   }
 `;
 
-/* ---------- Blue sparks rising from the dark ---------- */
 
 function Sparks() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -93,7 +84,7 @@ function Sparks() {
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      sparks = Array.from({ length: width < 640 ? 40 : 90 }, () =>
+      sparks = Array.from({ length: width < 640 ? 30 : 64 }, () =>
         spawn(true),
       );
     };
@@ -108,7 +99,7 @@ function Sparks() {
         spark.y += spark.vy;
         if (spark.y < -10) sparks[i] = spawn();
 
-        const alpha = Math.max(0, spark.y / height) * 0.85;
+        const alpha = Math.max(0, spark.y / height) * 0.7;
         ctx.strokeStyle = `rgba(80, 170, 255, ${alpha})`;
         ctx.lineWidth = spark.size;
         ctx.beginPath();
@@ -151,23 +142,35 @@ function Sparks() {
 }
 
 
+type LetterRef = { el: HTMLSpanElement; seg: number };
 
 export default function CommandSpotlight() {
-  const rootRef = useRef<HTMLElement | null>(null);
-  const segRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const lettersRef = useRef<LetterRef[]>([]);
   const engaged = useRef(false);
   const raf = useRef(0);
 
   const [active, setActive] = useState(0);
   const [reduced, setReduced] = useState(false);
 
-  // Respect reduced motion preference
+  const paint = (level: (letter: LetterRef) => number) => {
+    lettersRef.current.forEach((letter) => {
+      if (letter?.el) letter.el.style.setProperty("--l", String(level(letter)));
+    });
+  };
+
+  const paintSegment = (seg: number) =>
+    paint((letter) => (letter.seg === seg ? 1 : 0));
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const apply = () => {
       setReduced(mq.matches);
-      if (mq.matches) setActive(-1);
+      if (mq.matches) {
+        setActive(-1);
+        paint(() => REST);
+      }
     };
 
     apply();
@@ -176,7 +179,6 @@ export default function CommandSpotlight() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // Automatic spotlight rotation
   useEffect(() => {
     if (reduced) return;
 
@@ -190,10 +192,14 @@ export default function CommandSpotlight() {
   }, [reduced]);
 
   useEffect(() => {
+    if (reduced || engaged.current) return;
+    paintSegment(active);
+  }, [active, reduced]);
+
+  useEffect(() => {
     return () => cancelAnimationFrame(raf.current);
   }, []);
 
-  // Find the closest segment to the pointer
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     engaged.current = true;
 
@@ -208,37 +214,32 @@ export default function CommandSpotlight() {
 
       if (root) {
         const rect = root.getBoundingClientRect();
-
         root.style.setProperty("--mx", `${x - rect.left}px`);
         root.style.setProperty("--my", `${y - rect.top}px`);
-
-        if (!reduced) {
-          const nx = ((x - rect.left) / rect.width) * 2 - 1;
-          const ny = ((y - rect.top) / rect.height) * 2 - 1;
-          root.style.setProperty("--ex", nx.toFixed(3));
-          root.style.setProperty("--ey", ny.toFixed(3));
-        }
       }
 
-      let best = 0;
-      let bestDist = Infinity;
+      let nearest = 0;
+      let nearestDist = Infinity;
 
-      segRefs.current.forEach((el, i) => {
-        if (!el) return;
+      lettersRef.current.forEach((letter) => {
+        if (!letter?.el) return;
 
-        const rect = el.getBoundingClientRect();
+        const rect = letter.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const distance = Math.hypot(cx - x, cy - y);
+        const radius = Math.max(90, rect.height * 1.5);
+        const value = Math.max(0, 1 - distance / radius) ** 2;
 
-        const dx = Math.max(rect.left - x, 0, x - rect.right);
-        const dy = Math.max(rect.top - y, 0, y - rect.bottom);
-        const distance = Math.hypot(dx, dy);
+        letter.el.style.setProperty("--l", value.toFixed(3));
 
-        if (distance < bestDist) {
-          bestDist = distance;
-          best = i;
+        if (distance < nearestDist) {
+          nearestDist = distance;
+          nearest = letter.seg;
         }
       });
 
-      setActive(best);
+      setActive(nearest);
     });
   };
 
@@ -247,32 +248,31 @@ export default function CommandSpotlight() {
 
     if (reduced) {
       setActive(-1);
+      paint(() => REST);
+    } else {
+      paintSegment(active);
     }
   };
 
   const renderSegment = (i: number) => {
     const segment = segments[i];
     const lit = active === i;
-    const rest = active === -1;
 
     return (
       <span
         key={segment.text}
-        ref={(el) => {
-          segRefs.current[i] = el;
-        }}
         tabIndex={0}
         onFocus={() => {
           engaged.current = true;
           setActive(i);
+          paintSegment(i);
         }}
         onBlur={() => {
           engaged.current = false;
         }}
-        className="relative inline-block cursor-default pt-7 pb-4 outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color"
+        className={`relative inline-block cursor-default pt-7 outline-none select-none ${focusRing}`}
         aria-label={`${segment.text}, ${segment.note}`}
       >
-        {/* Segment description */}
         <span
           aria-hidden="true"
           className={`absolute top-0 left-1 text-xs font-medium tracking-normal whitespace-nowrap transition-all duration-500 sm:text-sm ${
@@ -284,132 +284,136 @@ export default function CommandSpotlight() {
           {segment.note}
         </span>
 
-        {/* Command text */}
-        <span
-          className={`block transition-[color,text-shadow] duration-500 ease-out ${
-            lit
-              ? "cs-flicker text-[#5bb0ff] [text-shadow:0_0_28px_#1677ff,0_0_80px_rgba(22,119,255,.65)]"
-              : rest
-                ? "text-white/65"
-                : "text-white/20"
-          }`}
-        >
-          {segment.text}
+        <span aria-hidden="true" className="block">
+          {[...segment.text].map((char, j) => (
+            <span
+              key={j}
+              ref={(el) => {
+                if (el) lettersRef.current[offsets[i] + j] = { el, seg: i };
+              }}
+              style={letterStyle}
+              className="cs-letter inline-block text-white/15 transition-[color,text-shadow] duration-300 ease-out"
+            >
+              {char}
+            </span>
+          ))}
         </span>
-
-        {/* Active underline */}
-        <span
-          aria-hidden="true"
-          className={`absolute inset-x-0 bottom-0 h-[2px] origin-left rounded-full bg-gradient-to-r from-[#2f8cff] to-[#bfe3ff] shadow-[0_0_18px_2px_#1677ff] transition-transform duration-500 ease-out ${
-            lit ? "scale-x-100" : "scale-x-0"
-          }`}
-        />
       </span>
     );
   };
 
   return (
     <section
-      ref={rootRef}
       aria-label="LykosJS installation command"
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      className={`${sora.className} relative isolate overflow-hidden bg-black px-6 py-28 text-white antialiased selection:bg-[#1677ff]/40 sm:py-40`}
+      className={`${manrope.className} relative isolate overflow-hidden bg-black px-3 py-24 text-white antialiased selection:bg-[#1677ff]/40 sm:px-5 sm:py-36`}
     >
       <style>{cinematicCss}</style>
 
-      {/* Underlight and vignette */}
-      <div
-        aria-hidden="true"
-        className="cs-breathe pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-3/5 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.34),transparent_65%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_45%,rgba(0,0,0,0)_0%,rgba(0,0,0,.6)_65%,#000_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff] to-transparent shadow-[0_0_18px_2px_#1677ff]"
-      />
+      <div className="relative isolate mx-auto max-w-375">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-6 -bottom-10 -z-10 h-2/3 rounded-[64px] bg-[#0b3cc9]/20 blur-[120px]"
+        />
 
-      {/* Pointer spotlight: a cold light moving through the dark */}
-      <div
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), rgba(22,119,255,.2), transparent 70%)",
-        }}
-        aria-hidden="true"
-      />
+        <div
+          ref={rootRef}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+          className="relative isolate overflow-hidden rounded-[40px] bg-[#010206] px-6 py-24 shadow-[0_40px_160px_-40px_rgba(0,82,255,.55)] ring-1 ring-white/10 sm:rounded-[56px] sm:px-12 sm:py-32"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 opacity-[.22] mix-blend-overlay"
+            style={{ backgroundImage: GRAIN }}
+          />
+          <div
+            aria-hidden="true"
+            className="cs-breathe pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-1/2 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.2),transparent_65%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_45%,rgba(0,0,0,0)_0%,rgba(0,0,0,.55)_65%,#000_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-linear-to-r from-transparent via-white/30 to-transparent"
+          />
 
-      <Sparks />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10"
+            style={{
+              background:
+                "radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(22,119,255,.13), transparent 70%)",
+            }}
+          />
 
-      <div className="mx-auto max-w-[1240px]">
-        {/* Section Header */}
-        <Reveal>
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-lg font-medium text-main-color">
-              Get Started
-            </span>
+          <Sparks />
 
-            <h2 className="mt-6 text-[clamp(38px,6.4vw,84px)] leading-[1.08] font-bold tracking-[-0.06em]">
-              <span className="block bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-transparent">
-                Start building
-              </span>{" "}
-              <span className="block bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#06266f] bg-clip-text pb-3 text-transparent drop-shadow-[0_0_40px_rgba(22,119,255,.45)]">
-                with LykosJS.
-              </span>
-            </h2>
+          <div className="mx-auto max-w-310">
+            <Reveal>
+              <div className="mx-auto max-w-3xl text-center">
+                <Label>Get Started</Label>
 
-            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/55 sm:text-lg">
-              Create your next backend project in seconds with a single
-              command. Simple setup, ready for real engineering.
-            </p>
-          </div>
-        </Reveal>
+                <h2 className="mt-10 text-balance text-[clamp(38px,6.6vw,100px)] leading-[1.03] font-medium tracking-[-0.055em]">
+                  <span className="block text-white">Start building</span>{" "}
+                  <span
+                    className={`block pb-3 drop-shadow-[0_0_40px_rgba(22,119,255,.4)] ${gradientText}`}
+                  >
+                    with LykosJS.
+                  </span>
+                </h2>
 
-        {/* Command Showcase */}
-        <Reveal className="mt-20">
+                <p className="mx-auto mt-8 max-w-xl text-sm leading-7 text-white/65 sm:text-base">
+                  Create your next backend project in seconds with a single
+                  command. Simple setup, ready for real engineering.
+                </p>
+              </div>
+            </Reveal>
 
-          <div className="relative -mt-4 flex min-h-[180px] items-center justify-center sm:min-h-[230px]">
-            <div className="flex flex-col items-center text-center text-[clamp(38px,9.5vw,132px)] leading-[1.1] font-bold tracking-[-0.065em] sm:leading-[1.15]">
-              <div className="flex flex-wrap justify-center gap-x-[0.24em]">
-                {renderSegment(0)}
-                {renderSegment(1)}
+            <Reveal className="mt-20">
+              <div className="relative -mt-4 flex min-h-45 items-center justify-center sm:min-h-57.5">
+                <div className="flex flex-col items-center text-center text-[clamp(38px,9.5vw,132px)] leading-[1.1] font-semibold tracking-[-0.06em] sm:leading-[1.15]">
+                  <div className="flex flex-wrap justify-center gap-x-[0.24em]">
+                    {renderSegment(0)}
+                    {renderSegment(1)}
+                  </div>
+
+                  <div className="flex flex-wrap justify-center gap-x-[0.24em]">
+                    {renderSegment(2)}
+                    {renderSegment(3)}
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-wrap justify-center gap-x-[0.24em]">
-                {renderSegment(2)}
-                {renderSegment(3)}
+              <div className="mt-14">
+                <div
+                  aria-hidden="true"
+                  className="h-px bg-linear-to-r from-transparent via-white/20 to-transparent"
+                />
+
+                <div className="flex flex-col items-center justify-between gap-5 pt-7 sm:flex-row">
+                  <p className="m-0 text-sm text-white/45">
+                    Ready to build your next project?
+                  </p>
+
+                  <code className="rounded-full bg-white/8 px-6 py-3 font-mono text-xs text-white/80 ring-1 ring-white/15 backdrop-blur-xl sm:text-sm">
+                    <span className="mr-2 text-[#7cc0ff]" aria-hidden="true">
+                      $
+                    </span>
+                    bun create lykosjs my-app
+                  </code>
+                </div>
               </div>
-            </div>
-          </div>
+            </Reveal>
 
-          {/* Bottom Information */}
-          <div className="mt-14">
-            <div
-              aria-hidden="true"
-              className="h-px bg-gradient-to-r from-transparent via-[#1677ff]/70 to-transparent shadow-[0_0_18px_2px_rgba(22,119,255,.6)]"
-            />
-
-            <div className="flex flex-col items-center justify-between gap-5 pt-7 sm:flex-row">
-              <p className="m-0 text-sm text-white/45">
-                Ready to build your next project?
+            <Reveal delay={150}>
+              <p className="mt-10 text-center text-[13px] text-white/30">
+                Move across the command to explore
               </p>
-
-              <code className="rounded-full bg-white/[0.07] px-6 py-3 font-mono text-xs text-white/75 backdrop-blur-xl sm:text-sm">
-                bun create lykosjs my-app
-              </code>
-            </div>
+            </Reveal>
           </div>
-        </Reveal>
-
-        {/* Hint */}
-        <Reveal delay={150}>
-          <p className="mt-10 text-center text-[13px] text-white/30">
-            Move across the command to explore
-          </p>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
