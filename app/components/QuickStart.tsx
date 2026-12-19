@@ -3,11 +3,6 @@ import Link from "next/link";
 import { Sora } from "next/font/google";
 import { FiArrowRight } from "react-icons/fi";
 
-/* ===========================================================
-   QuickStart.tsx — LykosJS
-   A black wave with a live blue edge, matching Welcome / Footer.
-   =========================================================== */
-
 const sora = Sora({ subsets: ["latin"], display: "swap" });
 
 const images = {
@@ -24,13 +19,11 @@ export default function QuickStart() {
     <footer
       className={`${sora.className} pointer-events-none relative -mt-24 h-24 antialiased`}
     >
-      {/* Blue light rising behind the crest */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-full bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.32),transparent_70%)]"
       />
 
-      {/* Black wave with an electric edge */}
       <svg
         className="absolute inset-0 size-full overflow-visible"
         viewBox="0 0 1536 120"
@@ -69,12 +62,11 @@ export default function QuickStart() {
         />
       </svg>
 
-      {/* Quick Start link */}
       <div className="absolute inset-x-0 bottom-7">
         <div className="mx-auto flex max-w-290 justify-center px-6 sm:justify-end">
           <Link
             href="/docs/installation"
-            className={`group pointer-events-auto flex items-center gap-3.5 rounded-2xl bg-gradient-to-b from-[#061434]/95 to-[#01040d]/95 py-3 pr-6 pl-4 text-white shadow-[0_0_0_1px_rgba(47,140,255,.22),0_20px_60px_-15px_rgba(0,82,255,.55)] backdrop-blur-xl transition-[transform,box-shadow] duration-500 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(91,176,255,.55),0_20px_80px_-10px_rgba(22,119,255,.85)] ${focusRing}`}
+            className={`group pointer-events-auto flex items-center gap-3.5 rounded-2xl bg-linear-to-b from-[#061434]/95 to-[#01040d]/95 py-3 pr-6 pl-4 text-white shadow-[0_0_0_1px_rgba(47,140,255,.22),0_20px_60px_-15px_rgba(0,82,255,.55)] backdrop-blur-xl transition-[transform,box-shadow] duration-500 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(91,176,255,.55),0_20px_80px_-10px_rgba(22,119,255,.85)] ${focusRing}`}
           >
             <Image
               src={images.guide}
