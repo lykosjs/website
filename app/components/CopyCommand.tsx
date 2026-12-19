@@ -27,13 +27,11 @@ export default function CopyCommand({ command }: Props) {
 
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* clipboard غير متاح */
-    }
+    } catch {}
   };
 
   return (
-    <div className="inline-flex h-11 items-center gap-3 rounded-lg border border-white/25 bg-white/[0.03] pr-1.5 pl-4 font-mono text-[14px] text-white">
+    <div className="inline-flex h-11 items-center gap-3 rounded-lg border border-white/25 bg-white/3 pr-1.5 pl-4 font-mono text-[14px] text-white">
       <span className="text-brand select-none">$</span>
       <span>{command}</span>
 
