@@ -10,7 +10,6 @@ import {
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 
-/** خط أصفر رفيع أعلى الصفحة يتبع تقدّم التمرير */
 export function ScrollProgress() {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -37,7 +36,7 @@ export function ScrollProgress() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px]" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-70 h-0.5" aria-hidden="true">
       <div
         ref={ref}
         className="h-full origin-left bg-[#ffe600] shadow-[0_0_12px_#ffe600]"
@@ -48,10 +47,6 @@ export function ScrollProgress() {
 }
 
 type ScrollVarProps = {
-  /**
-   * sticky: يقيس التقدّم أثناء بقاء العنصر مثبّتاً (للمشاهد الطويلة)
-   * pass:   يقيس التقدّم من دخول العنصر للشاشة حتى خروجه
-   */
   mode?: "sticky" | "pass";
   className?: string;
   style?: CSSProperties;
@@ -59,10 +54,6 @@ type ScrollVarProps = {
   as?: ElementType;
 };
 
-/**
- * يكتب المتغيّر --p (من 0 إلى 1) على العنصر،
- * وكل الأبناء يستخدمونه في CSS مباشرة: calc(var(--p) * ...)
- */
 export function ScrollVar({
   mode = "pass",
   className = "",
@@ -113,8 +104,6 @@ export function ScrollVar({
     </Tag>
   );
 }
-
-/** نص تُضاء كلماته واحدة تلو الأخرى مع التمرير (يجب أن يكون داخل ScrollVar) */
 export function WordReveal({
   text,
   className = "",
