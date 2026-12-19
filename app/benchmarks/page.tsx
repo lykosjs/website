@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import Image from "next/image";
-import { Sora } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { FiArrowRight, FiArrowUpRight, FiGithub, FiInfo } from "react-icons/fi";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import { Reveal } from "../components/welcome/Reveal";
+import Label from "../components/Label";
 
-const sora = Sora({ subsets: ["latin"], display: "swap" });
-
-/* ===========================================================
-   Benchmark page — LykosJS
-   Cinematic black and blue, matching Welcome / Footer.
-   Hero in the dark with rising sparks, results explorer below.
-   =========================================================== */
+const inter = Inter({ subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap" });
 
 type TestId =
   | "overall"
@@ -36,7 +33,6 @@ const REPO = "https://github.com/lykosjs/benchmarks";
 const DURATION = 10;
 const ROUNDS = 2;
 
-/* Order matters: every data row below follows this order. */
 const FW = [
   { id: "lykosjs", name: "LykosJS", tech: "Bun", score: 68.2 },
   { id: "gin", name: "Gin", tech: "Go", score: 88.2 },
@@ -108,11 +104,6 @@ const TESTS: { id: TestId; label: string; detail: string }[] = [
     detail: "RSS · idle, peak load, and 5 seconds after load",
   },
 ];
-
-/* ---------- Data (final median of 2 rounds) ----------
-   Row = [req/s, avg ms, p99 ms, errors, max ms]
-   Framework order: LykosJS, Gin, Express, Nest, Elysia
-*/
 
 const D: Record<Exclude<TestId, "overall" | "memory">, number[][]> = {
   hello: [
@@ -187,7 +178,6 @@ const D: Record<Exclude<TestId, "overall" | "memory">, number[][]> = {
   ],
 };
 
-/* Memory (MB): [idle, peak, after +5s, growth] */
 const MEM = [
   [40.2, 55.3, 45.2, 5.0],
   [16.5, 110.5, 110.5, 94.0],
@@ -196,14 +186,14 @@ const MEM = [
   [39.8, 58.4, 47.9, 8.1],
 ];
 
-/* ---------- Helpers ---------- */
-
 const nf = new Intl.NumberFormat("en-US");
-const num = (v: number) => nf.format(Math.round(v));
-const ms = (v: number) =>
-  v >= 1000
-    ? `${(v / 1000).toFixed(1)} s`
-    : `${v >= 100 ? Math.round(v) : v.toFixed(1)} ms`;
+
+const fmt = (value: number, min: number) =>
+  value.toLocaleString("en-US", {
+    minimumFractionDigits: min,
+    maximumFractionDigits: 2,
+  });
+const ms = (value: number, min = 1) => `${fmt(value, min)} ms`;
 
 function build(test: TestId) {
   const lykosIndex = (list: { fw: (typeof FW)[number] }[]) =>
@@ -253,10 +243,11 @@ function build(test: TestId) {
         ["Avg", ms(r[1])],
         ["P99", ms(r[2])],
       ];
-      if (r[4] !== undefined) meta.push(["Max", ms(r[4])]);
+      if (r[4] !== undefined)
+        meta.push(["Max", ms(r[4], test === "websocket" ? 1 : 0)]);
       meta.push([
         "Errors",
-        num(errors),
+        nf.format(errors),
         errors / Math.max(r[0] * DURATION * ROUNDS, 1) > 0.01,
       ]);
     }
@@ -264,7 +255,7 @@ function build(test: TestId) {
     return {
       fw,
       key,
-      value: mem ? key.toFixed(1) : num(key),
+      value: mem ? key.toFixed(1) : nf.format(key),
       unit,
       bar: mem ? (top / key) * 100 : (key / top) * 100,
       meta,
@@ -292,73 +283,110 @@ function build(test: TestId) {
 }
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main-color";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cc9166]";
+
+const GRADIENT_TEXT =
+  "bg-gradient-to-b from-white via-[#9fd0ff] to-[#3d8dff] bg-clip-text text-transparent";
+
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")`;
+
+const PANEL =
+  "relative isolate overflow-hidden rounded-[20px] border border-white/10 bg-[linear-gradient(145deg,#19191c_0%,#101013_48%,#08080a_100%)] shadow-[0_22px_55px_rgba(0,0,0,.7)] sm:rounded-[26px]";
 
 const cinematicCss = `
-  @keyframes bm-breathe {
-    0%, 100% { opacity: .55; transform: scale(1); }
-    50%      { opacity: 1;   transform: scale(1.08); }
+  @keyframes lykos-rise {
+    from { opacity: 0; transform: translateY(36px) scale(.97); filter: blur(16px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
   }
-  @keyframes bm-flicker {
-    0%, 100% { opacity: 1; }
-    46% { opacity: 1; }
-    48% { opacity: .5; }
-    50% { opacity: 1; }
-    53% { opacity: .75; }
-    55% { opacity: 1; }
+  @keyframes lykos-drift-a {
+    0%, 100% { transform: translate3d(-6%, 0, 0) scale(1); }
+    50%      { transform: translate3d(8%, -6%, 0) scale(1.18); }
   }
-  .bm-breathe { animation: bm-breathe 6s ease-in-out infinite; }
-  .bm-flicker { animation: bm-flicker 5s linear infinite; }
+  @keyframes lykos-drift-b {
+    0%, 100% { transform: translate3d(6%, 4%, 0) scale(1.1); }
+    50%      { transform: translate3d(-8%, -4%, 0) scale(.92); }
+  }
+  @keyframes lykos-halo {
+    0%, 100% { opacity: .75; }
+    50%      { opacity: 1; }
+  }
+  @keyframes lykos-beam {
+    0%, 100% { opacity: .5; transform: rotate(24deg) translateX(0); }
+    50%      { opacity: 1;  transform: rotate(24deg) translateX(24px); }
+  }
+  .lykos-rise { animation: lykos-rise 1.5s cubic-bezier(.16,1,.3,1) both; }
+  .lykos-drift-a { animation: lykos-drift-a 16s ease-in-out infinite; }
+  .lykos-drift-b { animation: lykos-drift-b 19s ease-in-out infinite; }
+  .lykos-halo { animation: lykos-halo 6s ease-in-out infinite; }
+  .lykos-beam { animation: lykos-beam 11s ease-in-out infinite; }
+
   @media (prefers-reduced-motion: reduce) {
-    .bm-breathe, .bm-flicker { animation: none; }
+    .lykos-rise, .lykos-drift-a, .lykos-drift-b, .lykos-halo, .lykos-beam { animation: none; }
+    .lykos-hero { --p: 0 !important; }
+    .lykos-pop { --p: 1 !important; }
   }
 `;
 
-/* ---------- Scroll reveal ---------- */
+type ScrollMode = "sticky" | "cross";
 
-function Reveal({
-  children,
-  className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
+function useScrollVar<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  mode: ScrollMode,
+) {
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
+    let frame = 0;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 },
-    );
+    const update = () => {
+      const rect = element.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const value =
+        mode === "sticky"
+          ? -rect.top / Math.max(1, rect.height - vh)
+          : (vh - rect.top) / (vh + rect.height);
 
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+      element.style.setProperty(
+        "--p",
+        Math.min(1, Math.max(0, value)).toFixed(4),
+      );
+    };
 
-  return (
-    <div
-      ref={ref}
-      className={`transition-[opacity,transform,filter] duration-1000 ease-out motion-reduce:transition-none ${
-        visible
-          ? "translate-y-0 opacity-100 blur-none"
-          : "translate-y-8 opacity-0 blur-md"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ref, mode]);
 }
 
-/* ---------- Blue sparks and short electric arcs ---------- */
+function Shine() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-1/4 -top-1/4 -z-10 aspect-square w-[60%] rounded-full bg-[radial-gradient(circle,rgba(230,235,245,.11),transparent_70%)] opacity-70 blur-xl"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(125deg,transparent_30%,rgba(255,255,255,.04)_48%,transparent_65%)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-[12%] top-0 h-px bg-linear-to-r from-transparent via-white/30 to-transparent"
+      />
+    </>
+  );
+}
 
 function Sparks() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -393,9 +421,7 @@ function Sparks() {
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      sparks = Array.from({ length: width < 640 ? 50 : 120 }, () =>
-        spawn(true),
-      );
+      sparks = Array.from({ length: width < 640 ? 30 : 60 }, () => spawn(true));
     };
 
     const makeArc = () => {
@@ -420,8 +446,8 @@ function Sparks() {
         spark.y += spark.vy;
         if (spark.y < -10) sparks[i] = spawn();
 
-        const alpha = Math.max(0, spark.y / height) * 0.9;
-        ctx.strokeStyle = `rgba(80, 170, 255, ${alpha})`;
+        const alpha = Math.max(0, spark.y / height) * 0.85;
+        ctx.strokeStyle = `rgba(110, 185, 255, ${alpha})`;
         ctx.lineWidth = spark.size;
         ctx.beginPath();
         ctx.moveTo(spark.x, spark.y);
@@ -429,7 +455,7 @@ function Sparks() {
         ctx.stroke();
       });
 
-      if (!arc && Math.random() < 0.008) arc = makeArc();
+      if (!arc && Math.random() < 0.004) arc = makeArc();
 
       if (arc) {
         ctx.shadowColor = "#1677ff";
@@ -472,18 +498,42 @@ function Sparks() {
     <canvas
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 size-full"
+      className="pointer-events-none absolute inset-0 -z-10 size-full opacity-70"
     />
   );
 }
 
-/* ---------- Page ---------- */
+function Mesh() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-20 overflow-hidden bg-[#040406]"
+    >
+      <div className="lykos-drift-a absolute left-[-12%] top-[-25%] h-[85%] w-[70%] rounded-full bg-[#1659ff] opacity-60 blur-[110px]" />
+      <div className="lykos-drift-b absolute right-[-10%] top-[8%] h-[75%] w-[60%] rounded-full bg-[#0b3cc9] opacity-50 blur-[120px]" />
+      <div className="lykos-drift-a absolute bottom-[-30%] left-[18%] h-[70%] w-[60%] rounded-full bg-[#4aa3ff] opacity-30 blur-[130px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_30%,rgba(0,0,0,.8)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/80 to-transparent" />
+      <div
+        className="absolute inset-0 opacity-[.26] mix-blend-overlay"
+        style={{ backgroundImage: GRAIN }}
+      />
+    </div>
+  );
+}
 
 export default function BenchmarkPage() {
   const [active, setActive] = useState(0);
 
   const uid = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const heroRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const methodRef = useRef<HTMLElement>(null);
+
+  useScrollVar(heroRef, "sticky");
+  useScrollVar(panelRef, "cross");
+  useScrollVar(methodRef, "cross");
 
   const current = TESTS[active];
 
@@ -502,62 +552,91 @@ export default function BenchmarkPage() {
     tabRefs.current[next]?.focus();
   };
 
+  const grow = "clamp(0, calc(var(--p) * 2.6), 1)";
+
   return (
     <main
-      className={`${sora.className} min-h-screen overflow-x-clip bg-black text-white antialiased selection:bg-[#1677ff]/40 [&_a]:no-underline`}
+      className={`${inter.className} min-h-screen overflow-x-clip bg-[#040406] text-white antialiased selection:bg-[#1677ff]/40 [&_a]:no-underline`}
     >
       <style>{cinematicCss}</style>
       <Navbar />
 
-      {/* HERO */}
-      <section className="relative isolate flex min-h-[600px] items-center justify-center overflow-hidden px-6 py-32 sm:min-h-[720px]">
-        <div className="pointer-events-none absolute inset-0 -z-30">
-          <Image
-            src="/images/image-3.png"
-            alt=""
-            fill
-            priority
-            unoptimized
-            className="object-cover object-center opacity-45 brightness-75 contrast-125"
-          />
-        </div>
+      <section ref={heroRef} className="lykos-hero relative h-[170svh]">
+        <div className="sticky top-0 h-svh min-h-170 overflow-hidden bg-[#040406]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-20"
+          >
+            <div className="lykos-beam absolute top-[-12%] left-[34%] h-[140%] w-[20%] bg-linear-to-b from-white/[.14] to-transparent blur-3xl" />
+            <div className="lykos-beam absolute top-[-12%] left-[54%] h-[140%] w-[11%] bg-linear-to-b from-[#4aa3ff]/25 to-transparent blur-3xl [animation-delay:-5s]" />
 
-        {/* Vignette and blue underlight */}
-        <div className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_50%_45%,rgba(0,0,0,.4)_0%,rgba(0,0,0,.25)_50%,rgba(0,0,0,.85)_100%)]" />
-        <div className="bm-breathe pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-3/5 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.4),transparent_65%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-40 bg-gradient-to-t from-black to-transparent" />
+            <div
+              className="absolute inset-0"
+              style={{
+                transform:
+                  "translate3d(0, calc(var(--p, 0) * 70px), 0) scale(calc(1 + var(--p, 0) * .08))",
+              }}
+            >
+              <Image
+                src="/images/image-3.png"
+                alt=""
+                fill
+                priority
+                unoptimized
+                className="object-cover object-center opacity-50 brightness-75 contrast-125"
+              />
+            </div>
 
-        <Sparks />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_62%_50%,transparent_30%,rgba(4,4,6,.9)_100%)]" />
+            <div className="absolute inset-y-0 left-0 w-[62%] bg-linear-to-r from-[#040406] via-[#040406]/70 to-transparent" />
+            <div className="lykos-halo absolute inset-x-0 bottom-0 h-3/5 bg-[radial-gradient(ellipse_at_50%_100%,rgba(0,82,255,.3),transparent_65%)]" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#040406] to-transparent" />
+            <div
+              className="absolute inset-0 opacity-[.18] mix-blend-overlay"
+              style={{ backgroundImage: GRAIN }}
+            />
+          </div>
 
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
-          <Reveal>
-            <h1 className="text-balance text-[clamp(44px,8vw,112px)] leading-[1.02] font-bold tracking-[-0.065em]">
-              <span className="block bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-transparent">
-                Speed you can
-              </span>
-              <span className="bm-flicker block bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-[#06266f] bg-clip-text pb-3 text-transparent drop-shadow-[0_0_40px_rgba(22,119,255,.55)]">
+          <Sparks />
+
+          <div
+            className="relative mx-auto flex h-full max-w-304 flex-col justify-center px-6 pt-16 pb-24 sm:px-8"
+            style={{
+              opacity: "clamp(0, calc(1 - var(--p) * 2.2), 1)",
+              transform: "translateY(calc(var(--p) * -70px))",
+              filter: "blur(calc(var(--p) * 14px))",
+            }}
+          >
+            <h1
+              className={`lykos-rise ${manrope.className} max-w-[12ch] text-balance text-[clamp(44px,6vw,88px)] leading-[1.02] tracking-[-0.02em]`}
+              style={{ animationDelay: "0.3s" }}
+            >
+              <span className="block text-white">Speed you can</span>
+              <span className={`block pr-[.12em] pb-2 italic ${GRADIENT_TEXT}`}>
                 measure.
               </span>
             </h1>
 
-            <div className="mx-auto mt-6 max-w-3xl">
-              <p className="text-base leading-8 text-white/60 sm:text-lg">
-                Compare five frameworks through one unified API across eleven
-                benchmark scenarios. Explore real-world performance metrics,
-                including throughput, latency, error rates, and memory usage.
-              </p>
-            </div>
-          </Reveal>
+            <p
+              className="lykos-rise mt-6 max-w-130 text-[18px] leading-normal tracking-[-0.02em] text-[#acafb9]"
+              style={{ animationDelay: "0.7s" }}
+            >
+              Compare five frameworks through one unified API across eleven
+              benchmark scenarios. Explore real-world performance metrics,
+              including throughput, latency, error rates, and memory usage.
+            </p>
 
-          <Reveal>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <div
+              className="lykos-rise mt-10 flex flex-wrap items-center gap-3"
+              style={{ animationDelay: "1s" }}
+            >
               <a
                 href="#results"
-                className={`group inline-flex h-[52px] items-center gap-2 rounded-full bg-white px-8 text-sm font-semibold !text-black transition-shadow duration-500 hover:shadow-[0_0_48px_rgba(47,140,255,.85)] ${focusRing}`}
+                className={`group inline-flex h-12 items-center gap-2 rounded-full bg-white px-8 text-base font-semibold text-[#1c1d22] transition-colors duration-200 hover:bg-[#e6e8ee] ${focusRing}`}
               >
                 View results
                 <FiArrowRight
-                  size={17}
+                  size={16}
                   aria-hidden="true"
                   className="transition-transform duration-300 group-hover:translate-x-1"
                 />
@@ -567,44 +646,45 @@ export default function BenchmarkPage() {
                 href={REPO}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group inline-flex h-[52px] items-center gap-2 rounded-full bg-white/[0.07] px-8 text-sm font-semibold text-white backdrop-blur-xl transition-colors duration-300 hover:bg-white/[0.14] ${focusRing}`}
+                className={`group inline-flex h-12 items-center gap-2 rounded-full border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02))] px-7 text-sm font-semibold text-white transition-colors duration-300 hover:border-white/25 ${focusRing}`}
               >
                 <FiGithub size={16} aria-hidden="true" />
                 Explore the benchmarks
                 <FiArrowUpRight
                   size={16}
                   aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="text-[#7cc0ff] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </a>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* EXPLORER */}
-      <section id="results" className="relative isolate scroll-mt-20 bg-black">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_20%,rgba(0,71,214,.22),transparent_55%)]" />
+      <section
+        id="results"
+        className="relative isolate scroll-mt-20 bg-[#040406]"
+      >
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_0%_20%,rgba(0,71,214,.18),transparent_55%)]" />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff] to-transparent shadow-[0_0_18px_2px_#1677ff]"
+          className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#1677ff] to-transparent"
         />
 
-        <div className="mx-auto max-w-[1240px] px-6 py-24 sm:py-32">
+        <div className="mx-auto max-w-310 px-6 py-24 sm:py-32">
           <div className="grid gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-            {/* Test navigation */}
-            <div>
+            <div className="min-w-0">
               <Reveal>
                 <div className="mb-10">
-                  <span className="text-lg font-medium text-main-color">
-                    Test scenario
-                  </span>
+                  <Label>Test scenario</Label>
 
-                  <h2 className="mt-5 bg-gradient-to-b from-white to-[#8a9bb8] bg-clip-text pb-2 text-4xl leading-[1.1] font-semibold tracking-[-0.05em] text-transparent sm:text-6xl">
+                  <h2
+                    className={`${manrope.className} mt-6 pb-2 text-[clamp(36px,5.2vw,72px)] leading-none tracking-[-0.02em] ${GRADIENT_TEXT}`}
+                  >
                     Pick a test.
                   </h2>
 
-                  <p className="mt-5 text-base leading-8 text-white/55">
+                  <p className="mt-5 text-[18px] leading-normal tracking-[-0.02em] text-[#acafb9]">
                     Five frameworks, one identical API, eleven benchmark
                     scenarios. Each scenario is ranked on its own. Overall uses
                     the official score across all of them.
@@ -634,29 +714,28 @@ export default function BenchmarkPage() {
                       aria-controls={`${uid}-panel`}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setActive(index)}
-                      className={`group relative flex w-full cursor-pointer items-start gap-4 px-4 py-4 text-left transition-colors duration-500 ${focusRing}`}
+                      className={`group relative flex w-full cursor-pointer items-start gap-4 px-4 py-4 text-left ${focusRing}`}
                     >
-                      {/* Hairline and light that follows the selected test */}
                       <span
                         aria-hidden="true"
                         className="absolute inset-x-0 top-0 h-px bg-white/10"
                       />
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-y-0 left-0 w-px origin-top bg-gradient-to-b from-[#bfe3ff] via-[#2f8cff] to-transparent shadow-[0_0_14px_1px_#1677ff] transition-transform duration-500 ${
+                        className={`absolute inset-y-0 left-0 w-px origin-top bg-linear-to-b from-[#bfe3ff] via-[#2f8cff] to-transparent transition-transform duration-500 ${
                           selected ? "scale-y-100" : "scale-y-0"
                         }`}
                       />
                       <span
                         aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1677ff]/15 to-transparent transition-opacity duration-500 ${
+                        className={`pointer-events-none absolute inset-0 bg-linear-to-r from-[#1677ff]/15 to-transparent transition-opacity duration-500 ${
                           selected ? "opacity-100" : "opacity-0"
                         }`}
                       />
 
                       <span
                         className={`relative mt-0.5 w-6 shrink-0 font-mono text-[11px] transition-colors duration-500 ${
-                          selected ? "text-main-color" : "text-white/25"
+                          selected ? "text-[#7cc0ff]" : "text-white/25"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
@@ -664,27 +743,20 @@ export default function BenchmarkPage() {
 
                       <span className="relative min-w-0 flex-1">
                         <span
-                          className={`block text-base font-semibold tracking-[-0.02em] transition-[color,text-shadow] duration-500 ${
+                          className={`block text-base font-semibold tracking-[-0.02em] transition-colors duration-500 ${
                             selected
-                              ? "text-white [text-shadow:0_0_22px_rgba(22,119,255,.8)]"
-                              : "text-white/40 group-hover:text-white/80"
+                              ? "text-white"
+                              : "text-white/50 group-hover:text-white/85"
                           }`}
                         >
                           {item.label}
                         </span>
-
                         <span
-                          className={`grid transition-[grid-template-rows,opacity] duration-500 ${
-                            selected
-                              ? "grid-rows-[1fr] opacity-100"
-                              : "grid-rows-[0fr] opacity-0"
+                          className={`block pt-1.5 text-xs leading-5 transition-colors duration-500 ${
+                            selected ? "text-[#9194a1]" : "text-[#5e616e]"
                           }`}
                         >
-                          <span className="overflow-hidden">
-                            <span className="block pt-2 text-xs leading-5 text-white/50">
-                              {item.detail}
-                            </span>
-                          </span>
+                          {item.detail}
                         </span>
                       </span>
 
@@ -693,30 +765,33 @@ export default function BenchmarkPage() {
                         aria-hidden="true"
                         className={`relative mt-1.5 shrink-0 transition-all duration-500 ${
                           selected
-                            ? "translate-x-0 text-main-color opacity-100"
+                            ? "translate-x-0 text-[#7cc0ff] opacity-100"
                             : "-translate-x-1 text-white/25 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
                         }`}
                       />
                     </button>
                   );
                 })}
-                <span
-                  aria-hidden="true"
-                  className="block h-px bg-white/10"
-                />
+                <span aria-hidden="true" className="block h-px bg-white/10" />
               </div>
             </div>
 
-            {/* Results panel */}
-            <div className="min-w-0">
-              <Reveal>
+            <div ref={panelRef} className="lykos-pop min-w-0">
+              <div
+                style={{
+                  transform: `scale(calc(.93 + .07 * ${grow}))`,
+                  transformOrigin: "top center",
+                }}
+              >
                 <figure
                   role="tabpanel"
                   id={`${uid}-panel`}
                   aria-labelledby={`${uid}-tab-${current.id}`}
-                  className="m-0 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-[#061434]/95 to-[#01040d]/95 shadow-[0_0_0_1px_rgba(47,140,255,.22),0_30px_120px_-20px_rgba(0,82,255,.55)]"
+                  className={`${PANEL} m-0 flex min-w-0 flex-col shadow-[0_30px_120px_-30px_rgba(0,82,255,.45),0_22px_55px_rgba(0,0,0,.7)]`}
                 >
-                  <figcaption className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 pt-5">
+                  <Shine />
+
+                  <figcaption className="relative flex min-h-14 flex-wrap items-center justify-between gap-3 px-5 pt-5">
                     <span className="flex min-w-0 items-center gap-2.5 text-sm">
                       <span className="hidden text-white/35 sm:inline">
                         benchmark /
@@ -726,16 +801,16 @@ export default function BenchmarkPage() {
                       </span>
                     </span>
 
-                    <span className="shrink-0 text-xs font-medium text-main-color">
+                    <span className="shrink-0 text-xs font-medium text-[#7cc0ff]">
                       Final median
                     </span>
                   </figcaption>
 
-                  <p className="m-0 px-5 pt-2 pb-5 font-mono text-xs text-white/40">
+                  <p className="relative m-0 px-5 pt-2 pb-5 font-mono text-xs text-white/40">
                     {current.detail}
                   </p>
 
-                  <ol className="m-0 list-none p-0">
+                  <ol className="relative m-0 list-none p-0">
                     {items.map((item, index) => {
                       const lykos = item.fw.id === "lykosjs";
 
@@ -744,18 +819,18 @@ export default function BenchmarkPage() {
                           key={item.fw.id}
                           className={`relative px-5 py-5 ${
                             lykos
-                              ? "bg-gradient-to-r from-[#1677ff]/[0.14] via-[#1677ff]/[0.04] to-transparent"
+                              ? "bg-linear-to-r from-[#1677ff]/[0.14] via-[#1677ff]/4 to-transparent"
                               : ""
                           }`}
                         >
                           <span
                             aria-hidden="true"
-                            className="absolute inset-x-5 top-0 h-px bg-white/[0.08]"
+                            className="absolute inset-x-5 top-0 h-px bg-white/8"
                           />
                           {lykos && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-[#2f8cff] to-transparent shadow-[0_0_14px_1px_#1677ff]"
+                              className="absolute inset-y-0 left-0 w-px bg-linear-to-b from-transparent via-[#2f8cff] to-transparent shadow-[0_0_14px_1px_#1677ff]"
                             />
                           )}
 
@@ -772,15 +847,13 @@ export default function BenchmarkPage() {
                                   width={40}
                                   height={40}
                                   unoptimized
-                                  className="size-5 shrink-0 object-contain drop-shadow-[0_0_10px_#1677ff]"
+                                  className="size-5 shrink-0 object-contain"
                                 />
                               )}
 
                               <span
                                 className={`truncate text-sm font-semibold ${
-                                  lykos
-                                    ? "text-main-color [text-shadow:0_0_18px_rgba(22,119,255,.7)]"
-                                    : "text-white/85"
+                                  lykos ? "text-[#7cc0ff]" : "text-white/85"
                                 }`}
                               >
                                 {item.fw.name}
@@ -801,12 +874,12 @@ export default function BenchmarkPage() {
 
                           <div
                             aria-hidden="true"
-                            className="mt-3.5 h-[3px] overflow-hidden rounded-full bg-white/10"
+                            className="mt-3.5 h-0.75 overflow-hidden rounded-full bg-white/10"
                           >
                             <div
                               className={`h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none ${
                                 lykos
-                                  ? "bg-gradient-to-r from-[#1677ff] to-[#bfe3ff] shadow-[0_0_16px_2px_#1677ff]"
+                                  ? "bg-linear-to-r from-[#1677ff] to-[#bfe3ff] shadow-[0_0_16px_2px_#1677ff]"
                                   : "bg-white/30"
                               }`}
                               style={{
@@ -839,10 +912,10 @@ export default function BenchmarkPage() {
                   <div className="relative flex flex-wrap items-start gap-3 px-5 py-5">
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff]/70 to-transparent"
+                      className="absolute inset-x-5 top-0 h-px bg-linear-to-r from-transparent via-[#1677ff]/70 to-transparent"
                     />
 
-                    <span className="shrink-0 text-xs font-medium text-main-color">
+                    <span className="shrink-0 text-xs font-medium text-[#7cc0ff]">
                       Final median
                     </span>
 
@@ -854,50 +927,69 @@ export default function BenchmarkPage() {
                     </p>
                   </div>
                 </figure>
-              </Reveal>
+              </div>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Methodology */}
-        <div className="mx-auto max-w-[1240px] px-6 pb-24 sm:pb-32">
+      <section
+        ref={methodRef}
+        aria-labelledby={`${uid}-method`}
+        className="lykos-pop px-3 pt-4 pb-3 sm:px-5 sm:pb-5"
+      >
+        <div
+          className="relative isolate mx-auto max-w-375 overflow-hidden px-6 py-20 ring-1 ring-white/10 sm:px-16 sm:py-28 lg:px-24"
+          style={{
+            transform: `scale(calc(.88 + .12 * ${grow}))`,
+            borderRadius: `calc(72px - 52px * ${grow})`,
+          }}
+        >
+          <Mesh />
+
           <Reveal>
-            <details className="group relative px-1 py-6">
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#1677ff]/70 to-transparent shadow-[0_0_18px_2px_rgba(22,119,255,.5)]"
-              />
+            <Label>
+              <span className="inline-flex items-center gap-2">
+                <FiInfo size={13} aria-hidden="true" />
+                <span id={`${uid}-method`}>Test methodology</span>
+              </span>
+            </Label>
+          </Reveal>
 
-              <summary
-                className={`inline-flex cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-white/60 transition-colors hover:text-main-color [&::-webkit-details-marker]:hidden ${focusRing}`}
-              >
-                <FiInfo size={15} aria-hidden="true" />
-                Test methodology
-                <span
-                  aria-hidden="true"
-                  className="ml-1 text-lg leading-none transition-transform duration-200 group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-
-              <div className="mt-6 grid gap-8 text-sm leading-7 text-white/50 md:grid-cols-3">
-                <p>
-                  <span className="font-semibold text-white/85">Setup. </span>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <Reveal>
+              <div className={`${PANEL} h-full p-8`}>
+                <Shine />
+                <p className="relative m-0 text-[15px] leading-7 font-light text-[#9194a1]">
+                  <span className="font-semibold text-[#e7e7eb]">Setup. </span>
                   Autocannon, {DURATION}s per run after a 3s warmup, 4 client
                   workers. Intel Core i5-1235U (12 cores), Windows, 7.6GB RAM.
                   Two rounds with rotating server order.
                 </p>
+              </div>
+            </Reveal>
 
-                <p>
-                  <span className="font-semibold text-white/85">Numbers. </span>
+            <Reveal delay={80}>
+              <div className={`${PANEL} h-full p-8`}>
+                <Shine />
+                <p className="relative m-0 text-[15px] leading-7 font-light text-[#9194a1]">
+                  <span className="font-semibold text-[#e7e7eb]">
+                    Numbers.{" "}
+                  </span>
                   Req/s counts successful (2xx) responses only. Errors are
                   connection failures reported by autocannon. Socket.IO is
                   measured in messages/s.
                 </p>
+              </div>
+            </Reveal>
 
-                <p>
-                  <span className="font-semibold text-white/85">Caveats. </span>
+            <Reveal delay={160}>
+              <div className={`${PANEL} h-full p-8`}>
+                <Shine />
+                <p className="relative m-0 text-[15px] leading-7 font-light text-[#9194a1]">
+                  <span className="font-semibold text-[#e7e7eb]">
+                    Caveats.{" "}
+                  </span>
                   Client and servers shared one laptop. Gin uses multiple CPU
                   cores by default, while Bun and Node ran as single processes,
                   which matters most in the CPU-bound test. RSS growth is
@@ -905,8 +997,8 @@ export default function BenchmarkPage() {
                   machine-specific.
                 </p>
               </div>
-            </details>
-          </Reveal>
+            </Reveal>
+          </div>
         </div>
       </section>
 
