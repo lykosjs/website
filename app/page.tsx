@@ -10,7 +10,6 @@ import Footer from "./components/Footer";
 import OrvexaShowcase from "./components/OrvexaShowcase";
 import LykosEcosystem from "./components/LykosEcosystem";
 import CommandSpotlight from "./components/Commandspotlight";
-import OpenAPI from "./components/OpenAPI";
 import FourInOne from "./components/FourInOne";
 
 export default function Home() {
@@ -21,7 +20,6 @@ export default function Home() {
       <SimpleApi />
       <OrvexaShowcase />
       <LykosEcosystem />
-      <OpenAPI />
       <FourInOne />
       <CreatorFramework />
       <CommandSpotlight />
